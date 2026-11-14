@@ -46,13 +46,48 @@ class AdmUserController extends Controller
 
     public function show(string $id)
     {
-        $user = User::select('id', 'name', 'last_name', 'email', 'state')
-            ->with(['roles:name'])
+        $user = User::select('id', 'name', 'last_name', 'email', 'state', 'created_at')
+            ->with(['roles:name', 'foodEstablishment:id,user_id,name'])
             ->findOrFail($id);
 
-        $user->roles = $user->roles->pluck('name')->toArray();
+        $roleNames = $user->roles->pluck('name')->toArray();
 
-        return response()->json($user);
+        $sellerStats = [
+            'offers_count' => 0,
+            'active_offers_count' => 0,
+            'sells_count' => 0,
+            'total_revenue' => 0.0,
+        ];
+
+        if ($user->foodEstablishment) {
+            $est = $user->foodEstablishment;
+            $sellerStats['offers_count'] = $est->offers()->count();
+            $sellerStats['active_offers_count'] = $est->offers()
+                ->where('state', \App\Enums\OfferState::ACTIVE->value)
+                ->count();
+
+            $sellerSells = \App\Models\Sell::with('sellDetails')
+                ->where('sold_by', $est->id)
+                ->where('state', '!=', \App\Enums\SellState::CANCELLED->value)
+                ->get();
+            $sellerStats['sells_count'] = $sellerSells->count();
+            $sellerStats['total_revenue'] = round((float) $sellerSells->sum(fn ($s) => $s->getEffectiveGrossAmount()), 2);
+        }
+
+        $customerSells = \App\Models\Sell::with('sellDetails')
+            ->where('bought_by', $user->id)
+            ->where('state', '!=', \App\Enums\SellState::CANCELLED->value)
+            ->get();
+
+        $customerStats = [
+            'purchases_count' => $customerSells->count(),
+            'total_spent' => round((float) $customerSells->sum(fn ($s) => $s->getEffectiveGrossAmount()), 2),
+        ];
+
+        $payload = $user->toArray();
+        $payload['roles'] = collect($roleNames)->map(fn ($name) => ['name' => $name])->values()->toArray();
+
+        return response()->json(array_merge($payload, $sellerStats, $customerStats));
     }
 
     public function activateSeller(string $id): JsonResponse
@@ -160,7 +195,7 @@ class AdmUserController extends Controller
             ], 422);
         }
 
-        $user->state = UserState::REGISTERING;
+        $user->state = UserState::DENIED_CONFIRMATION->value;
         $user->save();
         $basicUserDTO = BasicUserDTO::fromModel($user);
         SellerDenied::dispatch($basicUserDTO);

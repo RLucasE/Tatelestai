@@ -13,7 +13,7 @@ class GooglePlacesService
 
     public function __construct()
     {
-        $this->apiKey = config('services.google.places_api_key');
+        $this->apiKey = (string) (config('services.google.places_api_key') ?? '');
     }
 
     /**
@@ -21,6 +21,14 @@ class GooglePlacesService
      */
     public function searchPlaces(string $query, ?float $lat = null, ?float $lng = null): array
     {
+        if ($this->apiKey === '') {
+            return [
+                'status' => 'API_KEY_MISSING',
+                'message' => 'La búsqueda en Google Places no está configurada en este entorno. Podés ubicar tu local manualmente en el mapa.',
+                'results' => [],
+            ];
+        }
+
         try {
             $params = [
                 'query' => $query,
@@ -56,6 +64,14 @@ class GooglePlacesService
      */
     public function getPlaceDetails(string $placeId): array
     {
+        if ($this->apiKey === '') {
+            return [
+                'status' => 'API_KEY_MISSING',
+                'message' => 'La búsqueda en Google Places no está configurada en este entorno.',
+                'result' => null,
+            ];
+        }
+
         try {
             $params = [
                 'place_id' => $placeId,
@@ -95,6 +111,14 @@ class GooglePlacesService
      */
     public function autocomplete(string $input, ?float $lat = null, ?float $lng = null): array
     {
+        if ($this->apiKey === '') {
+            return [
+                'status' => 'API_KEY_MISSING',
+                'message' => 'La búsqueda en Google Places no está configurada en este entorno. Podés ubicar tu local manualmente en el mapa.',
+                'predictions' => [],
+            ];
+        }
+
         try {
             $params = [
                 'input' => $input,

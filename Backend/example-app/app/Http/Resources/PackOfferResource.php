@@ -27,6 +27,7 @@ class PackOfferResource extends JsonResource
                 ? (float) $this->estimated_weight_kg
                 : null,
             'quantity' => (int) $this->quantity,
+            'sold_quantity' => $this->when(isset($this->sold_quantity), fn () => (int) $this->sold_quantity),
             'state' => $this->state,
             'pickup_start_datetime' => $this->pickup_start_datetime,
             'visible_from' => $this->visible_from,
@@ -35,6 +36,10 @@ class PackOfferResource extends JsonResource
                 'id' => $this->foodEstablishment->id,
                 'name' => $this->foodEstablishment->name,
                 'address' => $this->foodEstablishment->address,
+                'phone' => $this->foodEstablishment->phone,
+                'establishment_type' => $this->foodEstablishment->relationLoaded('establishmentType')
+                    ? $this->foodEstablishment->establishmentType?->name
+                    : null,
                 'latitude' => $this->foodEstablishment->latitude !== null
                     ? (float) $this->foodEstablishment->latitude
                     : null,

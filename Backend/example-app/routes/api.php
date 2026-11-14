@@ -71,7 +71,7 @@ Route::middleware(['auth:sanctum', 'role:customer'])->group(function () {
 });
 
 Route::middleware(['auth:sanctum'])->group(function () {
-    Route::get('/establishment-types', [PublicDataController::class, 'establishmentTypes'])->middleware(['user.state:'.UserState::REGISTERING->value.','.UserState::ACTIVE->value]);
+    Route::get('/establishment-types', [PublicDataController::class, 'establishmentTypes'])->middleware(['user.state:'.UserState::REGISTERING->value.','.UserState::DENIED_CONFIRMATION->value.','.UserState::ACTIVE->value]);
     Route::get('/user', [PublicDataController::class, 'getUser']);
     Route::get('/establishments/{id}/rating-summary', [EstablishmentReviewController::class, 'showSummary']);
     Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index']);
@@ -87,10 +87,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
 });
 
 Route::middleware(['auth:sanctum', 'role:seller'])->group(function () {
-    Route::post('/food-establishment', [UserManagement::class, 'registerEstablishment'])->middleware(['user.state:'.UserState::REGISTERING->value]);
+    Route::post('/food-establishment', [UserManagement::class, 'registerEstablishment'])->middleware(['user.state:'.UserState::REGISTERING->value.','.UserState::DENIED_CONFIRMATION->value]);
     Route::get('/seller/verification-summary', [EstablishmentVerificationController::class, 'summary']);
 
-    Route::middleware(['user.state:'.UserState::REGISTERING->value])->group(function () {
+    Route::middleware(['user.state:'.UserState::REGISTERING->value.','.UserState::DENIED_CONFIRMATION->value])->group(function () {
         Route::post('/cancel-seller-registration', [UserManagement::class, 'cancelSellerRegistration']);
         Route::get('/places/search', [GooglePlacesController::class, 'searchPlaces']);
         Route::get('/places/autocomplete', [GooglePlacesController::class, 'autocomplete']);

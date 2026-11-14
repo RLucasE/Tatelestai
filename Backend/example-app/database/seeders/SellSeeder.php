@@ -56,9 +56,8 @@ class SellSeeder extends Seeder
                         // Si ya pasó la fecha máxima de retiro, está expirado
                         $state = SellState::EXPIRED;
                     } else {
-                        // Si aún está dentro del plazo, elegir estado aleatorio
-                        $states = [SellState::PENDING, SellState::CONFIRMED, SellState::READY];
-                        $state = fake()->randomElement($states);
+                        // Si aún está dentro del plazo, asignar estado unificado pendiente de retiro
+                        $state = SellState::PENDING;
                     }
                 }
 

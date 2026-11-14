@@ -15,7 +15,7 @@ class UserRepository
      */
     public function getAllWithRoles(): Collection
     {
-        return User::select('id', 'name', 'last_name', 'email')
+        return User::select('id', 'name', 'last_name', 'email', 'state', 'created_at')
             ->with(['roles:name'])
             ->get()
             ->map(function ($user) {

@@ -4,6 +4,7 @@ namespace App\Actions\Sell;
 
 use App\Enums\ClaimReason;
 use App\Enums\ClaimStatus;
+use App\Enums\PaymentStatus;
 use App\Models\Sell;
 use App\Models\User;
 use App\Policies\PurchaseClaimPolicy;
@@ -28,7 +29,8 @@ class getCustomerSellsAction
 
         $sells = Sell::with([
             'sellDetails.offer',
-            'foodEstablishment',
+            'foodEstablishment.establishmentType:id,name',
+            'review',
             'claim',
         ])
             ->where('bought_by', $userId)
@@ -62,13 +64,39 @@ class getCustomerSellsAction
                     'reason' => $claimReason?->value ?? $sell->claim->reason,
                     'reason_label' => $claimReason?->label() ?? $sell->claim->reason,
                     'refund_amount' => $sell->claim->refund_amount !== null ? (float) $sell->claim->refund_amount : null,
+                    'gateway_refund_id' => $sell->claim->gateway_refund_id,
+                    'refunded_at' => $sell->claim->refunded_at,
+                    'reviewed_at' => $sell->claim->reviewed_at,
                     'resolution_notes' => $sell->claim->resolution_notes,
                     'created_at' => $sell->claim->created_at,
                 ];
             }
 
+            $paymentStatusEnum = $sell->payment_status instanceof PaymentStatus
+                ? $sell->payment_status
+                : PaymentStatus::tryFrom((string) ($sell->payment_status ?? PaymentStatus::APPROVED->value));
+            $paymentStatus = $paymentStatusEnum?->value ?? 'approved';
+            $establishmentType = $sell->foodEstablishment?->establishmentType;
+            $details = $sell->sellDetails->map(function ($detail) {
+                $minimumValue = $detail->minimum_value ?? $detail->offer?->minimum_value;
+                $estimatedWeightKg = $detail->estimated_weight_kg ?? $detail->offer?->estimated_weight_kg;
+
+                return [
+                    'id' => $detail->id,
+                    'offer_id' => $detail->offer_id,
+                    'offer_quantity' => $detail->offer_quantity,
+                    'pack_price' => $detail->pack_price,
+                    'pack_name' => $detail->pack_name,
+                    'pack_description' => $detail->pack_description,
+                    'minimum_value' => $minimumValue !== null ? (float) $minimumValue : null,
+                    'estimated_weight_kg' => $estimatedWeightKg !== null ? (float) $estimatedWeightKg : null,
+                    'allergens' => $detail->allergens,
+                ];
+            })->toArray();
+
             return [
                 'id' => $sell->id,
+                'sell_id' => $sell->id,
                 'bought_by' => $sell->bought_by,
                 'sold_by' => $sell->sold_by,
                 'pickup_code' => $sell->pickup_code,
@@ -79,29 +107,36 @@ class getCustomerSellsAction
                 'pickup_start_datetime' => $sell->getPickupStartDatetime(),
                 'max_pickup_datetime' => $sell->max_pickup_datetime,
                 'state' => $sell->state?->value ?? $sell->state,
-                'payment_status' => $sell->payment_status?->value ?? $sell->payment_status ?? 'approved',
+                'payment_status' => $paymentStatus,
+                'payment_status_label' => $paymentStatusEnum?->label() ?? $paymentStatus,
+                'payment_method' => $sell->payment_method,
+                'payment_id' => $sell->payment_id,
+                'cancelled_by' => $sell->cancelled_by,
+                'cancellation_reason' => $sell->cancellation_reason,
+                'gross_amount' => $sell->getGrossAmount(),
+                'total_price' => $sell->sellDetails->reduce(function ($total, $detail) {
+                    return $total + ((int) $detail->offer_quantity * (int) $detail->pack_price);
+                }, 0),
                 'refunded_amount' => (float) ($sell->refunded_amount ?? 0),
                 'refunded_at' => $sell->refunded_at,
+                'is_reviewed' => $sell->review !== null,
+                'user_rating' => $sell->review?->rating,
+                'can_review' => false,
                 'can_claim' => (bool) $claimEligibility['can_claim'],
                 'claim_ineligibility_reason' => $claimEligibility['reason'],
                 'claim' => $claimSummary,
                 'establishment' => [
-                    'id' => $sell->foodEstablishment->id,
-                    'name' => $sell->foodEstablishment->name,
-                    'address' => $sell->foodEstablishment->address,
-                    'phone_number' => $sell->foodEstablishment->phone_number,
+                    'id' => $sell->foodEstablishment?->id,
+                    'name' => $sell->foodEstablishment?->name,
+                    'address' => $sell->foodEstablishment?->address,
+                    'phone_number' => $sell->foodEstablishment?->phone,
+                    'type' => $establishmentType ? [
+                        'id' => $establishmentType->id,
+                        'name' => $establishmentType->name,
+                    ] : null,
                 ],
-                'sell_details' => $sell->sellDetails->map(function ($detail) {
-                    return [
-                        'id' => $detail->id,
-                        'offer_id' => $detail->offer_id,
-                        'offer_quantity' => $detail->offer_quantity,
-                        'pack_price' => $detail->pack_price,
-                        'pack_name' => $detail->pack_name,
-                        'pack_description' => $detail->pack_description,
-                        'allergens' => $detail->allergens,
-                    ];
-                })->toArray(),
+                'sell_details' => $details,
+                'offers' => $details,
             ];
         })->toArray();
     }

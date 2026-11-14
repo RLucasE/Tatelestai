@@ -422,12 +422,12 @@ class MultiWindowOfferDemoSeeder extends Seeder
             return $sell;
         };
 
-        // 1. Compra activa READY para retirar hoy
+        // 1. Compra activa PENDING para retirar hoy
         $createDemoSell([
             'pickup_code' => 'DEMO-MW-001',
             'customer' => $primaryCustomer,
             'establishment' => $est1,
-            'state' => SellState::READY,
+            'state' => SellState::PENDING,
             'payment_status' => PaymentStatus::APPROVED,
             'is_picked_up' => false,
             'max_pickup_datetime' => $est1Offers[0]->expiration_datetime,
@@ -437,12 +437,12 @@ class MultiWindowOfferDemoSeeder extends Seeder
             ],
         ]);
 
-        // 2. Compra activa CONFIRMED para turno posterior
+        // 2. Compra activa PENDING para turno posterior
         $createDemoSell([
             'pickup_code' => 'DEMO-MW-002',
             'customer' => $primaryCustomer,
             'establishment' => $est2,
-            'state' => SellState::CONFIRMED,
+            'state' => SellState::PENDING,
             'payment_status' => PaymentStatus::APPROVED,
             'is_picked_up' => false,
             'max_pickup_datetime' => $est2Offers[1]->expiration_datetime,

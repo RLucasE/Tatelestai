@@ -32,11 +32,9 @@ class GooglePlacesController extends Controller
             $request->input('lng')
         );
 
-        if ($results['status'] === 'error') {
-            return response()->json([
-                'message' => 'Error al buscar lugares',
-                'results' => [],
-            ], 500);
+        $status = $results['status'] ?? 'error';
+        if (! in_array($status, ['OK', 'ZERO_RESULTS'], true)) {
+            return $this->unavailableResponse($status, $results['message'] ?? null, 'results');
         }
 
         return response()->json($results);
@@ -76,13 +74,30 @@ class GooglePlacesController extends Controller
             $request->input('lng')
         );
 
-        if ($results['status'] === 'error') {
-            return response()->json([
-                'message' => 'Error en autocompletado',
-                'predictions' => [],
-            ], 500);
+        $status = $results['status'] ?? 'error';
+        if (! in_array($status, ['OK', 'ZERO_RESULTS'], true)) {
+            return $this->unavailableResponse($status, $results['message'] ?? null, 'predictions');
         }
 
         return response()->json($results);
+    }
+
+    private function unavailableResponse(string $status, ?string $customMessage, string $collectionKey): JsonResponse
+    {
+        $httpStatus = $status === 'INVALID_REQUEST' ? 422 : 503;
+
+        $message = $customMessage ?: match ($status) {
+            'API_KEY_MISSING', 'REQUEST_DENIED' => 'La búsqueda en Google Places no está disponible en este momento. Podés ubicar tu local manualmente en el mapa.',
+            'OVER_QUERY_LIMIT' => 'El servicio de Google Places alcanzó el límite temporal de consultas. Probá nuevamente o usá la ubicación manual en el mapa.',
+            'INVALID_REQUEST' => 'La consulta de búsqueda no es válida.',
+            default => 'No pudimos consultar Google Places en este momento. Podés ubicar tu local manualmente en el mapa.',
+        };
+
+        return response()->json([
+            'status' => $status,
+            'error_code' => 'GOOGLE_PLACES_UNAVAILABLE',
+            'message' => $message,
+            $collectionKey => [],
+        ], $httpStatus);
     }
 }

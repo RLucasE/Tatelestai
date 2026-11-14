@@ -269,7 +269,7 @@ class CustomerSellController extends Controller
     {
         $customerId = Auth::id();
 
-        $sells = Sell::with(['foodEstablishment', 'sellDetails.offer', 'review', 'claim'])
+        $sells = Sell::with(['foodEstablishment.establishmentType:id,name', 'sellDetails.offer', 'review', 'claim'])
             ->where('bought_by', $customerId)
             ->where('state', SellState::PICKED_UP->value)
             ->where('is_picked_up', true)

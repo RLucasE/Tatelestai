@@ -40,7 +40,7 @@ class SellerSellController extends Controller
         // Sincronización lazy de pedidos vencidos antes de listar
         $this->processExpiredSellsAction->execute(soldBy: $foodEstablishment->id);
 
-        $sells = Sell::with(['sellDetails.offer', 'claim'])
+        $sells = Sell::with(['sellDetails.offer', 'claim', 'customer:id,name'])
             ->where('sold_by', $foodEstablishment->id)
             ->orderBy('created_at', 'desc')->get();
 
@@ -68,6 +68,9 @@ class SellerSellController extends Controller
                 'created_at' => $sell->created_at,
                 'updated_at' => $sell->updated_at,
                 'sold_by' => $sell->sold_by,
+                'customer_name' => $sell->customer?->name ?? 'Cliente',
+                'pickup_start_datetime' => $sell->getPickupStartDatetime(),
+                'max_pickup_datetime' => $sell->max_pickup_datetime,
                 'state' => $sell->state?->value ?? $sell->state,
                 'payment_status' => $sell->payment_status?->value ?? 'approved',
                 'gross_amount' => $sell->getGrossAmount(),

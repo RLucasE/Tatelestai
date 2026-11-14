@@ -11,7 +11,7 @@ class SellerDenied extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public BasicUserDTO $user) {}
+    public function __construct(public BasicUserDTO $user, public ?string $reason = null) {}
 
     public function build(): self
     {
@@ -19,6 +19,7 @@ class SellerDenied extends Mailable
             ->subject('Solicitud de vendedor denegada')
             ->view('emails.seller_denied', [
                 'user' => $this->user,
+                'reason' => $this->reason,
             ]);
     }
 }

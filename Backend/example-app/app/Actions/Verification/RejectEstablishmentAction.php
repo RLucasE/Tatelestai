@@ -38,12 +38,12 @@ class RejectEstablishmentAction
 
             $user = $lockedEstablishment->user;
             if ($user && $user->state === UserState::WAITING_FOR_CONFIRMATION->value) {
-                $user->state = UserState::REGISTERING;
+                $user->state = UserState::DENIED_CONFIRMATION->value;
                 $user->save();
 
                 // Notificar por evento tras confirmar la transacción
-                DB::afterCommit(function () use ($user) {
-                    SellerDenied::dispatch(BasicUserDTO::fromModel($user));
+                DB::afterCommit(function () use ($user, $reason) {
+                    SellerDenied::dispatch(BasicUserDTO::fromModel($user), $reason);
                 });
             }
 

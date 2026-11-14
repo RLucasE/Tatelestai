@@ -9,12 +9,14 @@ use App\Actions\Packs\PublishPackAction;
 use App\Actions\Packs\UpdatePackAction;
 use App\DTOs\PackDTO;
 use App\Enums\OfferState;
+use App\Enums\SellState;
 use App\Exceptions\ApiException;
 use App\Exceptions\BusinessRuleException;
 use App\Http\Requests\StorePackRequest;
 use App\Http\Requests\UpdatePackRequest;
 use App\Http\Resources\PackOfferResource;
 use App\Models\Offer;
+use App\Models\SellDetail;
 use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -75,6 +77,17 @@ class PackSellerController extends Controller
             ->orderByDesc('created_at')
             ->limit(50)
             ->get();
+
+        $soldByOffer = SellDetail::query()
+            ->whereIn('offer_id', $packs->pluck('id'))
+            ->whereHas('sell', fn ($q) => $q->where('state', '!=', SellState::CANCELLED->value))
+            ->selectRaw('offer_id, SUM(offer_quantity) as total_sold')
+            ->groupBy('offer_id')
+            ->pluck('total_sold', 'offer_id');
+
+        $packs->each(function (Offer $pack) use ($soldByOffer) {
+            $pack->setAttribute('sold_quantity', (int) ($soldByOffer[$pack->id] ?? 0));
+        });
 
         return response()->json([
             'message' => 'Packs obtenidos exitosamente',

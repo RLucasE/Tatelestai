@@ -92,9 +92,17 @@ class SellController extends Controller
 
         $purchases = Sell::with(['sellDetails', 'foodEstablishment.user', 'customer'])
             ->where('bought_by', $user->id)
-            ->get();
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(function (Sell $sell) use ($user) {
+                $sell->setAttribute('customer_name', $user->name);
+                $sell->setAttribute('establishment_name', $sell->foodEstablishment?->name ?? 'No especificado');
+
+                return $sell;
+            });
 
         return response()->json([
+            'customer_name' => trim($user->name.' '.($user->last_name ?? '')),
             'purchases' => $purchases,
         ], 200);
     }

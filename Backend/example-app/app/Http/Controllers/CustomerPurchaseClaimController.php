@@ -22,7 +22,7 @@ class CustomerPurchaseClaimController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $claims = PurchaseClaim::with(['sell.sellDetails', 'foodEstablishment', 'evidences'])
+        $claims = PurchaseClaim::with(['sell.sellDetails.offer', 'foodEstablishment.establishmentType:id,name', 'evidences', 'reviewer:id,name,last_name'])
             ->where('customer_id', $request->user()->id)
             ->orderByDesc('created_at')
             ->get();

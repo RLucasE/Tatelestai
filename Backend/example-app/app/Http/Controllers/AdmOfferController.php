@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Offers\ChangeOfferStatusAction;
+use App\Enums\SellState;
 use App\Enums\UserRole;
 use App\Exceptions\Offer\OfferStatusChangeException;
 use App\Models\Offer;
+use App\Models\SellDetail;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,14 +20,15 @@ class AdmOfferController extends Controller
     {
         try {
             $offers = Offer::with([
-                'foodEstablishment:id,name,user_id',
+                'foodEstablishment:id,name,user_id,establishment_type_id',
+                'foodEstablishment.establishmentType:id,name',
             ])
                 ->orderBy('created_at', 'desc')
                 ->limit(50)
                 ->get();
 
             return response()->json([
-                'data' => $offers,
+                'data' => $this->formatOffersForAdmin($offers),
                 'message' => 'Ofertas obtenidas exitosamente',
             ], 200);
 
@@ -69,15 +72,19 @@ class AdmOfferController extends Controller
             return response()->json(['message' => 'Usuario no valido para esta operación'], 404);
         }
         try {
-            $offers = Offer::whereHas('foodEstablishment', function ($query) use ($user) {
-                $query->where('user_id', $user->id);
-            })
+            $offers = Offer::with([
+                'foodEstablishment:id,name,user_id,establishment_type_id',
+                'foodEstablishment.establishmentType:id,name',
+            ])
+                ->whereHas('foodEstablishment', function ($query) use ($user) {
+                    $query->where('user_id', $user->id);
+                })
                 ->orderBy('created_at', 'desc')
                 ->limit(50)
                 ->get();
 
             return response()->json([
-                'data' => $offers,
+                'data' => $this->formatOffersForAdmin($offers),
                 'message' => 'Ofertas del usuario obtenidas exitosamente',
             ], 200);
 
@@ -87,6 +94,27 @@ class AdmOfferController extends Controller
                 'error' => $e->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * Adjunta alias de establecimiento y cantidad vendida real para la vista de administración.
+     */
+    private function formatOffersForAdmin($offers)
+    {
+        $soldByOffer = SellDetail::query()
+            ->whereIn('offer_id', $offers->pluck('id'))
+            ->whereHas('sell', fn ($q) => $q->where('state', '!=', SellState::CANCELLED->value))
+            ->selectRaw('offer_id, SUM(offer_quantity) as total_sold')
+            ->groupBy('offer_id')
+            ->pluck('total_sold', 'offer_id');
+
+        return $offers->map(function (Offer $offer) use ($soldByOffer) {
+            $payload = $offer->toArray();
+            $payload['establishment'] = $payload['food_establishment'] ?? null;
+            $payload['sold_quantity'] = (int) ($soldByOffer[$offer->id] ?? 0);
+
+            return $payload;
+        });
     }
 
     public function offerStats(): JsonResponse

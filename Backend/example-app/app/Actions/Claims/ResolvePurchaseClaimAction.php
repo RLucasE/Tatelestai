@@ -235,6 +235,7 @@ class ResolvePurchaseClaimAction
                             'claim_id' => $claim->id,
                             'refund_amount' => (float) $claim->refund_amount,
                             'is_partial' => $isPartial,
+                            'was_picked_up_at_claim' => (bool) $claim->was_picked_up_at_claim,
                         ]
                     ));
                 }
@@ -265,6 +266,7 @@ class ResolvePurchaseClaimAction
                     meta: [
                         'claim_id' => $claim->id,
                         'is_abusive' => (bool) $claim->is_abusive,
+                        'was_picked_up_at_claim' => (bool) $claim->was_picked_up_at_claim,
                     ]
                 ));
             }
