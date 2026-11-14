@@ -66,18 +66,8 @@ axiosInstance.interceptors.response.use(
               router.replace({ name: "login" });
             }
           }
-        } else if (status === 404) {
-          const skipRedirect = Boolean(error.config?.skipNotFoundRedirect);
-
-          if (!isMutation && !skipRedirect) {
-            router.push({ name: "not-found" });
-          }
-        } else if (status === 500) {
-          const skipServerErrorRedirect = Boolean(error.config?.skipServerErrorRedirect);
-
-          if (!isMutation && !skipServerErrorRedirect) {
-            router.push({ name: "server-error" });
-          }
+        } else if (status === 404 || status === 500) {
+          // Las rutas no manejadas delegan su feedback en el estado local de cada vista
         }
       }
     }

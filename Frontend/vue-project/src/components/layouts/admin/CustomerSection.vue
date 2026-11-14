@@ -10,6 +10,34 @@ const props = defineProps({
   }
 });
 
+const formatDate = (dateStr) => {
+  if (!dateStr) return 'No disponible';
+  return new Date(dateStr).toLocaleDateString('es-AR', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+};
+
+const formatMoney = (value) => {
+  return Number(value ?? 0).toLocaleString('es-AR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+};
+
+const stateLabel = (state) => {
+  const labels = {
+    active: 'Activo',
+    inactive: 'Inactivo',
+    waiting_for_confirmation: 'En revisión',
+    denied_confirmation: 'Rechazado',
+    registering: 'Registrando',
+    selecting: 'Eligiendo rol',
+  };
+  return labels[state] || state || 'Desconocido';
+};
+
 const verCompras = () => {
   router.push({ name: 'adm-customer-purchases', params: { id: props.user.id } });
 };
@@ -22,19 +50,19 @@ const verCompras = () => {
       <div class="info-grid">
         <div class="info-item">
           <span class="label">Estado del cliente</span>
-          <span class="value">Activo</span>
+          <span class="value">{{ stateLabel(user.state) }}</span>
         </div>
         <div class="info-item">
           <span class="label">Fecha de registro</span>
-          <span class="value">{{ user.created_at || 'No disponible' }}</span>
+          <span class="value">{{ formatDate(user.created_at) }}</span>
         </div>
         <div class="info-item">
           <span class="label">Compras realizadas</span>
-          <span class="value">0</span>
+          <span class="value">{{ user.purchases_count ?? 0 }}</span>
         </div>
         <div class="info-item">
           <span class="label">Total gastado</span>
-          <span class="value">$0.00</span>
+          <span class="value">${{ formatMoney(user.total_spent) }}</span>
         </div>
       </div>
 
@@ -42,8 +70,6 @@ const verCompras = () => {
         <h3 class="sub-title">Acciones disponibles</h3>
         <div class="actions-grid">
           <button class="action-btn" @click="verCompras">Ver historial de compras</button>
-          <button class="action-btn">Ver carrito actual</button>
-          <button class="action-btn">Ofertas favoritas</button>
         </div>
       </div>
     </div>

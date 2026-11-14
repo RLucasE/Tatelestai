@@ -52,87 +52,35 @@ const distanceLabel = computed(() => {
     );
     return d < 1 ? `A ${Math.round(d * 1000)} metros` : `A ${d.toFixed(1)} km`;
   }
-  return 'A 800 metros';
+  return '';
 });
 
 // Métricas de credibilidad y reputación
 const recentRating = computed(() => {
   const val = establishment.value?.recent_rating_average ?? establishmentRatingSummary.value?.recent_rating_average;
-  return val ? Number(val).toFixed(1) : '4.9';
+  return val != null ? Number(val).toFixed(1) : null;
 });
 
 const recentReviewsCount = computed(() => {
-  return establishment.value?.recent_reviews_count ?? establishmentRatingSummary.value?.recent_reviews_count ?? 42;
+  return establishment.value?.recent_reviews_count ?? establishmentRatingSummary.value?.recent_reviews_count ?? 0;
 });
 
 const globalRating = computed(() => {
   const val = establishment.value?.rating_average ?? establishmentRatingSummary.value?.rating_average;
-  return val ? Number(val).toFixed(1) : '4.8';
+  return val != null ? Number(val).toFixed(1) : null;
 });
 
 const globalReviewsCount = computed(() => {
-  return establishment.value?.reviews_count ?? establishmentRatingSummary.value?.reviews_count ?? 318;
+  return establishment.value?.reviews_count ?? establishmentRatingSummary.value?.reviews_count ?? 0;
 });
 
 const completionRate = computed(() => {
-  return establishment.value?.completion_rate ?? 98;
+  return establishment.value?.completion_rate ?? null;
 });
 
 const totalSalesCount = computed(() => {
-  return establishment.value?.sales_count ?? establishment.value?.completed_sells_count ?? 342;
+  return establishment.value?.sales_count ?? establishment.value?.completed_sells_count ?? 0;
 });
-
-// Ofertas de demostración con paridad exacta a Figma
-const defaultEstablishmentOffers = [
-  {
-    id: 101,
-    title: 'Pizza Box Sorpresa Artesanal',
-    description: 'Variedad de porciones de pizzas a la piedra y calzones recién horneados al horno de barro con mozzarella de primera calidad.',
-    price: 2900,
-    minimum_value: 6960,
-    category: 'Panadería Salada',
-    allergens: ['Gluten', 'Lácteos'],
-    pickup_start_datetime: new Date(Date.now() + 10 * 60000).toISOString(),
-    expiration_datetime: new Date(Date.now() + 20 * 60000).toISOString(),
-    establishment_name: 'Panadería & Confitería San José',
-    establishment: {
-      name: 'Panadería & Confitería San José',
-      address: 'Av. Santa Fe 2341, Palermo, CABA',
-    },
-  },
-  {
-    id: 102,
-    title: 'Facturas & Especialidades Dulces',
-    description: 'Medialunas de manteca hojaldradas, vigilantes con crema pastelera, cañoncitos de dulce de leche y tortitas negras.',
-    price: 2600,
-    minimum_value: 6200,
-    category: 'Facturas & Dulces',
-    allergens: ['Gluten', 'Lácteos', 'Huevo'],
-    pickup_start_datetime: new Date(Date.now() + 10 * 60000).toISOString(),
-    expiration_datetime: new Date(Date.now() + 20 * 60000).toISOString(),
-    establishment_name: 'Panadería & Confitería San José',
-    establishment: {
-      name: 'Panadería & Confitería San José',
-      address: 'Av. Santa Fe 2341, Palermo, CABA',
-    },
-  },
-  {
-    id: 103,
-    title: 'Degustación Mixta Salada & Dulce',
-    description: 'Selección combinada de focaccias al romero, chipás caseros recién horneados y muffins de arándanos.',
-    price: 3100,
-    minimum_value: 7500,
-    category: 'Degustación Mixta',
-    allergens: ['Gluten', 'Lácteos'],
-    pickup_start_datetime: new Date(Date.now() + 10 * 60000).toISOString(),
-    expiration_datetime: new Date(Date.now() + 20 * 60000).toISOString(),
-    establishment_name: 'Panadería & Confitería San José',
-    establishment: {
-      name: 'Panadería & Confitería San José',
-      address: 'Av. Santa Fe 2341, Palermo, CABA',
-    },
-  },
-];
 
 // Clasificador coherente de categorías para ofertas y filtros
 function getOfferCategory(o) {
@@ -147,7 +95,7 @@ function getOfferCategory(o) {
   if (title.includes('pizza') || title.includes('salad') || title.includes('pan') || title.includes('miga') || title.includes('focaccia')) {
     return 'Panadería Salada';
   }
-  return o.pack_type || 'Panadería Salada';
+  return o.pack_type || 'Otros';
 }
 
 const formatOfferPickupWindow = (o) => {
@@ -261,54 +209,31 @@ const fetchEstablishmentData = async () => {
     });
 
     const activePacks = packsResponse.data?.data || [];
-    if (activePacks.length > 0) {
-      offers.value = activePacks;
-    } else {
-      offers.value = defaultEstablishmentOffers;
-    }
+    offers.value = activePacks;
 
     // Si establishment no cargó por la ruta directa y hay packs, obtener datos del primer pack
     if (!establishment.value && activePacks.length > 0) {
       const first = activePacks[0];
       establishment.value = {
         id: first.food_establishment_id,
-        name: first.establishment?.name || first.establishment_name || 'Panadería & Confitería San José',
-        address: first.establishment?.address || first.establishment_address || 'Av. Santa Fe 2341, Palermo, CABA',
-        establishment_type: first.establishment?.type || first.establishment_type || 'Panadería',
-        phone_number: first.establishment?.phone || first.establishment_phone || '+54 11 4822-9104',
+        name: first.establishment?.name || first.establishment_name || 'Comercio adherido',
+        address: first.establishment?.address || first.establishment_address || '',
+        establishment_type: first.establishment?.type || first.establishment_type || '',
+        phone_number: first.establishment?.phone || first.establishment_phone || '',
         email: first.establishment?.email || first.establishment_email,
-        description: first.establishment?.description || first.establishment_description,
+        description: first.establishment?.description || first.establishment_description || '',
         rating_average: first.establishment?.rating_average ?? null,
         reviews_count: first.establishment?.reviews_count ?? 0,
         recent_rating_average: first.establishment?.recent_rating_average ?? null,
         recent_reviews_count: first.establishment?.recent_reviews_count ?? 0,
       };
     } else if (!establishment.value) {
-      establishment.value = {
-        id: parseInt(establishmentId.value, 10) || 1,
-        name: 'Panadería & Confitería San José',
-        establishment_type: 'Panadería',
-        address: 'Av. Santa Fe 2341, Palermo, CABA',
-        phone_number: '+54 11 4822-9104',
-        description:
-          'Elaboración diaria con masa madre natural, manteca extra y horneado a la piedra. Rescatá al cierre del día nuestras bolsas sorpresa con panes de campo, medialunas artesanales, focaccias y pastelería fresca del día con hasta 60% de ahorro.',
-      };
+      error.value = 'No se pudo cargar la información del establecimiento.';
     }
   } catch (err) {
-    console.warn('Usando catálogo y comercio de demostración:', err);
+    console.warn('Error cargando información del comercio:', err);
     if (!establishment.value) {
-      establishment.value = {
-        id: parseInt(establishmentId.value, 10) || 1,
-        name: 'Panadería & Confitería San José',
-        establishment_type: 'Panadería',
-        address: 'Av. Santa Fe 2341, Palermo, CABA',
-        phone_number: '+54 11 4822-9104',
-        description:
-          'Elaboración diaria con masa madre natural, manteca extra y horneado a la piedra. Rescatá al cierre del día nuestras bolsas sorpresa con panes de campo, medialunas artesanales, focaccias y pastelería fresca del día con hasta 60% de ahorro.',
-      };
-    }
-    if (offers.value.length === 0) {
-      offers.value = defaultEstablishmentOffers;
+      error.value = 'No se pudo cargar la información del establecimiento.';
     }
   } finally {
     loading.value = false;
@@ -487,29 +412,30 @@ onMounted(() => {
               v-if="establishment.establishment_type || establishment.type"
               class="inline-flex items-center px-3 py-0.5 rounded-full border border-border-subtle bg-surface text-xs font-medium text-content-secondary select-none"
             >
-              {{ establishment.establishment_type || establishment.type || 'Panadería' }}
+              {{ establishment.establishment_type?.name || establishment.establishment_type || establishment.type }}
             </span>
           </div>
 
           <!-- Metadatos en Línea: Dirección • Distancia • Horario • Teléfono -->
           <div class="flex flex-wrap items-center gap-2 text-xs sm:text-[13px] text-content-secondary leading-snug">
-            <span>{{ establishment.address || 'Av. Santa Fe 2341, Palermo, CABA' }}</span>
-            <span class="text-border-subtle">•</span>
-            <span class="font-bold text-brand-light">{{ distanceLabel }}</span>
-            <span class="text-border-subtle">•</span>
-            <span>{{ establishment.schedules || 'Lun a Sáb: 08:00 - 21:00 hs' }}</span>
-            <span v-if="establishment.phone_number || establishment.phone" class="text-border-subtle">•</span>
-            <span v-if="establishment.phone_number || establishment.phone">
-              {{ establishment.phone_number || establishment.phone }}
-            </span>
+            <span v-if="establishment.address">{{ establishment.address }}</span>
+            <template v-if="distanceLabel">
+              <span v-if="establishment.address" class="text-border-subtle">•</span>
+              <span class="font-bold text-brand-light">{{ distanceLabel }}</span>
+            </template>
+            <template v-if="establishment.schedules || establishment.schedule">
+              <span class="text-border-subtle">•</span>
+              <span>{{ establishment.schedules || establishment.schedule }}</span>
+            </template>
+            <template v-if="establishment.phone_number || establishment.phone">
+              <span class="text-border-subtle">•</span>
+              <span>{{ establishment.phone_number || establishment.phone }}</span>
+            </template>
           </div>
 
           <!-- Descripción del Comercio -->
-          <p class="text-xs sm:text-[13px] text-content-secondary leading-relaxed max-w-2xl pt-1">
-            {{
-              establishment.description ||
-              'Elaboración diaria con masa madre natural, manteca extra y horneado a la piedra. Rescatá al cierre del día nuestras bolsas sorpresa con panes de campo, medialunas artesanales, focaccias y pastelería fresca del día con hasta 60% de ahorro.'
-            }}
+          <p v-if="establishment.description" class="text-xs sm:text-[13px] text-content-secondary leading-relaxed max-w-2xl pt-1">
+            {{ establishment.description }}
           </p>
         </div>
 
@@ -522,7 +448,7 @@ onMounted(() => {
               <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-content-secondary font-heading">
                 RESEÑAS RECIENTES (30 DÍAS)
               </span>
-              <div class="flex items-center gap-1.5">
+              <div v-if="recentRating" class="flex items-center gap-1.5">
                 <div class="flex items-center text-rescue">
                   <svg
                     v-for="s in 5"
@@ -537,9 +463,10 @@ onMounted(() => {
                   {{ recentRating }}
                 </span>
                 <span class="text-xs text-content-secondary">
-                  {{ recentReviewsCount }} compras
+                  {{ recentReviewsCount }} {{ recentReviewsCount === 1 ? 'compra' : 'compras' }}
                 </span>
               </div>
+              <span v-else class="text-xs text-content-secondary">Sin reseñas recientes</span>
             </div>
 
             <!-- Columna 2: Histórico Global -->
@@ -547,7 +474,7 @@ onMounted(() => {
               <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-content-secondary font-heading">
                 HISTÓRICO GLOBAL
               </span>
-              <div class="flex items-center gap-1.5">
+              <div v-if="globalRating && globalReviewsCount > 0" class="flex items-center gap-1.5">
                 <div class="flex items-center text-rescue">
                   <svg
                     v-for="s in 5"
@@ -562,19 +489,23 @@ onMounted(() => {
                   {{ globalRating }}
                 </span>
                 <span class="text-xs text-content-secondary">
-                  {{ globalReviewsCount }} opiniones
+                  {{ globalReviewsCount }} {{ globalReviewsCount === 1 ? 'opinión' : 'opiniones' }}
                 </span>
               </div>
+              <span v-else class="text-xs text-content-secondary">Sin reseñas aún</span>
             </div>
           </div>
 
           <!-- Badges de Desempeño Operativo -->
           <div class="flex items-center gap-2.5">
-            <span class="inline-flex items-center px-3.5 py-1 rounded-full border border-border-subtle bg-surface text-xs font-semibold text-content-strong shadow-2xs">
+            <span
+              v-if="completionRate !== null"
+              class="inline-flex items-center px-3.5 py-1 rounded-full border border-border-subtle bg-surface text-xs font-semibold text-content-strong shadow-2xs"
+            >
               {{ completionRate }}% completadas
             </span>
             <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-rescue text-xs font-bold text-content-strong shadow-2xs">
-              {{ totalSalesCount }} ventas realizadas
+              {{ totalSalesCount }} {{ totalSalesCount === 1 ? 'venta realizada' : 'ventas realizadas' }}
             </span>
           </div>
         </div>
@@ -748,6 +679,7 @@ onMounted(() => {
 
     <!-- Modal de Oferta -->
     <OfferModal
+      v-if="selectedOffer"
       :offer="selectedOffer"
       :is-visible="showOfferModal"
       @close="closeOfferModal"
@@ -758,9 +690,10 @@ onMounted(() => {
 
     <!-- Modal de Reporte -->
     <ReportModal
+      v-if="establishment?.id"
       :is-visible="showReportModal"
       reportable-type="establishment"
-      :reportable-id="establishment?.id"
+      :reportable-id="establishment.id"
       @close="closeReportModal"
       @success="handleReportSuccess"
     />

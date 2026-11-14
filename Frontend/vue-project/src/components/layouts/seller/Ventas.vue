@@ -1,10 +1,12 @@
 <script setup>
 import { ref, computed, onMounted, watch } from "vue";
+import { useRoute } from "vue-router";
 import axiosInstance from "@/lib/axios";
 import { useFormatters } from "@/composables/useFormatters";
 import { useNotificationStore } from "@/stores/notifications";
 import SellerSaleRowCard from "./SellerSaleRowCard.vue";
 
+const route = useRoute();
 const notificationStore = useNotificationStore();
 const { formatCurrency } = useFormatters();
 
@@ -309,7 +311,26 @@ watch(
   }
 );
 
+const applyFiltersFromQuery = () => {
+  const statusParam = route.query.status;
+  if (["all", "picked_up", "pending", "expired", "cancelled"].includes(statusParam)) {
+    statusFilter.value = statusParam;
+  }
+  const sellIdParam = route.query.sell_id;
+  if (sellIdParam) {
+    searchQuery.value = String(sellIdParam);
+  }
+};
+
+watch(
+  () => [route.query.status, route.query.sell_id],
+  () => {
+    applyFiltersFromQuery();
+  }
+);
+
 onMounted(() => {
+  applyFiltersFromQuery();
   fetchVentas();
 });
 </script>

@@ -21,9 +21,9 @@
           <div class="info-section">
             <div class="info-item">
               <span class="info-label">Establecimiento</span>
-              <span class="info-value">{{ offer.establishment?.name || 'No especificado' }}</span>
-              <span class="info-badge" v-if="offer.establishment?.establishment_type?.name">
-                {{ offer.establishment.establishment_type.name }}
+              <span class="info-value">{{ offer.establishment?.name || offer.food_establishment?.name || 'No especificado' }}</span>
+              <span class="info-badge" v-if="offer.establishment?.establishment_type?.name || offer.food_establishment?.establishment_type?.name">
+                {{ offer.establishment?.establishment_type?.name || offer.food_establishment?.establishment_type?.name }}
               </span>
             </div>
 
@@ -39,8 +39,8 @@
 
               <div class="stat-item">
                 <div class="stat-content">
-                  <span class="stat-value">{{ offer.products?.length || 0 }}</span>
-                  <span class="stat-label">Productos</span>
+                  <span class="stat-value">{{ offer.sold_quantity ?? 0 }}</span>
+                  <span class="stat-label">Vendidos</span>
                 </div>
               </div>
             </div>

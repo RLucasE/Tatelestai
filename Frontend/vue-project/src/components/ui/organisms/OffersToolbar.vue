@@ -18,6 +18,10 @@ defineProps({
     type: Number,
     default: 3,
   },
+  searchQuery: {
+    type: String,
+    default: '',
+  },
 });
 
 const emit = defineEmits([
@@ -43,6 +47,7 @@ const emit = defineEmits([
 
       <div class="flex-1 sm:w-[260px] sm:flex-none min-w-0">
         <SearchBar
+          :model-value="searchQuery"
           placeholder="Buscar..."
           @search-results="emit('search-results', $event)"
           @search-error="emit('search-error', $event)"

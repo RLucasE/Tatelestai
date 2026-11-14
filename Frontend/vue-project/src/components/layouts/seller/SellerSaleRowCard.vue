@@ -46,8 +46,7 @@ const formattedDateAndCode = computed(() => {
       parts.push(`${dateStr}, ${timeStr} hs`);
     }
   }
-  const code = props.sale.pickup_code || `TATE-${props.sale.id}`;
-  parts.push(`Código ${code}`);
+  parts.push(props.sale.pickup_code ? `Código ${props.sale.pickup_code}` : `Pedido #${props.sale.id}`);
   return parts.join(' • ');
 });
 

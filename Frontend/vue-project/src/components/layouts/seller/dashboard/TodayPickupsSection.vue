@@ -177,6 +177,12 @@ const handleCollapseCard = () => {
   expandedPickupId.value = null;
   clearOrder();
 };
+
+const handleCancelled = () => {
+  expandedPickupId.value = null;
+  clearOrder();
+  emit('reload');
+};
 </script>
 
 <template>
@@ -323,7 +329,7 @@ const handleCollapseCard = () => {
       :confirming="isConfirming"
       @collapse="handleCollapseCard"
       @confirm-delivery="handleConfirmDeliveryAction"
-      @cancelled="emit('reload')"
+      @cancelled="handleCancelled"
     />
 
     <!-- Empty State -->
@@ -358,7 +364,7 @@ const handleCollapseCard = () => {
         @redeem="handleCardRedeemClick"
         @collapse="handleCollapseCard"
         @confirm-delivery="handleConfirmDeliveryAction"
-        @cancelled="emit('reload')"
+        @cancelled="handleCancelled"
       />
     </div>
 

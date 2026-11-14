@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import axiosInstance from '@/lib/axios';
 import { getEchoInstance, disconnectEcho } from '@/lib/echo';
+import { getNotificationVisual, presentNotification } from '@/utils/notificationPresentation';
 
 export const useNotificationStore = defineStore('notifications', () => {
   const notifications = ref([]);
@@ -14,12 +15,55 @@ export const useNotificationStore = defineStore('notifications', () => {
 
   // Banderas / Eventos reactivos para sincronizar vistas activas sin recargar página
   const lastOrderEvent = ref(null);
+  const focusRequest = ref(null);
 
   let currentUserId = null;
 
-  function pushToast({ title, message, type = 'info', actionUrl = null, timeout = 6000 }) {
+  function requestFocus(target, item = null) {
+    if (!target) return;
+    const query = typeof target === 'object' ? target.query || {} : {};
+    const path = typeof target === 'string' ? target.split('?')[0] : target.path || null;
+    focusRequest.value = {
+      path,
+      tab: query.tab || null,
+      sell_id: query.sell_id ?? item?.sell_id ?? item?.sellId ?? item?.meta?.sell_id ?? null,
+      claim_id: query.claim_id ?? item?.claim_id ?? item?.claimId ?? item?.meta?.claim_id ?? null,
+      offer_id: query.offer_id ?? item?.offer_id ?? item?.offerId ?? item?.meta?.offer_id ?? null,
+      timestamp: Date.now(),
+    };
+  }
+
+  function pushToast({
+    title,
+    message,
+    type = 'info',
+    actionUrl = null,
+    target = null,
+    actionLabel = null,
+    eventType = 'info',
+    highlights = [],
+    notificationId = null,
+    sellId = null,
+    offerId = null,
+    meta = {},
+    timeout = 6000,
+  }) {
     const id = Date.now() + Math.random().toString(36).substring(2, 7);
-    const toast = { id, title, message, type, actionUrl };
+    const toast = {
+      id,
+      title,
+      message,
+      type,
+      actionUrl,
+      target: target ?? actionUrl,
+      actionLabel,
+      eventType,
+      highlights,
+      notificationId,
+      sellId,
+      offerId,
+      meta,
+    };
     toasts.value.push(toast);
 
     if (timeout > 0) {
@@ -49,10 +93,13 @@ export const useNotificationStore = defineStore('notifications', () => {
   }
 
   async function markAsRead(id) {
+    if (!id) return;
+    const target = notifications.value.find((n) => n.id === id);
+    if (target?.is_read) return;
+
     try {
       const res = await axiosInstance.patch(`/notifications/${id}/read`);
       unreadCount.value = res.data.unread_count ?? Math.max(0, unreadCount.value - 1);
-      const target = notifications.value.find((n) => n.id === id);
       if (target) {
         target.is_read = true;
         target.read_at = new Date().toISOString();
@@ -82,56 +129,57 @@ export const useNotificationStore = defineStore('notifications', () => {
     currentUserId = userId;
     const echo = getEchoInstance();
 
-    // 1. Canal privado del usuario autenticado (notificaciones de órdenes, cancelaciones, retiros)
+    // 1. Canal privado del usuario autenticado (notificaciones de órdenes, cancelaciones, retiros, reclamos)
     echo
       .private(`App.Models.User.${userId}`)
       .notification((notification) => {
-        // Formatear al shape de NotificationResource
         const formatted = {
           id: notification.id,
           event_type: notification.event_type || 'info',
           title: notification.title || 'Nueva notificación',
           message: notification.message || '',
-          sell_id: notification.sell_id,
-          offer_id: notification.offer_id,
-          establishment_id: notification.establishment_id,
-          action_url: notification.action_url,
+          sell_id: notification.sell_id ?? null,
+          offer_id: notification.offer_id ?? null,
+          establishment_id: notification.establishment_id ?? null,
+          action_url: notification.action_url ?? null,
           meta: notification.meta || {},
           is_read: false,
           created_at: notification.created_at || new Date().toISOString(),
         };
 
+        // Evitar duplicados ante reconexiones
+        if (formatted.id && notifications.value.some((n) => n.id === formatted.id)) {
+          return;
+        }
+
         // Agregar al inicio del feed
         notifications.value.unshift(formatted);
         unreadCount.value += 1;
 
-        // Disparar toast en pantalla
-        const toastTypeMap = {
-          new_sale: 'success',
-          order_picked_up: 'success',
-          cancelled_by_seller: 'error',
-          cancelled_by_customer: 'warning',
-          offer_sold_out: 'warning',
-          cart_item_sold_out: 'error',
-          cart_item_stock_reduced: 'warning',
-          claim_created: 'warning',
-          claim_approved: 'success',
-          claim_refunded_seller: 'warning',
-          claim_rejected: 'error',
-        };
+        const presented = presentNotification(formatted);
+        const { toastType } = getNotificationVisual(formatted.event_type);
 
         pushToast({
           title: formatted.title,
           message: formatted.message,
-          type: toastTypeMap[formatted.event_type] || 'info',
+          type: toastType,
           actionUrl: formatted.action_url,
+          target: presented.target,
+          actionLabel: presented.actionLabel,
+          eventType: formatted.event_type,
+          highlights: presented.highlights,
+          notificationId: formatted.id,
+          sellId: formatted.sell_id,
+          offerId: formatted.offer_id,
+          meta: formatted.meta,
         });
 
-        // Emitir reactividad para vistas que observan eventos de orden o carrito
+        // Emitir reactividad para vistas que observan eventos de orden, carrito o reclamos
         lastOrderEvent.value = {
           event_type: formatted.event_type,
           sell_id: formatted.sell_id,
           offer_id: formatted.offer_id,
+          meta: formatted.meta,
           timestamp: Date.now(),
         };
       });
@@ -139,10 +187,15 @@ export const useNotificationStore = defineStore('notifications', () => {
 
   function disconnect() {
     if (currentUserId) {
-      const echo = getEchoInstance();
-      echo.leave(`App.Models.User.${currentUserId}`);
-      disconnectEcho();
-      currentUserId = null;
+      try {
+        // Cerrar directamente el cliente Echo sin `leave()` previo evita que pusher-js
+        // programe `socket.send(unsubscribe)` vía `util.defer` sobre un WebSocket ya cerrado.
+        disconnectEcho();
+      } catch (err) {
+        console.warn('[Notifications] Error al desconectar Echo:', err);
+      } finally {
+        currentUserId = null;
+      }
     }
   }
 
@@ -153,6 +206,8 @@ export const useNotificationStore = defineStore('notifications', () => {
     error,
     toasts,
     lastOrderEvent,
+    focusRequest,
+    requestFocus,
     fetchNotifications,
     markAsRead,
     markAllAsRead,

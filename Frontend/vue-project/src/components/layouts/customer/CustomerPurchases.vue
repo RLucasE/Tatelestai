@@ -1,12 +1,13 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
-import { RouterLink } from 'vue-router';
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
+import { RouterLink, useRoute } from 'vue-router';
 import axiosInstance from '@/lib/axios';
 import PurchaseCard from './PurchaseCard.vue';
 import QuickRatingModal from '@/components/common/QuickRatingModal.vue';
 import PurchaseClaimModal from '@/components/common/PurchaseClaimModal.vue';
 import { useNotificationStore } from '@/stores/notifications';
 
+const route = useRoute();
 const notificationStore = useNotificationStore();
 
 // Estados reactivos de datos
@@ -107,7 +108,7 @@ const getPurchaseRating = (purchase) => {
 };
 
 // Estados de reserva activa permitidos (Whitelist estricto según convención de arquitectura)
-const ACTIVE_STATES = ['ready', 'confirmed'];
+const ACTIVE_STATES = ['pending', 'ready', 'confirmed'];
 
 // Filtrado y búsqueda sobre las reservas activas
 const filteredActivePurchases = computed(() => {
@@ -121,9 +122,9 @@ const filteredActivePurchases = computed(() => {
       p.payment_status !== 'partially_refunded'
   );
 
-  // Filtrado por pestaña 'Listas para retirar' (únicamente las listas para retiro inmediato)
+  // Filtrado por pestaña 'Listas para retirar'
   if (activeTab.value === 'Listas para retirar') {
-    list = list.filter((p) => p.state === 'ready' || p.is_ready);
+    list = list.filter((p) => p.state === 'pending' || p.state === 'ready' || p.is_ready);
   }
 
   if (searchQuery.value.trim()) {
@@ -294,12 +295,18 @@ const handleClaimSubmitted = (createdClaim) => {
   fetchPurchases(true);
 };
 
-const getClaimStatusLabel = (claim) => {
+const getClaimStatusLabel = (claim, purchase = null) => {
   if (!claim) return '';
   if (claim.status === 'pending') return 'Reclamo: Pendiente';
   if (claim.status === 'under_review') return 'Reclamo: En revisión';
   if (claim.status === 'approved') {
-    return claim.refund_type === 'partial'
+    const isPartial =
+      claim.refund_type === 'partial' ||
+      purchase?.payment_status === 'partially_refunded' ||
+      (claim.refund_amount != null &&
+        purchase?.total_price != null &&
+        Number(claim.refund_amount) < Number(purchase.total_price));
+    return isPartial
       ? 'Reclamo: Reembolso parcial'
       : 'Reclamo: Reembolso total';
   }
@@ -317,12 +324,67 @@ watch(
   }
 );
 
-onMounted(() => {
-  fetchPurchases();
+const highlightedSellId = ref(null);
+let highlightTimeout = null;
+
+const focusPurchaseById = async (sellIdParam) => {
+  const numericId = Number(sellIdParam);
+  if (!Number.isFinite(numericId) || numericId <= 0) return;
+
+  const isCompleted = historyPurchases.value.some((p) => Number(getPurchaseId(p)) === numericId);
+  if (isCompleted && activeTab.value === 'Listas para retirar') {
+    activeTab.value = 'Retiradas';
+  }
+
+  await nextTick();
+  const targetEl = document.querySelector(`[data-purchase-sell-id="${numericId}"]`);
+  if (targetEl) {
+    targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    highlightedSellId.value = numericId;
+    if (highlightTimeout) clearTimeout(highlightTimeout);
+    highlightTimeout = setTimeout(() => {
+      highlightedSellId.value = null;
+    }, 3200);
+  }
+};
+
+const applyTabFromQuery = (tabParam) => {
+  if (['Todas', 'Listas para retirar', 'Retiradas'].includes(tabParam)) {
+    activeTab.value = tabParam;
+  }
+};
+
+watch(
+  () => [route.query.tab, route.query.sell_id],
+  ([tabParam, sellIdParam]) => {
+    applyTabFromQuery(tabParam);
+    if (sellIdParam) {
+      focusPurchaseById(sellIdParam);
+    }
+  }
+);
+
+watch(
+  () => notificationStore.focusRequest,
+  (req) => {
+    if (req?.path === '/customer/purchases') {
+      if (req.tab) applyTabFromQuery(req.tab);
+      if (req.sell_id) focusPurchaseById(req.sell_id);
+    }
+  }
+);
+
+onMounted(async () => {
+  applyTabFromQuery(route.query.tab);
+  await fetchPurchases();
+  if (route.query.sell_id) {
+    await focusPurchaseById(route.query.sell_id);
+  }
   document.addEventListener('click', handleSortClickOutside);
 });
 
 onUnmounted(() => {
+  if (highlightTimeout) clearTimeout(highlightTimeout);
   document.removeEventListener('click', handleSortClickOutside);
 });
 </script>
@@ -460,14 +522,20 @@ onUnmounted(() => {
 
           <!-- Lista de Tarjetas Activas (La primera inicia expandida con borde naranja según Figma) -->
           <div class="space-y-4">
-            <PurchaseCard
+            <div
               v-for="(purchase, index) in filteredActivePurchases"
               :key="getPurchaseId(purchase)"
-              :purchase="purchase"
-              :default-expanded="index === 0"
-              @cancelled="handlePurchaseCancelled"
-              @claim-created="fetchPurchases(true)"
-            />
+              :data-purchase-sell-id="getPurchaseId(purchase)"
+              class="rounded-card transition-all duration-300"
+              :class="Number(highlightedSellId) === Number(getPurchaseId(purchase)) ? 'ring-2 ring-brand ring-offset-2 ring-offset-canvas' : ''"
+            >
+              <PurchaseCard
+                :purchase="purchase"
+                :default-expanded="index === 0 || Number(highlightedSellId) === Number(getPurchaseId(purchase))"
+                @cancelled="handlePurchaseCancelled"
+                @claim-created="fetchPurchases(true)"
+              />
+            </div>
           </div>
         </section>
 
@@ -491,7 +559,9 @@ onUnmounted(() => {
             <article
               v-for="completed in filteredCompletedPurchases"
               :key="getPurchaseId(completed)"
-              class="bg-surface border border-border-subtle hover:border-brand/30 rounded-card p-5 sm:p-6 shadow-card transition-all duration-150 flex flex-col lg:flex-row items-start justify-between gap-6"
+              :data-purchase-sell-id="getPurchaseId(completed)"
+              class="bg-surface border rounded-card p-5 sm:p-6 shadow-card transition-all duration-300 flex flex-col lg:flex-row items-start justify-between gap-6"
+              :class="Number(highlightedSellId) === Number(getPurchaseId(completed)) ? 'border-brand ring-2 ring-brand/40' : 'border-border-subtle hover:border-brand/30'"
             >
               <!-- Lado Izquierdo: Comercio, Fecha, Enlace y Packs -->
               <div class="flex-1 min-w-0 space-y-3.5">
@@ -638,7 +708,7 @@ onUnmounted(() => {
                             : 'bg-warning/15 text-brand border-warning/30'
                       "
                     >
-                      {{ getClaimStatusLabel(completed.claim) }}
+                      {{ getClaimStatusLabel(completed.claim, completed) }}
                     </span>
                     <button
                       v-else-if="completed.can_claim"

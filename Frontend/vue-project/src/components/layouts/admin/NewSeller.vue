@@ -2,6 +2,7 @@
 import { onMounted, onBeforeUnmount, shallowRef, ref, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import axiosInstance from '@/lib/axios.js';
+import { getTrustScoreMax } from '@/utils/trustScore.js';
 
 const route = useRoute();
 const router = useRouter();
@@ -241,7 +242,7 @@ const trustScoreBreakdown = computed(() => {
       return {
         id: `other_${f.id}`,
         name: `Otro documento #${idx + 1} (${getFileTypeLabel(f.file_type)})`,
-        maxPoints: Number(f.edit_manual_points) || 10,
+        maxPoints: Number(f.edit_manual_points) || 0,
         isVerified: isAccepted,
         isRejected,
         isUploaded: true,
@@ -257,7 +258,7 @@ const totalCalculatedPoints = computed(() => {
 });
 
 const totalPossiblePoints = computed(() => {
-  return Math.max(150, trustScoreBreakdown.value.reduce((acc, item) => acc + item.maxPoints, 0));
+  return getTrustScoreMax(trustScoreBreakdown.value);
 });
 
 const calculatedTrustLevel = computed(() => {

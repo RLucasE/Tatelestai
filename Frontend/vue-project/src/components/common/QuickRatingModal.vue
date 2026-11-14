@@ -195,6 +195,7 @@ const submitRating = async () => {
       data: response.data,
     });
 
+    isSubmitting.value = false;
     close();
   } catch (error) {
     errorMessage.value = error.response?.data?.message || 'Ocurrió un error al enviar tu calificación. Intenta nuevamente.';

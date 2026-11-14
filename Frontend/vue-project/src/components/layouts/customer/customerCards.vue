@@ -67,6 +67,7 @@ const handleOfferClick = (offer) => {
       <OffersToolbar
         v-model:activeCategory="activeCategory"
         :categories="categories"
+        :search-query="searchQuery"
         @search-results="handleSearchResults"
         @search-error="handleSearchError"
         @search-clear="handleSearchClear"
@@ -106,9 +107,9 @@ const handleOfferClick = (offer) => {
         </template>
       </EmptyStateCard>
 
-      <!-- Estado Vacío: Con filtro de ubicación activo -->
+      <!-- Estado Vacío: Con filtro de ubicación activo sin otros filtros restrictivos -->
       <EmptyStateCard
-        v-else-if="filteredOffers.length === 0 && locationStore.isActive"
+        v-else-if="filteredOffers.length === 0 && locationStore.isActive && activeCategory === 'all' && !searchQuery"
         variant="location"
         :title="`No encontramos packs dentro de ${locationStore.radiusKm} km`"
         description="Puedes ampliar tu radio de búsqueda o cambiar tu ubicación en el mapa para explorar comercios cercanos."
@@ -143,15 +144,15 @@ const handleOfferClick = (offer) => {
       <EmptyStateCard
         v-else-if="filteredOffers.length === 0"
         variant="empty"
-        title="No hay packs disponibles en esta categoría"
+        :title="searchQuery ? 'No encontramos packs para tu búsqueda' : 'No hay packs disponibles en esta categoría'"
         description="Prueba seleccionando otra categoría gastronómica o limpiando los filtros de búsqueda aplicados."
       >
         <template #actions>
           <BaseButton
-            v-if="activeCategory !== 'all'"
+            v-if="activeCategory !== 'all' || searchQuery"
             variant="primary"
             size="sm"
-            @click="activeCategory = 'all'"
+            @click="resetFilters"
           >
             Ver todas las ofertas
           </BaseButton>

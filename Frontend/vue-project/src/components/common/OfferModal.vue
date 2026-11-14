@@ -13,7 +13,7 @@ import BaseIcon from "@/components/ui/atoms/BaseIcon.vue";
 const props = defineProps({
   offer: {
     type: Object,
-    required: true,
+    default: null,
   },
   isVisible: {
     type: Boolean,

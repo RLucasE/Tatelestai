@@ -279,8 +279,8 @@ const loadTypes = async () => {
 }
 
 // Cargar tipos eliminados
-const loadTrashedTypes = async () => {
-  loading.value = true
+const loadTrashedTypes = async (silent = false) => {
+  if (!silent) loading.value = true
   try {
     const response = await axios.get('/adm-establishments/types-trashed')
     if (response.data.success) {
@@ -290,7 +290,7 @@ const loadTrashedTypes = async () => {
     showNotification('Error al cargar los tipos eliminados', 'error')
     console.error('Error loading trashed types:', error)
   } finally {
-    loading.value = false
+    if (!silent) loading.value = false
   }
 }
 
@@ -372,6 +372,7 @@ const deleteType = async () => {
       showNotification(response.data.message, 'success')
       showDeleteModal.value = false
       loadTypes()
+      loadTrashedTypes(true)
     }
   } catch (error) {
     showNotification('Error al eliminar el tipo', 'error')

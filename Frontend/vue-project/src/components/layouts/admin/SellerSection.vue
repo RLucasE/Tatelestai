@@ -5,7 +5,7 @@
       <div class="seller-status">
         <span class="status-label">Estado:</span>
         <span class="status-badge" :class="user.state === 'active' ? 'active' : 'inactive'">
-          {{ user.state === 'active' ? 'Activo' : 'Inactivo' }}
+          {{ sellerStateLabel(user.state) }}
         </span>
       </div>
     </div>
@@ -16,20 +16,20 @@
         <span class="value">{{ formatDate(user.created_at) }}</span>
       </div>
       <div class="info-item">
-        <span class="label">Productos</span>
-        <span class="value">0</span>
+        <span class="label">Ofertas totales</span>
+        <span class="value">{{ user.offers_count ?? 0 }}</span>
       </div>
       <div class="info-item">
         <span class="label">Ofertas activas</span>
-        <span class="value">0</span>
+        <span class="value">{{ user.active_offers_count ?? 0 }}</span>
       </div>
       <div class="info-item">
         <span class="label">Ventas</span>
-        <span class="value">0</span>
+        <span class="value">{{ user.sells_count ?? 0 }}</span>
       </div>
       <div class="info-item">
         <span class="label">Ingresos</span>
-        <span class="value">$0.00</span>
+        <span class="value">${{ formatMoney(user.total_revenue) }}</span>
       </div>
     </div>
 
@@ -63,6 +63,25 @@ const props = defineProps({
     required: true
   }
 });
+
+const sellerStateLabel = (state) => {
+  const labels = {
+    active: 'Activo',
+    inactive: 'Inactivo',
+    waiting_for_confirmation: 'En revisión',
+    denied_confirmation: 'Rechazado',
+    registering: 'Registrando',
+    selecting: 'Eligiendo rol',
+  };
+  return labels[state] || state || 'Inactivo';
+};
+
+const formatMoney = (value) => {
+  return Number(value ?? 0).toLocaleString('es-AR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+};
 
 const formatDate = (dateStr) => {
   if (!dateStr) return 'No disponible';

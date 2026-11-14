@@ -101,6 +101,14 @@ const chartSubtitle = computed(() => {
   return `Evolución mensual de pedidos en ${currentYear}`;
 });
 
+const countPacksInSells = (sells) => {
+  return sells.reduce((acc, sell) => {
+    const details = sell.sell_details || [];
+    const qty = details.reduce((sum, d) => sum + (Number(d.offer_quantity) || 1), 0);
+    return acc + (qty || 1);
+  }, 0);
+};
+
 const chartBars = computed(() => {
   const now = new Date();
 
@@ -128,6 +136,7 @@ const chartBars = computed(() => {
         key: d.toISOString().slice(0, 10),
         label,
         count: daySells.length,
+        packs: countPacksInSells(daySells),
       });
     }
     return bars;
@@ -157,6 +166,7 @@ const chartBars = computed(() => {
         key: `block-${block}`,
         label,
         count: blockSells.length,
+        packs: countPacksInSells(blockSells),
       });
     }
     return bars;
@@ -176,6 +186,7 @@ const chartBars = computed(() => {
       key: `month-${m}`,
       label: monthNames[m],
       count: monthSells.length,
+      packs: countPacksInSells(monthSells),
     });
   }
   return bars;

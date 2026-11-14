@@ -57,9 +57,9 @@ const populateFormFromData = (data) => {
   formData.value.establishment_type_id =
     data.establishment_type?.id || data.establishment_type_id || "";
   formData.value.address = data.address || "";
-  formData.value.phone = data.phone || "+54 387 421-8890";
-  formData.value.latitude = data.latitude ? Number(data.latitude) : -24.7859;
-  formData.value.longitude = data.longitude ? Number(data.longitude) : -65.4117;
+  formData.value.phone = data.phone || "";
+  formData.value.latitude = data.latitude != null ? Number(data.latitude) : -24.7859;
+  formData.value.longitude = data.longitude != null ? Number(data.longitude) : -65.4117;
 };
 
 const discardChanges = () => {
@@ -90,7 +90,7 @@ const previewEstablishment = computed(() => {
 });
 
 const formattedApprovalDate = computed(() => {
-  if (!establishment.value?.created_at) return "12/10/2026";
+  if (!establishment.value?.created_at) return "—";
   try {
     return new Date(establishment.value.created_at).toLocaleDateString("es-AR", {
       day: "2-digit",
@@ -98,7 +98,7 @@ const formattedApprovalDate = computed(() => {
       year: "numeric",
     });
   } catch {
-    return "12/10/2026";
+    return "—";
   }
 });
 
@@ -123,20 +123,30 @@ const updateEstablishment = async () => {
     error.value = null;
     successMessage.value = "";
 
-    await axiosInstance.put("/my-establishment", {
+    const { data } = await axiosInstance.put("/my-establishment", {
       name: formData.value.name.trim(),
       establishment_type_id: formData.value.establishment_type_id,
       address: formData.value.address.trim(),
+      phone: formData.value.phone ? String(formData.value.phone).trim() : null,
+      latitude: formData.value.latitude,
+      longitude: formData.value.longitude,
     });
 
-    successMessage.value =
-      "Establecimiento actualizado correctamente. Redirigiendo a verificación...";
-
-    // Sincronizar estado de usuario (pasa a waiting_for_confirmation en backend) y redirigir
     await authStore.refreshUser();
-    setTimeout(() => {
-      router.push("/waiting-confirmation");
-    }, 1000);
+
+    if (data?.requires_verification) {
+      successMessage.value =
+        "Establecimiento actualizado correctamente. Redirigiendo a verificación...";
+      setTimeout(() => {
+        router.push("/waiting-confirmation");
+      }, 1000);
+    } else {
+      if (data?.establishment) {
+        establishment.value = data.establishment;
+        populateFormFromData(data.establishment);
+      }
+      successMessage.value = "Establecimiento actualizado correctamente.";
+    }
   } catch (err) {
     console.error("Error updating establishment:", err);
     error.value =
@@ -202,7 +212,7 @@ onMounted(async () => {
             ESTADO DE HABILITACIÓN COMERCIAL
           </span>
           <p class="text-[13.5px] font-semibold text-content">
-            Comercio Verificado • ID #{{ establishment?.id || "104" }} • Alta aprobada el {{ formattedApprovalDate }}
+            Comercio Verificado • ID #{{ establishment?.id ?? "—" }} • Alta registrada el {{ formattedApprovalDate }}
           </p>
           <p class="text-[12.5px] text-content-secondary leading-relaxed">
             Importante: Si modificás el nombre comercial, el rubro o la dirección física, tu establecimiento volverá brevemente a revisión administrativa para validar los cambios.

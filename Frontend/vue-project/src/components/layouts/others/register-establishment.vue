@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, computed, watch } from "vue";
+import { ref, shallowRef, onMounted, computed, watch } from "vue";
 import axiosInstance from "@/lib/axios";
 import MessageDialog from "@/components/common/MessageDialog.vue";
 import { useRouter } from "vue-router";
@@ -41,12 +41,14 @@ const documentCategories = [
   { value: "other", label: "Otro documento adicional" },
 ];
 
-const searchQuery = ref("");
+const searchQuery = shallowRef("");
 const searchResults = ref([]);
 const selectedPlace = ref(null);
 const establishmentTypes = ref([]);
-const loading = ref(false);
-const searchLoading = ref(false);
+const loading = shallowRef(false);
+const searchLoading = shallowRef(false);
+const searchError = shallowRef("");
+const hasSearched = shallowRef(false);
 const error = ref("");
 const successVisible = ref(false);
 const successMessage = ref(
@@ -86,34 +88,56 @@ const fetchEstablishmentTypes = async () => {
 let searchTimeout = null;
 watch(searchQuery, (newVal) => {
   if (searchTimeout) clearTimeout(searchTimeout);
+  searchError.value = "";
+  hasSearched.value = false;
 
-  if (newVal.length < 3) {
+  if (newVal.trim().length < 3 || selectedPlace.value !== null) {
     searchResults.value = [];
     return;
   }
 
   searchTimeout = setTimeout(() => {
-    searchPlaces(newVal);
+    searchPlaces(newVal.trim());
   }, 500);
+});
+
+watch(locationMode, (mode) => {
+  if (mode !== "google") {
+    searchError.value = "";
+    hasSearched.value = false;
+  }
 });
 
 const searchPlaces = async (query) => {
   if (!query || query.length < 3) return;
 
   searchLoading.value = true;
+  searchError.value = "";
+  hasSearched.value = false;
   try {
     const res = await axiosInstance.get("/places/search", {
       params: { query },
     });
 
-    if (res.data.status === "OK") {
+    const status = res.data?.status;
+    if (status === "OK") {
       searchResults.value = res.data.results || [];
+      hasSearched.value = true;
+    } else if (status === "ZERO_RESULTS") {
+      searchResults.value = [];
+      hasSearched.value = true;
     } else {
       searchResults.value = [];
+      searchError.value =
+        res.data?.message ||
+        "La búsqueda en Google Places no está disponible en este momento. Podés ubicar tu local manualmente en el mapa.";
     }
   } catch (e) {
     console.error("Error searching places:", e);
     searchResults.value = [];
+    searchError.value =
+      e.response?.data?.message ||
+      "No pudimos consultar Google Places en este momento. Podés ubicar tu local manualmente en el mapa.";
   } finally {
     searchLoading.value = false;
   }
@@ -124,12 +148,16 @@ const selectPlace = async (place) => {
   form.value.google_place_id = place.place_id;
   searchQuery.value = place.name;
   searchResults.value = [];
+  searchError.value = "";
+  hasSearched.value = false;
 };
 
 const clearSelection = () => {
   selectedPlace.value = null;
   form.value.google_place_id = "";
   searchQuery.value = "";
+  searchError.value = "";
+  hasSearched.value = false;
 };
 
 // Validar archivo individual
@@ -522,6 +550,37 @@ onMounted(fetchEstablishmentTypes);
               >
                 <div class="font-bold text-[13.5px] text-content">{{ place.name }}</div>
                 <div class="text-[12px] text-content-secondary mt-0.5">{{ place.formatted_address }}</div>
+              </button>
+            </div>
+
+            <!-- Error de búsqueda en Google Places -->
+            <div
+              v-if="searchError"
+              role="alert"
+              class="p-3.5 rounded-[12px] bg-warning/10 border border-warning/30 text-[12.5px] text-content flex items-start justify-between gap-3 flex-wrap"
+            >
+              <p class="leading-relaxed">{{ searchError }}</p>
+              <button
+                type="button"
+                class="px-3 py-1.5 rounded-lg bg-brand text-surface text-xs font-bold hover:bg-brand-hover transition cursor-pointer shrink-0"
+                @click="locationMode = 'manual'"
+              >
+                Ubicar manualmente en mapa
+              </button>
+            </div>
+
+            <!-- Sin resultados en Google Places -->
+            <div
+              v-else-if="hasSearched && searchResults.length === 0 && !searchLoading && !selectedPlace"
+              class="p-3.5 rounded-[12px] bg-canvas border border-border-subtle text-[12.5px] text-content-secondary flex items-center justify-between gap-3 flex-wrap"
+            >
+              <span>No encontramos comercios para "{{ searchQuery.trim() }}".</span>
+              <button
+                type="button"
+                class="text-brand font-bold hover:underline cursor-pointer shrink-0"
+                @click="locationMode = 'manual'"
+              >
+                Ubicar manualmente en mapa →
               </button>
             </div>
 

@@ -1,11 +1,31 @@
 <script setup>
-import { onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import OnboardingTopNavbar from "./OnboardingTopNavbar.vue";
 
 const router = useRouter();
 const authStore = useAuthStore();
+const checking = ref(false);
+const statusMessage = ref("");
+
+const checkStatus = async () => {
+  if (checking.value) return;
+  checking.value = true;
+  statusMessage.value = "";
+  try {
+    await authStore.refreshUser();
+    if (authStore.active() || !authStore.waitingConfirmation()) {
+      await router.replace(authStore.getDefaultRoute());
+    } else {
+      statusMessage.value = "Tu solicitud sigue en revisión administrativa.";
+    }
+  } catch {
+    statusMessage.value = "No se pudo verificar el estado. Intentá nuevamente.";
+  } finally {
+    checking.value = false;
+  }
+};
 
 onMounted(async () => {
   await authStore.refreshUser();
@@ -93,6 +113,20 @@ onMounted(async () => {
               Te enviaremos un email a tu casilla cuando el comercio sea verificado y habilitado para publicar ofertas, o si la administración requiere corregir algún documento. Podés cerrar sesión con tranquilidad; no hace falta que permanezcas en esta pantalla.
             </p>
           </div>
+        </div>
+
+        <div class="pt-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <p v-if="statusMessage" class="text-xs font-medium text-content-secondary">
+            {{ statusMessage }}
+          </p>
+          <button
+            type="button"
+            :disabled="checking"
+            class="sm:ml-auto px-5 py-2.5 rounded-[10px] bg-brand hover:bg-brand-hover text-surface text-[13px] font-bold transition cursor-pointer disabled:opacity-60"
+            @click="checkStatus"
+          >
+            {{ checking ? "Comprobando..." : "Comprobar estado" }}
+          </button>
         </div>
       </section>
     </main>

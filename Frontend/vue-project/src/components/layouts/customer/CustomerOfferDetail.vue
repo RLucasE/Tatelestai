@@ -85,11 +85,12 @@ const allergensList = computed(() => {
 // Formato de distancia dinámico y seguro
 const formattedDistance = computed(() => {
   const d = offer.value?.distance;
-  if (!d) return 'A 800 metros';
+  if (d === null || d === undefined || d === '') return '';
   if (typeof d === 'number') {
     return d < 1 ? `A ${Math.round(d * 1000)} metros` : `A ${d.toFixed(1)} km`;
   }
   const str = String(d).trim();
+  if (!str) return '';
   if (str.toLowerCase().startsWith('a ')) return str;
   return `A ${str}`;
 });
@@ -420,40 +421,49 @@ onMounted(() => {
                     :to="`/customer/establishment/${establishment.id || offer.food_establishment_id}`"
                     class="text-2xl sm:text-[30px] font-bold text-content-strong leading-tight hover:text-brand transition-colors font-heading"
                   >
-                    {{ establishment.name || offer.establishment_name || 'Panadería & Confitería San José' }}
+                    {{ establishment.name || offer.establishment_name || 'Comercio adherido' }}
                   </RouterLink>
                   <h2 v-else class="text-2xl sm:text-[30px] font-bold text-content-strong leading-tight font-heading">
-                    {{ establishment.name || offer.establishment_name || 'Panadería & Confitería San José' }}
+                    {{ establishment.name || offer.establishment_name || 'Comercio adherido' }}
                   </h2>
 
                   <!-- CategoryPillBadge -->
-                  <span class="h-[30px] px-3.5 py-1.5 rounded-full bg-surface border border-content-secondary text-[13px] font-medium text-content inline-flex items-center justify-center select-none">
-                    {{ establishment.establishment_type?.name || establishment.category || offer.category || 'Panadería' }}
+                  <span
+                    v-if="establishment.establishment_type?.name || establishment.category || offer.category"
+                    class="h-[30px] px-3.5 py-1.5 rounded-full bg-surface border border-content-secondary text-[13px] font-medium text-content inline-flex items-center justify-center select-none"
+                  >
+                    {{ establishment.establishment_type?.name || establishment.category || offer.category }}
                   </span>
                 </div>
 
                 <!-- ContactMetadataRow -->
                 <div class="flex items-center gap-2.5 flex-wrap text-[13px]">
-                  <span class="font-medium text-content">
-                    {{ establishment.address || offer.establishment_address || 'Av. Santa Fe 2341, Palermo, CABA' }}
+                  <span v-if="establishment.address || offer.establishment_address" class="font-medium text-content">
+                    {{ establishment.address || offer.establishment_address }}
                   </span>
-                  <span class="text-content-muted select-none">•</span>
-                  <span class="font-semibold text-brand-light">
-                    {{ formattedDistance }}
-                  </span>
-                  <span class="text-content-muted select-none">•</span>
-                  <span class="font-normal text-content-secondary">
-                    {{ establishment.schedule || 'Lun a Sáb: 08:00 - 21:00 hs' }}
-                  </span>
-                  <span class="text-content-muted select-none">•</span>
-                  <span class="font-normal text-content-muted">
-                    {{ establishment.phone || '+54 11 4822-9104' }}
-                  </span>
+                  <template v-if="formattedDistance">
+                    <span v-if="establishment.address || offer.establishment_address" class="text-content-muted select-none">•</span>
+                    <span class="font-semibold text-brand-light">
+                      {{ formattedDistance }}
+                    </span>
+                  </template>
+                  <template v-if="establishment.schedule || establishment.schedules">
+                    <span class="text-content-muted select-none">•</span>
+                    <span class="font-normal text-content-secondary">
+                      {{ establishment.schedule || establishment.schedules }}
+                    </span>
+                  </template>
+                  <template v-if="establishment.phone || establishment.phone_number">
+                    <span class="text-content-muted select-none">•</span>
+                    <span class="font-normal text-content-muted">
+                      {{ establishment.phone || establishment.phone_number }}
+                    </span>
+                  </template>
                 </div>
 
                 <!-- StoreDescription -->
-                <p class="text-sm text-content-secondary leading-relaxed max-w-[740px]">
-                  {{ establishment.description || 'Elaboración diaria con masa madre natural, manteca extra y horneado a la piedra. Rescatá al cierre del día nuestras bolsas sorpresa con panes de campo, medialunas artesanales, focaccias y pastelería fresca del día con hasta 60% de ahorro.' }}
+                <p v-if="establishment.description" class="text-sm text-content-secondary leading-relaxed max-w-[740px]">
+                  {{ establishment.description }}
                 </p>
               </div>
 
@@ -469,18 +479,18 @@ onMounted(() => {
                     <span class="text-[11px] font-semibold uppercase tracking-wider text-content-muted">
                       RESEÑAS RECIENTES (30 DÍAS)
                     </span>
-                    <div class="flex items-center gap-2">
-                      <!-- 5 Star Icons en text-rescue -->
+                    <div v-if="establishment.recent_rating_average != null" class="flex items-center gap-2">
                       <div class="flex items-center gap-[3px] text-rescue">
                         <BaseIcon v-for="s in 5" :key="s" name="star-fill" size="xs" class="w-3.5 h-3.5" />
                       </div>
                       <span class="text-sm font-bold text-content-strong tabular-nums font-heading">
-                        {{ Number(establishment.recent_rating_average || establishment.rating_average || 4.9).toFixed(1) }}
+                        {{ Number(establishment.recent_rating_average).toFixed(1) }}
                       </span>
                       <span class="text-xs font-normal text-content-secondary">
-                        {{ establishment.recent_reviews_count != null ? establishment.recent_reviews_count : 42 }} compras
+                        {{ establishment.recent_reviews_count ?? 0 }} {{ (establishment.recent_reviews_count ?? 0) === 1 ? 'compra' : 'compras' }}
                       </span>
                     </div>
+                    <span v-else class="text-xs font-normal text-content-secondary">Sin reseñas recientes</span>
                   </div>
 
                   <!-- Block_ReseñasHistóricas -->
@@ -488,28 +498,31 @@ onMounted(() => {
                     <span class="text-[11px] font-semibold uppercase tracking-wider text-content-muted">
                       HISTÓRICO GLOBAL
                     </span>
-                    <div class="flex items-center gap-2">
-                      <!-- 5 Star Icons en text-rescue -->
+                    <div v-if="establishment.rating_average != null && (establishment.reviews_count ?? 0) > 0" class="flex items-center gap-2">
                       <div class="flex items-center gap-[3px] text-rescue">
                         <BaseIcon v-for="s in 5" :key="s" name="star-fill" size="xs" class="w-3.5 h-3.5" />
                       </div>
                       <span class="text-sm font-bold text-content-strong tabular-nums font-heading">
-                        {{ Number(establishment.rating_average || 4.8).toFixed(1) }}
+                        {{ Number(establishment.rating_average).toFixed(1) }}
                       </span>
                       <span class="text-xs font-normal text-content-secondary">
-                        {{ establishment.reviews_count != null ? establishment.reviews_count : 318 }} opiniones
+                        {{ establishment.reviews_count ?? 0 }} {{ (establishment.reviews_count ?? 0) === 1 ? 'opinión' : 'opiniones' }}
                       </span>
                     </div>
+                    <span v-else class="text-xs font-normal text-content-secondary">Sin reseñas aún</span>
                   </div>
                 </div>
 
                 <!-- TrustBadgesRow (Figma I4039:2450;4039:2297;4039:2196) -->
                 <div class="flex items-center gap-2.5 flex-wrap">
-                  <span class="h-[30px] px-3.5 py-1.5 rounded-full bg-surface border border-content-secondary text-[13px] font-medium text-content inline-flex items-center justify-center select-none">
-                    {{ establishment.completion_rate ? `${establishment.completion_rate}% completadas` : '98% completadas' }}
+                  <span
+                    v-if="establishment.completion_rate != null"
+                    class="h-[30px] px-3.5 py-1.5 rounded-full bg-surface border border-content-secondary text-[13px] font-medium text-content inline-flex items-center justify-center select-none"
+                  >
+                    {{ establishment.completion_rate }}% completadas
                   </span>
                   <span class="h-[30px] px-3.5 py-1.5 rounded-full bg-rescue border border-rescue text-[13px] font-medium text-content inline-flex items-center justify-center shadow-xs select-none">
-                    {{ establishment.sales_count ? `${establishment.sales_count} ventas realizadas` : '342 ventas realizadas' }}
+                    {{ establishment.sales_count ?? 0 }} {{ (establishment.sales_count ?? 0) === 1 ? 'venta realizada' : 'ventas realizadas' }}
                   </span>
                 </div>
               </div>

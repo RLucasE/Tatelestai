@@ -1,5 +1,5 @@
 <script setup>
-import { shallowRef, ref, computed, onMounted, onUnmounted } from 'vue';
+import { shallowRef, ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 import axiosInstance from '@/lib/axios.js';
 import Logo from '@/components/common/Logo.vue';
@@ -83,6 +83,15 @@ const handleLogout = async () => {
   }
 };
 
+watch(
+  () => notificationStore.lastOrderEvent,
+  (event) => {
+    if (event?.event_type === 'claim_created') {
+      fetchHeaderBadges();
+    }
+  }
+);
+
 onMounted(() => {
   const user = authStore.getUser();
   if (user?.id) {
@@ -102,7 +111,6 @@ const managementLinks = [
   { to: '/adm/users', label: 'Usuarios', routeName: 'admin-users' },
   { to: '/adm/sells', label: 'Ventas', routeName: 'admin-sells' },
   { to: '/adm/offers', label: 'Ofertas', routeName: 'admin-offers' },
-  { to: '/adm/pending-offers', label: 'Verificar Ofertas', routeName: 'admin-pending-offers' },
   { to: '/adm/establishment-types', label: 'Categorías', routeName: 'admin-establishment-types' },
 ];
 </script>
@@ -246,7 +254,7 @@ const managementLinks = [
                 type="button"
                 class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[13px] font-heading font-semibold transition-colors cursor-pointer"
                 :class="
-                  isRouteActive(['admin-users', 'admin-user-detail', 'admin-sells', 'adm-seller-sells', 'adm-customer-purchases', 'admin-offers', 'admin-pending-offers', 'admin-seller-offers', 'admin-establishment-types'])
+                  isRouteActive(['admin-users', 'admin-user-detail', 'admin-sells', 'adm-seller-sells', 'adm-customer-purchases', 'admin-offers', 'admin-seller-offers', 'admin-establishment-types'])
                     ? 'bg-surface-sunken text-brand'
                     : 'text-content-secondary hover:text-content-strong hover:bg-surface-sunken'
                 "

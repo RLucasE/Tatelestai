@@ -17,6 +17,18 @@ const roleLabels = {
 
 const sectionTitle = computed(() => props.title || roleLabels[props.role] || props.role);
 const usersCount = computed(() => (Array.isArray(props.users) ? props.users.length : 0));
+
+const stateLabel = (state) => {
+  const labels = {
+    active: "Activo",
+    inactive: "Inactivo",
+    waiting_for_confirmation: "En revisión",
+    denied_confirmation: "Rechazado",
+    registering: "Registrando",
+    selecting: "Eligiendo rol",
+  };
+  return labels[state] || state || "—";
+};
 </script>
 
 <template>
@@ -35,6 +47,7 @@ const usersCount = computed(() => (Array.isArray(props.users) ? props.users.leng
         <tr>
           <th>Nombre</th>
           <th>Email</th>
+          <th>Estado</th>
           <th>Roles</th>
         </tr>
       </thead>
@@ -47,6 +60,9 @@ const usersCount = computed(() => (Array.isArray(props.users) ? props.users.leng
         >
           <td class="user-name">{{ user.name }} {{ user.last_name }}</td>
           <td class="user-email">{{ user.email }}</td>
+          <td class="user-state">
+            <span class="role-chip">{{ stateLabel(user.state) }}</span>
+          </td>
           <td class="user-roles">
             <span
               v-for="r in user.roles"

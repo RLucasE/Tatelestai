@@ -51,33 +51,20 @@ const establishment = computed(() => {
 });
 
 const establishmentName = computed(() => {
-  return establishment.value.name || `Comercio #${currentPurchase.value.sold_by || 'San José'}`;
+  return establishment.value.name || `Comercio #${currentPurchase.value.sold_by || ''}`;
 });
 
 const establishmentAddress = computed(() => {
-  return establishment.value.address || 'Av. Santa Fe 2341, Palermo';
+  return establishment.value.address || '';
 });
 
 const distanceLabel = computed(() => {
-  return establishment.value.distance || currentPurchase.value.distance || 'A 800m';
+  return establishment.value.distance || currentPurchase.value.distance || null;
 });
 
 // Detalles y packs de la compra
 const sellDetails = computed(() => {
-  const details = currentPurchase.value.sell_details || currentPurchase.value.offers || [];
-  if (details.length > 0) return details;
-
-  // Si no hay detalles (ej. datos mockeados o legacy)
-  return [
-    {
-      id: 1,
-      pack_name: 'Pack Sorpresa de Panadería Artesanal',
-      pack_description: 'Medialunas de manteca, pan de mesa, muffins variados y facturas recién horneadas',
-      offer_quantity: 1,
-      pack_price: 2500,
-      tags: ['Contiene Gluten', 'Contiene Lácteos', 'Apto Vegetariano'],
-    },
-  ];
+  return currentPurchase.value.sell_details || currentPurchase.value.offers || [];
 });
 
 // Totales de unidades y precio
@@ -303,7 +290,9 @@ const claimStatusText = computed(() => {
   if (status === 'pending') return 'Pendiente de revisión';
   if (status === 'under_review') return 'En revisión';
   if (status === 'approved') {
-    return activeClaim.value?.refund_type === 'partial'
+    const isPartial =
+      activeClaim.value?.refund_type === 'partial' || isPartiallyRefunded.value;
+    return isPartial
       ? 'Aprobado (reembolso parcial)'
       : 'Aprobado (reembolso total)';
   }
@@ -325,7 +314,7 @@ const handleClaimSubmitted = (createdClaim) => {
 };
 
 // Validación de cancelación y QR estricta por whitelist (AGENTS.md)
-const CANCELLABLE_STATES = ['confirmed', 'ready'];
+const CANCELLABLE_STATES = ['pending', 'confirmed', 'ready'];
 const canCancel = computed(() => {
   const state = currentPurchase.value.state;
   return (
@@ -399,10 +388,14 @@ const openDirections = () => {
               <span v-else class="font-bold text-content-strong">
                 {{ establishmentName }}
               </span>
-              <span class="text-border-subtle">•</span>
-              <span>{{ establishmentAddress }}</span>
-              <span class="text-border-subtle">•</span>
-              <span class="text-brand-light font-bold">{{ distanceLabel }}</span>
+              <template v-if="establishmentAddress">
+                <span class="text-border-subtle">•</span>
+                <span>{{ establishmentAddress }}</span>
+              </template>
+              <template v-if="distanceLabel">
+                <span class="text-border-subtle">•</span>
+                <span class="text-brand-light font-bold">{{ distanceLabel }}</span>
+              </template>
             </div>
 
             <!-- Identificador de Reserva (visible en mobile arriba o desktop derecha) -->
@@ -498,24 +491,6 @@ const openDirections = () => {
               >
                 Reclamo: {{ claimStatusText }}
               </span>
-              <button
-                v-else-if="currentPurchase.can_claim"
-                type="button"
-                class="text-xs text-danger hover:underline font-semibold cursor-pointer"
-                @click="showClaimModal = true"
-              >
-                Hacer reclamo
-              </button>
-
-              <!-- Cancelar reserva en el margen derecho de la fila de horario según Figma -->
-              <button
-                v-if="canCancel && !isExpanded"
-                type="button"
-                class="text-xs text-brand hover:underline font-medium cursor-pointer"
-                @click="showCancelModal = true"
-              >
-                Cancelar reserva
-              </button>
             </div>
           </div>
         </div>
@@ -648,8 +623,11 @@ const openDirections = () => {
             </div>
           </div>
 
-          <!-- Link de Cancelar Reserva -->
-          <div class="pt-1">
+          <!-- Acciones de Cancelar Reserva y Hacer Reclamo -->
+          <div
+            v-if="canCancel || (!activeClaim && currentPurchase.can_claim)"
+            class="flex flex-wrap items-center gap-4 pt-1"
+          >
             <button
               v-if="canCancel"
               type="button"
@@ -657,6 +635,14 @@ const openDirections = () => {
               @click="showCancelModal = true"
             >
               Cancelar reserva
+            </button>
+            <button
+              v-if="!activeClaim && currentPurchase.can_claim"
+              type="button"
+              class="text-xs text-danger hover:underline font-semibold cursor-pointer"
+              @click="showClaimModal = true"
+            >
+              Hacer reclamo
             </button>
           </div>
         </div>
@@ -682,11 +668,13 @@ const openDirections = () => {
           <!-- Franja de datos de ubicación en la base del mapa -->
           <div class="absolute inset-x-0 bottom-0 bg-surface/95 backdrop-blur-xs border-t border-border-subtle px-3 py-2 flex items-center justify-between gap-2 z-10">
             <div class="min-w-0 flex-1">
-              <p class="text-xs font-bold text-content-strong truncate">
+              <p v-if="establishmentAddress" class="text-xs font-bold text-content-strong truncate">
                 {{ establishmentAddress }}
               </p>
-              <p class="text-[11px] text-content-secondary truncate">
-                {{ distanceLabel }} • {{ establishment.schedules || 'Lun a Sáb: 08:00 a 21:00 hs' }}
+              <p v-if="distanceLabel || establishment.schedules" class="text-[11px] text-content-secondary truncate">
+                <template v-if="distanceLabel">{{ distanceLabel }}</template>
+                <template v-if="distanceLabel && establishment.schedules"> • </template>
+                <template v-if="establishment.schedules">{{ establishment.schedules }}</template>
               </p>
             </div>
 

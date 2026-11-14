@@ -36,6 +36,16 @@ export default [
         },
       },
       {
+        path: "reports",
+        name: "customer-reports",
+        component: () =>
+          import("@/components/layouts/customer/CustomerReports.vue"),
+        meta: {
+          requiresAuth: true,
+          requiresCustomer: true,
+        },
+      },
+      {
         path: "carrito",
         alias: ["cart"],
         name: "cart",

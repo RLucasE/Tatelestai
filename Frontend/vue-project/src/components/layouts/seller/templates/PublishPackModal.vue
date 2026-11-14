@@ -118,7 +118,29 @@ const savingsAmount = computed(() => {
   return m - p;
 });
 
+const isShortcutDisabled = (type) => {
+  const now = new Date();
+  if (type === "today-afternoon") {
+    const end = new Date(now);
+    end.setHours(20, 30, 0, 0);
+    return now >= end;
+  }
+  if (type === "today-night") {
+    const end = new Date(now);
+    end.setHours(22, 30, 0, 0);
+    return now >= end;
+  }
+  return false;
+};
+
+const tomorrowLabel = computed(() => {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  return `${pad(tomorrow.getDate())}/${pad(tomorrow.getMonth() + 1)}`;
+});
+
 const applyScheduleShortcut = (type) => {
+  if (isShortcutDisabled(type)) return;
   activeShortcut.value = type;
   const today = new Date();
   const tomorrow = new Date();
@@ -155,8 +177,12 @@ watch(
       form.visible_from = "";
       if (existingActiveSchedules.value.length > 0) {
         applyExistingSchedule(existingActiveSchedules.value[0]);
-      } else {
+      } else if (!isShortcutDisabled("today-afternoon")) {
         applyScheduleShortcut("today-afternoon");
+      } else if (!isShortcutDisabled("today-night")) {
+        applyScheduleShortcut("today-night");
+      } else {
+        applyScheduleShortcut("tomorrow-lunch");
       }
     }
   }
@@ -300,7 +326,7 @@ const handlePublish = async () => {
                 v-model.number="form.price"
                 type="number"
                 min="1"
-                step="50"
+                step="1"
                 class="w-full pl-7 pr-3.5 py-[11px] rounded-[12px] bg-surface-sunken border text-[13.5px] font-semibold text-content focus:outline-none focus:border-brand"
                 :class="validationErrors.price ? 'border-danger' : 'border-transparent'"
               />
@@ -320,7 +346,7 @@ const handlePublish = async () => {
                 v-model.number="form.minimum_value"
                 type="number"
                 min="1"
-                step="50"
+                step="1"
                 class="w-full pl-7 pr-3.5 py-[11px] rounded-[12px] bg-surface-sunken border text-[13.5px] font-semibold text-content focus:outline-none focus:border-brand"
                 :class="validationErrors.minimum_value ? 'border-danger' : 'border-transparent'"
               />
@@ -403,24 +429,30 @@ const handlePublish = async () => {
           <div class="flex flex-wrap gap-2">
             <button
               type="button"
-              class="px-3 py-1.5 rounded-full text-[11.5px] transition-colors cursor-pointer"
-              :class="
-                activeShortcut === 'today-afternoon'
-                  ? 'bg-brand/14 text-brand font-bold'
-                  : 'bg-surface-sunken text-content-secondary font-medium hover:text-content'
-              "
+              :disabled="isShortcutDisabled('today-afternoon')"
+              class="px-3 py-1.5 rounded-full text-[11.5px] transition-colors"
+              :class="[
+                isShortcutDisabled('today-afternoon')
+                  ? 'bg-surface-sunken text-content-muted opacity-50 cursor-not-allowed line-through'
+                  : activeShortcut === 'today-afternoon'
+                    ? 'bg-brand/14 text-brand font-bold cursor-pointer'
+                    : 'bg-surface-sunken text-content-secondary font-medium hover:text-content cursor-pointer',
+              ]"
               @click="applyScheduleShortcut('today-afternoon')"
             >
               Hoy Tarde (19:00–20:30)
             </button>
             <button
               type="button"
-              class="px-3 py-1.5 rounded-full text-[11.5px] transition-colors cursor-pointer"
-              :class="
-                activeShortcut === 'today-night'
-                  ? 'bg-brand/14 text-brand font-bold'
-                  : 'bg-surface-sunken text-content-secondary font-medium hover:text-content'
-              "
+              :disabled="isShortcutDisabled('today-night')"
+              class="px-3 py-1.5 rounded-full text-[11.5px] transition-colors"
+              :class="[
+                isShortcutDisabled('today-night')
+                  ? 'bg-surface-sunken text-content-muted opacity-50 cursor-not-allowed line-through'
+                  : activeShortcut === 'today-night'
+                    ? 'bg-brand/14 text-brand font-bold cursor-pointer'
+                    : 'bg-surface-sunken text-content-secondary font-medium hover:text-content cursor-pointer',
+              ]"
               @click="applyScheduleShortcut('today-night')"
             >
               Hoy Noche (21:00–22:30)
@@ -435,7 +467,7 @@ const handlePublish = async () => {
               "
               @click="applyScheduleShortcut('tomorrow-lunch')"
             >
-              Mañana (13:00–14:30)
+              Mañana {{ tomorrowLabel }} (13:00–14:30)
             </button>
           </div>
 

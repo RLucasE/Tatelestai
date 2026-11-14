@@ -229,6 +229,7 @@ const handleSave = async () => {
               v-for="allergen in commonAllergens"
               :key="allergen"
               type="button"
+              :aria-pressed="form.allergens.includes(allergen)"
               class="px-3 py-1.5 rounded-full text-[12px] transition-colors cursor-pointer"
               :class="
                 form.allergens.includes(allergen)

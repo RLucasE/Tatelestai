@@ -15,7 +15,6 @@ const getPurchases = async () => {
   try {
     loading.value = true;
     const response = await axiosInstance.get(`/adm-customer-purchases/${customerId}`);
-    console.log(response.data);
     purchases.value = response.data.purchases || [];
     customerName.value = response.data.customer_name || 'Cliente';
     error.value = null;
@@ -44,8 +43,12 @@ const calculateTotalSpent = () => {
 const getUniqueEstablishments = () => {
   const establishments = new Set();
   purchases.value.forEach(purchase => {
-    if (purchase.seller && purchase.seller.establishment_name) {
-      establishments.add(purchase.seller.establishment_name);
+    const estName =
+      purchase.establishment_name ||
+      purchase.food_establishment?.name ||
+      purchase.seller?.establishment_name;
+    if (estName) {
+      establishments.add(estName);
     }
   });
   return establishments.size;

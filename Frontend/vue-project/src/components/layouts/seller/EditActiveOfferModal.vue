@@ -205,7 +205,7 @@ const handleDeactivate = async () => {
                 v-model.number="form.price"
                 type="number"
                 min="1"
-                step="50"
+                step="1"
                 class="w-full pl-7 pr-3.5 py-[11px] rounded-[12px] bg-surface-sunken border border-transparent text-[13.5px] font-semibold text-content focus:outline-none focus:border-brand"
               />
             </div>
@@ -221,7 +221,7 @@ const handleDeactivate = async () => {
                 v-model.number="form.minimum_value"
                 type="number"
                 min="1"
-                step="50"
+                step="1"
                 class="w-full pl-7 pr-3.5 py-[11px] rounded-[12px] bg-surface-sunken border border-transparent text-[13.5px] font-semibold text-content focus:outline-none focus:border-brand"
               />
             </div>

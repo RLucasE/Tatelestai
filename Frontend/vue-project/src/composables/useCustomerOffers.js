@@ -281,17 +281,6 @@ export function useCustomerOffers() {
     isModalOpen.value = false;
   };
 
-  // Watchers y ciclo de vida
-  watch(
-    () => locationStore.radiusKm,
-    () => {
-      if (locationStore.isActive) {
-        currentPage.value = 1;
-        getOffers(1, false);
-      }
-    }
-  );
-
   const resetFilters = () => {
     activeCategory.value = 'all';
     sortBy.value = locationStore.isActive ? 'distance' : 'discount';

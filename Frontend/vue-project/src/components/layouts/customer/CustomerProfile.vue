@@ -21,6 +21,7 @@ const stateLabel = computed(() => {
     selecting: "Seleccionando rol",
     registering: "Registrando establecimiento",
     waiting_for_confirmation: "Esperando confirmación",
+    denied_confirmation: "Confirmación denegada",
     active: "Activo",
   };
   return map[s] || s || "Desconocido";
@@ -105,7 +106,13 @@ async function handleLogout() {
         </div>
       </div>
 
-      <footer class="p-6 sm:p-7 bg-surface-sunken/50 border-t border-border-subtle flex items-center justify-end">
+      <footer class="p-6 sm:p-7 bg-surface-sunken/50 border-t border-border-subtle flex flex-wrap items-center justify-between gap-3">
+        <RouterLink
+          to="/customer/reports"
+          class="h-10 px-5 inline-flex items-center rounded-[10px] border border-border-subtle bg-surface hover:bg-canvas text-content font-bold text-xs sm:text-sm transition-colors"
+        >
+          Mis reportes enviados
+        </RouterLink>
         <button
           type="button"
           class="h-10 px-5 rounded-[10px] border border-danger/30 text-danger hover:bg-danger/10 font-bold text-xs sm:text-sm transition-colors cursor-pointer"

@@ -47,7 +47,15 @@ export function getEchoInstance() {
 
 export function disconnectEcho() {
   if (echoInstance) {
-    echoInstance.disconnect();
-    echoInstance = null;
+    try {
+      const connectionState = echoInstance.connector?.pusher?.connection?.state;
+      if (connectionState && connectionState !== 'disconnected' && connectionState !== 'failed') {
+        echoInstance.disconnect();
+      }
+    } catch {
+      // Ignorar si el socket aún estaba inicializando o ya cerrado
+    } finally {
+      echoInstance = null;
+    }
   }
 }

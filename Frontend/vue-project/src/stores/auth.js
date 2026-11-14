@@ -3,6 +3,7 @@ import { defineStore } from "pinia";
 import { ref } from "vue";
 import axiosInstance from "@/lib/axios";
 import { USER_STATES, isValidState } from "@/constants/userStates.js";
+import { useNotificationStore } from "@/stores/notifications.js";
 
 const SESSION_HINT_KEY = "tatelestai_has_session";
 const SANCTUM_BASE_URL = "http://localhost:8000";
@@ -239,6 +240,7 @@ export const useAuthStore = defineStore("auth", () => {
   }
 
   async function logout() {
+    useNotificationStore().disconnect();
     try {
       await axiosInstance.post("/logout", {}, { skipAuthRedirect: true });
     } catch (error) {

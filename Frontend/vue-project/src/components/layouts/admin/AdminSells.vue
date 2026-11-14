@@ -47,7 +47,6 @@ const getSells = async () => {
   try {
     loading.value = true;
     const response = await axiosInstance.get("/adm-sells");
-    console.log(response.data);
     sells.value = response.data || [];
     error.value = null;
   } catch (err) {

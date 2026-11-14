@@ -1,6 +1,9 @@
 <script setup>
+import { useRouter } from 'vue-router';
 import { useNotificationStore } from '@/stores/notifications';
+import { presentNotification } from '@/utils/notificationPresentation';
 
+const router = useRouter();
 const notificationStore = useNotificationStore();
 
 const getBorderColor = (type) => {
@@ -10,9 +13,47 @@ const getBorderColor = (type) => {
     case 'error':
       return 'border-danger/40 bg-surface text-danger';
     case 'warning':
-      return 'border-warning/50 bg-surface text-brand';
+      return 'border-warning/50 bg-surface text-warning';
     default:
       return 'border-brand/40 bg-surface text-brand';
+  }
+};
+
+const resolveToastTarget = (toast) => {
+  if (toast.target) return toast.target;
+  return presentNotification({
+    event_type: toast.eventType,
+    action_url: toast.actionUrl,
+    sell_id: toast.sellId,
+    offer_id: toast.offerId,
+    meta: toast.meta,
+  }).target;
+};
+
+const resolveToastLabel = (toast) => {
+  if (toast.actionLabel) return toast.actionLabel;
+  return presentNotification({
+    event_type: toast.eventType,
+    action_url: toast.actionUrl,
+    sell_id: toast.sellId,
+    offer_id: toast.offerId,
+    meta: toast.meta,
+  }).actionLabel;
+};
+
+const handleToastNavigate = async (toast) => {
+  const target = resolveToastTarget(toast);
+  if (toast.notificationId) {
+    notificationStore.markAsRead(toast.notificationId);
+  }
+  notificationStore.removeToast(toast.id);
+  if (target) {
+    notificationStore.requestFocus(target, {
+      sell_id: toast.sellId,
+      offer_id: toast.offerId,
+      meta: toast.meta,
+    });
+    await router.push(target);
   }
 };
 </script>
@@ -35,7 +76,7 @@ const getBorderColor = (type) => {
         class="pointer-events-auto p-4 rounded-2xl border shadow-card flex items-start gap-3 transition-all"
         :class="getBorderColor(toast.type)"
       >
-        <!-- Icono según tipo -->
+        <!-- Ícono según tipo -->
         <div class="shrink-0 mt-0.5">
           <svg
             v-if="toast.type === 'success'"
@@ -77,22 +118,24 @@ const getBorderColor = (type) => {
 
         <!-- Contenido del Toast -->
         <div class="flex-1 min-w-0">
-          <h4 class="text-xs font-bold text-content tracking-wide">{{ toast.title }}</h4>
+          <h4 class="text-xs font-bold text-content-strong tracking-wide">{{ toast.title }}</h4>
           <p class="text-xs text-content-secondary mt-0.5 leading-relaxed break-words">{{ toast.message }}</p>
-          <RouterLink
-            v-if="toast.actionUrl"
-            :to="toast.actionUrl"
-            class="inline-block mt-2 text-[11px] font-bold text-brand hover:text-brand-hover transition-colors underline"
-            @click="notificationStore.removeToast(toast.id)"
+
+          <button
+            v-if="resolveToastTarget(toast)"
+            type="button"
+            class="inline-block mt-2 text-[11px] font-bold text-brand hover:text-brand-hover transition-colors underline cursor-pointer"
+            @click="handleToastNavigate(toast)"
           >
-            Ver detalles →
-          </RouterLink>
+            {{ resolveToastLabel(toast) }} →
+          </button>
         </div>
 
         <!-- Botón de Cerrar -->
         <button
           type="button"
           class="shrink-0 p-1 text-content-secondary hover:text-content rounded-lg hover:bg-canvas transition-colors cursor-pointer"
+          aria-label="Cerrar notificación"
           @click="notificationStore.removeToast(toast.id)"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

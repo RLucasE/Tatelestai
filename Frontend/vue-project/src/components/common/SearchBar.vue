@@ -3,6 +3,10 @@ import { ref, watch } from 'vue';
 import BaseIcon from '@/components/ui/atoms/BaseIcon.vue';
 
 const props = defineProps({
+  modelValue: {
+    type: String,
+    default: undefined,
+  },
   placeholder: {
     type: String,
     default: 'Buscar ofertas...',
@@ -11,9 +15,19 @@ const props = defineProps({
 
 const emit = defineEmits(['search-results', 'search-error', 'search-clear', 'search-leading']);
 
-const searchQuery = ref('');
+const searchQuery = ref(props.modelValue || '');
 const isSearching = ref(false);
 let searchTimeout = null;
+
+watch(
+  () => props.modelValue,
+  (val) => {
+    if (val !== undefined && val !== searchQuery.value) {
+      clearTimeout(searchTimeout);
+      searchQuery.value = val;
+    }
+  }
+);
 
 const handleSearch = () => {
   clearTimeout(searchTimeout);
@@ -45,15 +59,10 @@ const performSearch = async () => {
 };
 
 const clearSearch = () => {
+  clearTimeout(searchTimeout);
   searchQuery.value = '';
   emit('search-clear');
 };
-
-watch(() => searchQuery.value, (newValue) => {
-  if (newValue === '') {
-    emit('search-clear');
-  }
-});
 </script>
 
 <template>

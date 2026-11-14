@@ -55,7 +55,6 @@ const getOffers = async () => {
   try {
     loading.value = true;
     const response = await axiosInstance.get("/adm-offers");
-    console.log(response.data);
     offers.value = response.data.data || response.data;
     error.value = null;
   } catch (err) {

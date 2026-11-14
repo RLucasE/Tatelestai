@@ -1,269 +1,639 @@
-<template>
-  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 text-content">
-    <!-- Encabezado de la Página -->
-    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border-subtle">
-      <div>
-        <div class="flex items-center gap-2 mb-1">
-          <span class="text-xs font-bold uppercase tracking-wider text-brand">Economía Circular</span>
-          <span
-            v-if="!loading && history.length > 0"
-            class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand/10 border border-brand/20 text-brand"
-          >
-            {{ history.length }} {{ history.length === 1 ? 'rescate' : 'rescates' }}
-          </span>
-        </div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-content-strong tracking-tight">
-          Historial de Rescates
-        </h1>
-        <p class="text-xs sm:text-sm text-content-secondary mt-1">
-          Cada pack sorpresa completado es un alimento que salvaste del desperdicio.
-        </p>
-      </div>
-
-      <!-- Acciones de Cabecera -->
-      <div class="flex items-center gap-2 self-start sm:self-center shrink-0">
-        <button
-          type="button"
-          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-xs font-semibold bg-surface hover:bg-surface-sunken text-content border border-border-subtle transition-all hover:scale-[1.02] active:scale-95 shadow-2xs cursor-pointer"
-          :disabled="loading"
-          @click="getHistory"
-        >
-          <svg
-            class="w-3.5 h-3.5 text-brand"
-            :class="{ 'animate-spin': loading }"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-            />
-          </svg>
-          <span>{{ loading ? 'Actualizando...' : 'Actualizar' }}</span>
-        </button>
-
-        <RouterLink
-          to="/customer/purchases"
-          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-xs font-bold bg-brand hover:bg-brand-hover text-surface shadow-sm transition-all hover:scale-[1.02] active:scale-95 cursor-pointer"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
-          </svg>
-          <span>Ver Reservas Activas</span>
-        </RouterLink>
-      </div>
-    </header>
-
-    <!-- Resumen de Métricas Ecológicas (cuando hay historial) -->
-    <div
-      v-if="!loading && history.length > 0"
-      class="grid grid-cols-1 sm:grid-cols-3 gap-3"
-    >
-      <!-- Packs Rescatados -->
-      <div class="bg-surface border border-border-subtle rounded-[18px] p-4 flex items-center gap-3.5 shadow-card">
-        <div class="w-11 h-11 rounded-xl bg-surface-sunken border border-border-subtle flex items-center justify-center text-brand shrink-0">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-          </svg>
-        </div>
-        <div>
-          <span class="text-[11px] uppercase tracking-wider text-content-secondary font-bold">Packs Salvados</span>
-          <div class="text-xl font-extrabold text-content-strong mt-0.5">
-            {{ totalPacksRescued }} <span class="text-xs font-normal text-brand">packs</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Pedidos Completados -->
-      <div class="bg-surface border border-border-subtle rounded-[18px] p-4 flex items-center gap-3.5 shadow-card">
-        <div class="w-11 h-11 rounded-xl bg-surface-sunken border border-border-subtle flex items-center justify-center text-brand-light shrink-0">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </div>
-        <div>
-          <span class="text-[11px] uppercase tracking-wider text-content-secondary font-bold">Visitas a Locales</span>
-          <div class="text-xl font-extrabold text-content-strong mt-0.5">
-            {{ history.length }} <span class="text-xs font-normal text-content-secondary">{{ history.length === 1 ? 'retiro' : 'retiros' }}</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Total Invertido en Rescate -->
-      <div class="bg-surface border border-border-subtle rounded-[18px] p-4 flex items-center gap-3.5 shadow-card">
-        <div class="w-11 h-11 rounded-xl bg-surface-sunken border border-border-subtle flex items-center justify-center text-success shrink-0">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </div>
-        <div>
-          <span class="text-[11px] uppercase tracking-wider text-content-secondary font-bold">Total Invertido</span>
-          <div class="text-xl font-extrabold text-content-strong mt-0.5">
-            ${{ Number(totalAmountSpent).toLocaleString('es-AR') }}
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Skeletons durante carga -->
-    <div v-if="loading" class="space-y-4">
-      <div
-        v-for="n in 2"
-        :key="n"
-        class="bg-surface border border-border-subtle rounded-[22px] p-6 space-y-4 animate-pulse shadow-card"
-      >
-        <div class="flex items-center justify-between pb-3 border-b border-border-subtle">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-surface-sunken"></div>
-            <div class="space-y-1.5">
-              <div class="w-32 h-4 rounded bg-surface-sunken"></div>
-              <div class="w-48 h-3 rounded bg-surface-sunken/60"></div>
-            </div>
-          </div>
-          <div class="w-24 h-6 rounded-full bg-surface-sunken"></div>
-        </div>
-        <div class="w-full h-8 rounded-xl bg-surface-sunken/60"></div>
-        <div class="space-y-2">
-          <div class="w-full h-12 rounded-xl bg-surface-sunken/40"></div>
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-border-subtle">
-          <div class="w-24 h-6 rounded bg-surface-sunken"></div>
-          <div class="w-36 h-8 rounded-xl bg-surface-sunken"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Estado de Error -->
-    <div
-      v-else-if="error"
-      class="bg-surface border border-danger/30 rounded-[22px] p-8 text-center space-y-4 shadow-card"
-    >
-      <div class="w-12 h-12 rounded-2xl bg-danger/10 border border-danger/30 flex items-center justify-center mx-auto text-danger">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-          />
-        </svg>
-      </div>
-      <div>
-        <h3 class="text-base font-extrabold text-content-strong">No se pudo cargar el historial</h3>
-        <p class="text-xs text-content-secondary mt-1">{{ error }}</p>
-      </div>
-      <button
-        type="button"
-        class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[10px] text-xs font-bold text-surface bg-brand hover:bg-brand-hover shadow-sm transition-all cursor-pointer"
-        @click="getHistory"
-      >
-        Reintentar
-      </button>
-    </div>
-
-    <!-- Estado Vacío -->
-    <div
-      v-else-if="history.length === 0"
-      class="bg-surface border-2 border-dashed border-border-subtle rounded-[22px] p-10 sm:p-14 text-center space-y-4 shadow-card"
-    >
-      <div class="w-16 h-16 rounded-2xl bg-surface-sunken border border-border-subtle flex items-center justify-center mx-auto text-brand">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.8"
-            d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-          />
-        </svg>
-      </div>
-      <div class="max-w-sm mx-auto space-y-1">
-        <h3 class="text-lg font-extrabold text-content-strong">Aún no tienes compras completadas</h3>
-        <p class="text-xs sm:text-sm text-content-secondary leading-relaxed">
-          Tus packs retirados y el impacto ambiental de los alimentos rescatados se mostrarán aquí una vez que completes tu primer retiro.
-        </p>
-      </div>
-      <div class="pt-2">
-        <RouterLink
-          to="/customer/offers"
-          class="inline-flex items-center gap-2 px-6 py-3 rounded-[10px] text-xs sm:text-sm font-bold text-surface bg-brand hover:bg-brand-hover shadow-sm transition-all hover:scale-[1.02] active:scale-95 cursor-pointer"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <span>Rescatar mi primer pack</span>
-        </RouterLink>
-      </div>
-    </div>
-
-    <!-- Lista de Historial -->
-    <div v-else class="space-y-4">
-      <HistoryCard
-        v-for="purchase in history"
-        :key="purchase.sell_id || purchase.id"
-        :purchase="purchase"
-        @claim-created="getHistory(true)"
-      />
-    </div>
-  </div>
-</template>
-
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue';
-import { RouterLink } from 'vue-router';
-import axiosInstance from '@/lib/axios';
-import HistoryCard from './HistoryCard.vue';
+import { computed, nextTick, onMounted, onUnmounted, shallowRef, ref, watch } from 'vue';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { useNotificationStore } from '@/stores/notifications';
+import { formatCurrencyAr } from '@/utils/customerHistoryHelpers';
+import { useCustomerHistory } from '@/composables/useCustomerHistory';
+import QuickRatingModal from '@/components/common/QuickRatingModal.vue';
+import PurchaseClaimModal from '@/components/common/PurchaseClaimModal.vue';
+import HistoryPurchaseCard from './history/HistoryPurchaseCard.vue';
+import HistoryReceiptModal from './history/HistoryReceiptModal.vue';
+import HistoryClaimsTab from './history/HistoryClaimsTab.vue';
+import HistoryRefundsTab from './history/HistoryRefundsTab.vue';
+import HistoryReportsTab from './history/HistoryReportsTab.vue';
+import StartClaimSelectorModal from './history/StartClaimSelectorModal.vue';
 
+const route = useRoute();
+const router = useRouter();
 const notificationStore = useNotificationStore();
 
-const history = ref([]);
-const loading = ref(true);
-const error = ref(null);
+const {
+  claimWindowDays,
+  purchases,
+  claims,
+  loading,
+  error,
+  activeTab,
+  searchQuery,
+  purchaseStatusFilter,
+  periodFilter,
+  sortBy,
+  claimStatusFilter,
+  selectedClaimId,
+  refundYearFilter,
+  reportGranularity,
+  reportYear,
+  purchaseCounts,
+  filteredPurchases,
+  purchasesHeaderStats,
+  claimablePurchases,
+  claimCounts,
+  filteredClaims,
+  selectedClaim,
+  refunds,
+  availableYears,
+  filteredRefunds,
+  totalRefundedFiltered,
+  spendingAnalytics,
+  fetchHistory,
+  exportReportCsv,
+  fetchClaimEvidenceUrl,
+} = useCustomerHistory();
 
-const totalPacksRescued = computed(() => {
-  return history.value.reduce((total, p) => {
-    if (p.payment_status === 'refunded') return total;
-    const offers = p.offers || p.sell_details || [];
-    return total + offers.reduce((sub, o) => sub + Number(o.offer_quantity || 1), 0);
-  }, 0);
+// Modales
+const showReceiptModal = shallowRef(false);
+const selectedReceiptPurchase = ref(null);
+
+const showRatingModal = shallowRef(false);
+const selectedRatingPurchase = ref(null);
+const initialRatingValue = shallowRef(0);
+
+const showClaimModal = shallowRef(false);
+const selectedClaimPurchase = ref(null);
+
+const showStartClaimSelector = shallowRef(false);
+
+// Resaltado temporal al navegar desde notificaciones o acciones cruzadas
+const highlightedSellId = shallowRef(null);
+const highlightedClaimId = shallowRef(null);
+let highlightTimer = null;
+
+const clearHighlightLater = () => {
+  if (highlightTimer) clearTimeout(highlightTimer);
+  highlightTimer = setTimeout(() => {
+    highlightedSellId.value = null;
+    highlightedClaimId.value = null;
+  }, 5500);
+};
+
+const VALID_TABS = ['compras', 'reclamos', 'reembolsos', 'reportes'];
+
+const subTabs = computed(() => [
+  { key: 'compras', label: `Compras (${purchases.value.length})` },
+  { key: 'reclamos', label: `Reclamos (${claims.value.length})` },
+  { key: 'reembolsos', label: `Reembolsos (${refunds.value.length})` },
+  { key: 'reportes', label: 'Reportes de gasto' },
+]);
+
+const headerSubtitle = computed(() => {
+  switch (activeTab.value) {
+    case 'reclamos':
+      return 'Gestioná reclamos por faltantes, calidad o cancelaciones y seguí su resolución paso a paso.';
+    case 'reembolsos':
+      return 'Revisá todas las devoluciones acreditadas o en curso hacia tu medio de pago.';
+    case 'reportes':
+      return 'Visualizá cuánto gastaste y cuánto ahorraste rescatando packs por semanas, meses o año.';
+    default:
+      return 'Consultá todas tus compras anteriores, comprobantes digitales, reclamos y resumen de actividad.';
+  }
 });
 
-const totalAmountSpent = computed(() => {
-  return history.value.reduce((total, p) => {
-    if (p.payment_status === 'refunded') return total;
-    const effective = Math.max(0, Number(p.total_price || 0) - Number(p.refunded_amount || 0));
-    return total + effective;
-  }, 0);
+const purchaseStatusChips = computed(() => [
+  { key: 'todas', label: `Todas (${purchaseCounts.value.todas})` },
+  { key: 'retiradas', label: `Retiradas (${purchaseCounts.value.retiradas})` },
+  { key: 'reembolsadas', label: `Reembolsadas (${purchaseCounts.value.reembolsadas})` },
+  { key: 'con_reclamo', label: `Con reclamo (${purchaseCounts.value.con_reclamo})` },
+]);
+
+const periodOptions = [
+  { value: '30', label: 'Últimos 30 días' },
+  { value: '90', label: 'Últimos 90 días' },
+  { value: '365', label: 'Último año' },
+  { value: 'all', label: 'Todo el historial' },
+];
+
+const sortOptions = [
+  { value: 'recent', label: 'Más recientes' },
+  { value: 'price_desc', label: 'Mayor importe' },
+  { value: 'price_asc', label: 'Menor importe' },
+];
+
+const granularityOptions = [
+  { key: 'semanas', label: 'Semanas' },
+  { key: 'meses', label: 'Meses' },
+  { key: 'anio', label: 'Año' },
+];
+
+const periodSummaryLabel = computed(() => {
+  switch (periodFilter.value) {
+    case '30':
+      return 'en los últimos 30 días';
+    case '90':
+      return 'en los últimos 90 días';
+    case '365':
+      return 'en el último año';
+    default:
+      return 'en total';
+  }
 });
 
-const getHistory = async (silent = false) => {
-  const isSilent = silent === true;
-  try {
-    if (!isSilent) loading.value = true;
-    error.value = null;
-    const response = await axiosInstance.get('/customer/pack-reservations/history');
-    history.value = response.data.data || response.data || [];
-  } catch (err) {
-    console.error('Error fetching history:', err);
-    error.value = 'No pudimos conectar con el servidor para consultar tu historial.';
-  } finally {
-    if (!isSilent) loading.value = false;
+const selectSubTab = (tabKey) => {
+  if (!VALID_TABS.includes(tabKey)) return;
+  activeTab.value = tabKey;
+  router.replace({
+    path: '/customer/history',
+    query: tabKey === 'compras' ? {} : { tab: tabKey },
+  });
+};
+
+const focusItemInView = async ({ tab, sell_id, claim_id } = {}) => {
+  if (tab && VALID_TABS.includes(tab)) {
+    activeTab.value = tab;
+  } else if (claim_id && !tab) {
+    activeTab.value = 'reclamos';
+  }
+
+  const parsedClaimId = claim_id ? Number(claim_id) : null;
+  const parsedSellId = sell_id ? Number(sell_id) : null;
+
+  if (parsedClaimId) {
+    claimStatusFilter.value = 'todos';
+    selectedClaimId.value = parsedClaimId;
+    highlightedClaimId.value = parsedClaimId;
+  }
+
+  if (parsedSellId) {
+    // Asegurar que filtros de Compras o Reembolsos no oculten la orden enfocada
+    purchaseStatusFilter.value = 'todas';
+    periodFilter.value = 'all';
+    searchQuery.value = '';
+    refundYearFilter.value = 'all';
+    highlightedSellId.value = parsedSellId;
+  }
+
+  await nextTick();
+
+  let selector = null;
+  if (activeTab.value === 'reclamos' && parsedClaimId) {
+    selector = `[data-history-claim-id="${parsedClaimId}"]`;
+  } else if (activeTab.value === 'reembolsos') {
+    selector = parsedClaimId
+      ? `[data-refund-claim-id="${parsedClaimId}"]`
+      : parsedSellId
+        ? `[data-refund-sell-id="${parsedSellId}"]`
+        : null;
+  } else if (parsedSellId) {
+    selector = `[data-history-sell-id="${parsedSellId}"]`;
+  }
+
+  if (selector) {
+    const el = document.querySelector(selector);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  if (parsedClaimId || parsedSellId) {
+    clearHighlightLater();
   }
 };
 
+// Acciones desde subcomponentes
+const openReceiptForPurchase = (purchase) => {
+  selectedReceiptPurchase.value = purchase;
+  showReceiptModal.value = true;
+};
+
+const openReceiptBySellId = (sellId) => {
+  const found = purchases.value.find((p) => Number(p.sell_id) === Number(sellId));
+  if (found) {
+    openReceiptForPurchase(found);
+  } else {
+    focusItemInView({ tab: 'compras', sell_id: sellId });
+  }
+};
+
+const openRatingForPurchase = (purchase, rating = 0) => {
+  selectedRatingPurchase.value = purchase;
+  initialRatingValue.value = rating;
+  showRatingModal.value = true;
+};
+
+const openClaimForPurchase = (purchase) => {
+  selectedClaimPurchase.value = purchase;
+  showClaimModal.value = true;
+};
+
+const jumpToClaim = (claimId) => {
+  focusItemInView({ tab: 'reclamos', claim_id: claimId });
+};
+
+const jumpToRefund = (sellId) => {
+  focusItemInView({ tab: 'reembolsos', sell_id: sellId });
+};
+
+const jumpToPurchase = (sellId) => {
+  focusItemInView({ tab: 'compras', sell_id: sellId });
+};
+
+const handleRatingSubmitted = async ({ sellId, rating }) => {
+  const target = purchases.value.find((p) => Number(p.sell_id) === Number(sellId));
+  if (target) {
+    target.is_reviewed = true;
+    target.user_rating = rating;
+    target.can_review = false;
+  }
+  await fetchHistory(true);
+};
+
+const handleClaimSubmitted = async (newClaim) => {
+  await fetchHistory(true);
+  if (newClaim?.id) {
+    focusItemInView({ tab: 'reclamos', claim_id: newClaim.id });
+  }
+};
+
+// Sincronización con query de URL y notificaciones en tiempo real
 watch(
-  () => notificationStore.lastOrderEvent,
-  (event) => {
-    if (event) {
-      getHistory(true);
+  () => [route.query.tab, route.query.sell_id, route.query.claim_id],
+  ([tab, sellId, claimId]) => {
+    focusItemInView({ tab, sell_id: sellId, claim_id: claimId });
+  }
+);
+
+watch(
+  () => notificationStore.focusRequest,
+  async (req) => {
+    if (req?.path === '/customer/history') {
+      await fetchHistory(true);
+      await focusItemInView({
+        tab: req.tab,
+        sell_id: req.sell_id,
+        claim_id: req.claim_id,
+      });
     }
   }
 );
 
-onMounted(() => {
-  getHistory();
+watch(
+  () => notificationStore.lastOrderEvent,
+  (event) => {
+    if (!event) return;
+    if (
+      ['order_picked_up', 'claim_approved', 'claim_rejected', 'cancelled_by_seller'].includes(
+        event.event_type
+      )
+    ) {
+      fetchHistory(true);
+    }
+  }
+);
+
+onMounted(async () => {
+  await fetchHistory();
+  await focusItemInView({
+    tab: route.query.tab,
+    sell_id: route.query.sell_id,
+    claim_id: route.query.claim_id,
+  });
+});
+
+onUnmounted(() => {
+  if (highlightTimer) clearTimeout(highlightTimer);
 });
 </script>
+
+<template>
+  <div class="customer-history-page min-h-screen bg-canvas text-content">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-9 space-y-5">
+      <!-- 1. HeaderSection (Figma 6120:3484) -->
+      <header class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold uppercase tracking-[0.14em] text-content-muted">
+            MI CUENTA &nbsp;›&nbsp; HISTORIAL
+          </div>
+          <h1 class="text-2xl sm:text-[30px] font-extrabold text-content-strong tracking-tight font-heading leading-tight">
+            Historial
+          </h1>
+          <p class="text-xs sm:text-sm text-content-secondary">
+            {{ headerSubtitle }}
+          </p>
+        </div>
+
+        <!-- Acción contextual del header según subpestaña activa -->
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <!-- Tab Reclamos: + Iniciar reclamo -->
+          <button
+            v-if="activeTab === 'reclamos'"
+            type="button"
+            class="h-[38px] px-4 rounded-[10px] bg-brand hover:bg-brand-hover text-surface text-[13px] font-bold shadow-sm transition-colors cursor-pointer"
+            @click="showStartClaimSelector = true"
+          >
+            + Iniciar reclamo
+          </button>
+
+          <!-- Tab Reembolsos: selector de año -->
+          <div v-else-if="activeTab === 'reembolsos'" class="flex items-center gap-2">
+            <select
+              v-model="refundYearFilter"
+              aria-label="Filtrar reembolsos por año"
+              class="h-9 px-3.5 rounded-[10px] bg-surface border border-border-subtle text-xs font-semibold text-content-strong focus:outline-none focus:border-brand cursor-pointer"
+            >
+              <option value="all">Todos los años</option>
+              <option v-for="yr in availableYears" :key="yr" :value="yr">
+                Año {{ yr }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Tab Reportes de gasto: selector Semanas | Meses | Año + selector de año -->
+          <div v-else-if="activeTab === 'reportes'" class="flex flex-wrap items-center gap-2.5">
+            <div class="inline-flex items-center p-[3px] rounded-[10px] bg-surface-sunken border border-border-subtle/70">
+              <button
+                v-for="opt in granularityOptions"
+                :key="opt.key"
+                type="button"
+                class="h-[30px] px-3.5 rounded-[7px] text-xs transition-all cursor-pointer"
+                :class="
+                  reportGranularity === opt.key
+                    ? 'bg-surface text-content-strong font-bold shadow-xs'
+                    : 'text-content-secondary font-medium hover:text-content-strong'
+                "
+                @click="reportGranularity = opt.key"
+              >
+                {{ opt.label }}
+              </button>
+            </div>
+
+            <select
+              v-if="reportGranularity !== 'anio'"
+              v-model="reportYear"
+              aria-label="Año del reporte"
+              class="h-9 px-3.5 rounded-[10px] bg-surface border border-border-subtle text-xs font-semibold text-content-strong focus:outline-none focus:border-brand cursor-pointer"
+            >
+              <option v-for="yr in availableYears" :key="yr" :value="yr">
+                {{ yr }}
+              </option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      <!-- 2. SubTabsRow -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- HistorialSubTabs -->
+        <nav
+          aria-label="Secciones del historial"
+          class="inline-flex flex-wrap items-center gap-1.5 p-[5px] rounded-[12px] bg-surface-sunken w-fit max-w-full"
+        >
+          <button
+            v-for="tab in subTabs"
+            :key="tab.key"
+            type="button"
+            class="h-9 px-4 rounded-[9px] text-[13px] transition-all cursor-pointer"
+            :class="
+              activeTab === tab.key
+                ? 'bg-surface text-content-strong font-bold shadow-xs'
+                : 'text-content-secondary font-medium hover:text-content-strong'
+            "
+            @click="selectSubTab(tab.key)"
+          >
+            {{ tab.label }}
+          </button>
+        </nav>
+
+        <!-- Hint / Resumen derecho contextual -->
+        <div class="flex flex-wrap items-center gap-2.5 text-xs">
+          <template v-if="activeTab === 'compras'">
+            <span class="text-content-secondary">
+              {{ purchasesHeaderStats.count }}
+              {{ purchasesHeaderStats.count === 1 ? 'compra' : 'compras' }}
+              {{ periodSummaryLabel }}
+            </span>
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-success/12 text-success font-bold tabular-nums">
+              Total: {{ formatCurrencyAr(purchasesHeaderStats.totalSpent) }}
+              <template v-if="purchasesHeaderStats.totalSaved > 0">
+                &nbsp;•&nbsp; Ahorro: {{ formatCurrencyAr(purchasesHeaderStats.totalSaved) }}
+              </template>
+            </span>
+          </template>
+
+          <span v-else-if="activeTab === 'reclamos'" class="text-content-secondary">
+            Plazo de cobertura: hasta {{ claimWindowDays }} días posteriores a la compra
+          </span>
+
+          <span v-else-if="activeTab === 'reembolsos'" class="text-content-secondary">
+            Todos los reembolsos se acreditan automáticamente al medio de pago original.
+          </span>
+
+          <button
+            v-else-if="activeTab === 'reportes'"
+            type="button"
+            :disabled="purchases.length === 0"
+            class="h-[34px] px-3.5 rounded-[9px] bg-surface border border-border-subtle hover:border-brand text-xs font-semibold text-content-strong transition-colors disabled:opacity-50 cursor-pointer"
+            @click="exportReportCsv"
+          >
+            Exportar resumen
+          </button>
+        </div>
+      </div>
+
+      <!-- Error global -->
+      <div
+        v-if="error"
+        class="bg-danger/10 border border-danger/30 text-danger rounded-[14px] px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-3"
+      >
+        <span>{{ error }}</span>
+        <button
+          type="button"
+          class="px-3 py-1 rounded-lg bg-danger/15 hover:bg-danger/25 text-xs font-bold cursor-pointer"
+          @click="fetchHistory()"
+        >
+          Reintentar
+        </button>
+      </div>
+
+      <!-- Loading Skeletons -->
+      <div v-if="loading" class="space-y-3">
+        <div
+          v-for="n in 3"
+          :key="n"
+          class="bg-surface border border-border-subtle rounded-[14px] p-5 animate-pulse space-y-3"
+        >
+          <div class="h-3.5 bg-surface-sunken rounded w-1/4"></div>
+          <div class="h-5 bg-surface-sunken rounded w-1/2"></div>
+          <div class="h-3.5 bg-surface-sunken/70 rounded w-1/3"></div>
+        </div>
+      </div>
+
+      <!-- Contenido por Subpestaña -->
+      <template v-else>
+        <!-- TAB 1: COMPRAS -->
+        <section v-if="activeTab === 'compras'" class="space-y-4">
+          <!-- FiltersToolbar -->
+          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input
+                v-model="searchQuery"
+                type="text"
+                placeholder="Buscar comercio, # orden o pack..."
+                class="w-full sm:w-[300px] h-9 px-4 rounded-full bg-surface border border-border-subtle text-xs text-content-strong placeholder:text-content-muted focus:outline-none focus:border-brand transition-colors"
+              />
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  v-for="chip in purchaseStatusChips"
+                  :key="chip.key"
+                  type="button"
+                  class="h-[34px] px-4 rounded-full text-[13px] transition-colors cursor-pointer"
+                  :class="
+                    purchaseStatusFilter === chip.key
+                      ? 'bg-content-strong text-surface font-bold'
+                      : 'bg-surface border border-border-subtle text-content-strong font-medium hover:border-brand/40'
+                  "
+                  @click="purchaseStatusFilter = chip.key"
+                >
+                  {{ chip.label }}
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <select
+                v-model="periodFilter"
+                aria-label="Filtrar por período"
+                class="h-[34px] px-3 rounded-[9px] bg-surface border border-border-subtle text-xs font-medium text-content-strong focus:outline-none focus:border-brand cursor-pointer"
+              >
+                <option v-for="opt in periodOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </option>
+              </select>
+
+              <select
+                v-model="sortBy"
+                aria-label="Ordenar compras"
+                class="h-[34px] px-3 rounded-[9px] bg-surface border border-border-subtle text-xs font-medium text-content-strong focus:outline-none focus:border-brand cursor-pointer"
+              >
+                <option v-for="opt in sortOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div
+            v-if="filteredPurchases.length === 0"
+            class="bg-surface border border-border-subtle rounded-[16px] p-10 text-center space-y-3"
+          >
+            <h3 class="text-lg font-bold text-content-strong font-heading">
+              {{ purchases.length === 0 ? 'Todavía no tenés historial de compras' : 'No encontramos compras con esos filtros' }}
+            </h3>
+            <p class="text-xs sm:text-sm text-content-secondary max-w-md mx-auto">
+              {{
+                purchases.length === 0
+                  ? 'Cuando retires packs sorpresa o registres cancelaciones/reclamos, vas a poder consultarlos acá.'
+                  : 'Probá limpiando la búsqueda o cambiando los filtros de estado y período.'
+              }}
+            </p>
+            <div class="pt-1">
+              <RouterLink
+                v-if="purchases.length === 0"
+                to="/customer/offers"
+                class="inline-flex items-center gap-1.5 h-9 px-4 rounded-[10px] bg-brand hover:bg-brand-hover text-surface text-xs font-bold transition-colors"
+              >
+                Explorar packs sorpresa →
+              </RouterLink>
+              <button
+                v-else
+                type="button"
+                class="h-9 px-4 rounded-[10px] border border-border-subtle bg-surface hover:border-brand text-xs font-bold text-content-strong cursor-pointer"
+                @click="searchQuery = ''; purchaseStatusFilter = 'todas'; periodFilter = 'all';"
+              >
+                Limpiar filtros
+              </button>
+            </div>
+          </div>
+
+          <!-- PurchaseHistoryList -->
+          <div v-else class="space-y-2.5">
+            <HistoryPurchaseCard
+              v-for="purchase in filteredPurchases"
+              :key="purchase.sell_id"
+              :purchase="purchase"
+              :highlighted="Number(highlightedSellId) === Number(purchase.sell_id)"
+              @open-receipt="openReceiptForPurchase"
+              @open-rating="openRatingForPurchase"
+              @open-claim="openClaimForPurchase"
+              @view-claim="jumpToClaim"
+              @view-refund="jumpToRefund"
+            />
+          </div>
+        </section>
+
+        <!-- TAB 2: RECLAMOS -->
+        <HistoryClaimsTab
+          v-else-if="activeTab === 'reclamos'"
+          :claims="filteredClaims"
+          :counts="claimCounts"
+          :status-filter="claimStatusFilter"
+          :selected-claim-id="selectedClaimId"
+          :selected-claim="selectedClaim"
+          :load-evidence-url="fetchClaimEvidenceUrl"
+          @update:status-filter="claimStatusFilter = $event"
+          @select-claim="selectedClaimId = $event"
+          @view-purchase="jumpToPurchase"
+          @open-start-claim="showStartClaimSelector = true"
+        />
+
+        <!-- TAB 3: REEMBOLSOS -->
+        <HistoryRefundsTab
+          v-else-if="activeTab === 'reembolsos'"
+          :refunds="filteredRefunds"
+          :total-refunded="totalRefundedFiltered"
+          :highlighted-sell-id="highlightedSellId"
+          :highlighted-claim-id="highlightedClaimId"
+          @view-claim="jumpToClaim"
+          @open-receipt="openReceiptBySellId"
+        />
+
+        <!-- TAB 4: REPORTES DE GASTO -->
+        <HistoryReportsTab
+          v-else-if="activeTab === 'reportes'"
+          :analytics="spendingAnalytics"
+          :granularity="reportGranularity"
+          :year="reportYear"
+        />
+      </template>
+    </div>
+
+    <!-- Modales compartidos -->
+    <HistoryReceiptModal
+      v-model="showReceiptModal"
+      :purchase="selectedReceiptPurchase"
+      @open-claim="openClaimForPurchase"
+      @view-claim="jumpToClaim"
+    />
+
+    <QuickRatingModal
+      v-model="showRatingModal"
+      :sell-id="selectedRatingPurchase?.sell_id || 0"
+      :establishment-name="selectedRatingPurchase?.establishment?.name"
+      :initial-rating="initialRatingValue"
+      @reviewed="handleRatingSubmitted"
+    />
+
+    <PurchaseClaimModal
+      v-model="showClaimModal"
+      :sell-id="selectedClaimPurchase?.sell_id || 0"
+      :establishment-name="selectedClaimPurchase?.establishment?.name || 'el comercio'"
+      @submitted="handleClaimSubmitted"
+    />
+
+    <StartClaimSelectorModal
+      v-model="showStartClaimSelector"
+      :eligible-purchases="claimablePurchases"
+      @select-purchase="openClaimForPurchase"
+    />
+  </div>
+</template>

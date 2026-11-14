@@ -1,9 +1,12 @@
 <script setup>
 import { shallowRef, ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import axiosInstance from '@/lib/axios';
 import { useFormatters } from '@/composables/useFormatters';
 import { useNotificationStore } from '@/stores/notifications';
 
+const route = useRoute();
+const router = useRouter();
 const { formatCurrency } = useFormatters();
 const notificationStore = useNotificationStore();
 
@@ -208,6 +211,11 @@ const closeDetail = () => {
   actionError.value = null;
   actionSuccess.value = null;
   revokeEvidenceUrls();
+
+  if (route.query.claim_id) {
+    const { claim_id: _removed, ...rest } = route.query;
+    router.replace({ query: rest });
+  }
 };
 
 const markUnderReview = async () => {
@@ -353,8 +361,22 @@ watch(
   }
 );
 
+watch(
+  () => route.query.claim_id,
+  (claimId) => {
+    const parsedId = Number(claimId);
+    if (parsedId > 0 && selectedClaim.value?.id !== parsedId) {
+      openClaimDetail(parsedId);
+    }
+  }
+);
+
 onMounted(() => {
   fetchClaims(1);
+  const initialClaimId = Number(route.query.claim_id);
+  if (initialClaimId > 0) {
+    openClaimDetail(initialClaimId);
+  }
 });
 </script>
 

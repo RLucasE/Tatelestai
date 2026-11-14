@@ -39,7 +39,7 @@ const resolvedAddress = computed(
   () => props.address || props.establishment?.address || 'Dirección no registrada'
 );
 const resolvedPhone = computed(
-  () => props.phone || props.establishment?.phone || '+54 11 4822-9104'
+  () => props.phone || props.establishment?.phone || ''
 );
 const resolvedCategory = computed(
   () =>
@@ -49,15 +49,22 @@ const resolvedCategory = computed(
     'Comercio Gastronómico'
 );
 const description = computed(
-  () =>
-    props.establishment?.description ||
-    'Elaboración diaria y rescate al cierre de la jornada con bolsas sorpresa de alimentos frescos del día con hasta 60% de ahorro.'
+  () => props.establishment?.description || ''
 );
+const schedule = computed(() => props.establishment?.schedule || props.establishment?.schedules || '');
 
-const recentCount = computed(() => props.stats?.recent_sales_count ?? 42);
-const historicalCount = computed(() => props.stats?.total_reviews_count ?? 318);
-const completedRate = computed(() => props.stats?.completion_rate ?? 98);
-const totalSales = computed(() => props.stats?.total_sales_count ?? 342);
+const recentRating = computed(() => {
+  const val = props.stats?.recent_rating_average ?? props.establishment?.recent_rating_average;
+  return val != null ? Number(val).toFixed(1) : null;
+});
+const recentCount = computed(() => props.stats?.recent_reviews_count ?? props.stats?.recent_sales_count ?? props.establishment?.recent_reviews_count ?? 0);
+const historicalRating = computed(() => {
+  const val = props.stats?.rating_average ?? props.establishment?.rating_average;
+  return val != null ? Number(val).toFixed(1) : null;
+});
+const historicalCount = computed(() => props.stats?.total_reviews_count ?? props.establishment?.reviews_count ?? 0);
+const completedRate = computed(() => props.stats?.completion_rate ?? props.establishment?.completion_rate ?? null);
+const totalSales = computed(() => props.stats?.total_sales_count ?? props.establishment?.sales_count ?? 0);
 </script>
 
 <template>
@@ -80,17 +87,22 @@ const totalSales = computed(() => props.stats?.total_sales_count ?? 342);
       <!-- ContactMetadataRow -->
       <div class="flex items-center gap-2.5 flex-wrap text-[13px]">
         <span class="font-medium text-content">{{ resolvedAddress }}</span>
-        <span class="text-content-muted">•</span>
-        <span class="font-semibold text-warning">A 800 metros</span>
-        <span class="text-content-muted">•</span>
-        <span class="text-content-secondary">Lun a Sáb: 08:00 - 21:00 hs</span>
-        <span class="text-content-muted">•</span>
-        <span class="text-content-muted">{{ resolvedPhone }}</span>
+        <template v-if="schedule">
+          <span class="text-content-muted">•</span>
+          <span class="text-content-secondary">{{ schedule }}</span>
+        </template>
+        <template v-if="resolvedPhone">
+          <span class="text-content-muted">•</span>
+          <span class="text-content-muted">{{ resolvedPhone }}</span>
+        </template>
       </div>
 
       <!-- StoreDescription -->
-      <p class="text-[14px] text-content-secondary leading-relaxed">
+      <p v-if="description" class="text-[14px] text-content-secondary leading-relaxed">
         {{ description }}
+      </p>
+      <p v-else class="text-[13px] text-content-muted italic">
+        Sin descripción comercial cargada aún.
       </p>
     </div>
 
@@ -107,10 +119,15 @@ const totalSales = computed(() => props.stats?.total_sales_count ?? 342);
             RESEÑAS RECIENTES (30 DÍAS)
           </span>
           <div class="flex items-center gap-2">
-            <div class="flex items-center gap-1 text-warning">
-              <span class="text-sm font-bold text-content">★ 4.9</span>
-            </div>
-            <span class="text-[12px] text-content-secondary">{{ recentCount }} compras</span>
+            <template v-if="recentRating">
+              <div class="flex items-center gap-1 text-warning">
+                <span class="text-sm font-bold text-content">★ {{ recentRating }}</span>
+              </div>
+              <span class="text-[12px] text-content-secondary">
+                {{ recentCount }} {{ recentCount === 1 ? 'compra' : 'compras' }}
+              </span>
+            </template>
+            <span v-else class="text-[12px] text-content-secondary">Sin reseñas recientes</span>
           </div>
         </div>
 
@@ -120,10 +137,15 @@ const totalSales = computed(() => props.stats?.total_sales_count ?? 342);
             HISTÓRICO GLOBAL
           </span>
           <div class="flex items-center gap-2">
-            <div class="flex items-center gap-1 text-warning">
-              <span class="text-sm font-bold text-content">★ 4.8</span>
-            </div>
-            <span class="text-[12px] text-content-secondary">{{ historicalCount }} opiniones</span>
+            <template v-if="historicalRating">
+              <div class="flex items-center gap-1 text-warning">
+                <span class="text-sm font-bold text-content">★ {{ historicalRating }}</span>
+              </div>
+              <span class="text-[12px] text-content-secondary">
+                {{ historicalCount }} {{ historicalCount === 1 ? 'opinión' : 'opiniones' }}
+              </span>
+            </template>
+            <span v-else class="text-[12px] text-content-secondary">Sin reseñas aún</span>
           </div>
         </div>
       </div>
@@ -131,6 +153,7 @@ const totalSales = computed(() => props.stats?.total_sales_count ?? 342);
       <!-- TrustBadgesRow -->
       <div class="flex items-center gap-2.5 flex-wrap">
         <span
+          v-if="completedRate !== null"
           class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-surface border border-border-subtle text-[13px] font-medium text-content"
         >
           {{ completedRate }}% completadas
@@ -138,7 +161,7 @@ const totalSales = computed(() => props.stats?.total_sales_count ?? 342);
         <span
           class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-rescue border border-rescue text-[13px] font-medium text-content"
         >
-          {{ totalSales }} ventas realizadas
+          {{ totalSales }} {{ totalSales === 1 ? 'venta realizada' : 'ventas realizadas' }}
         </span>
       </div>
     </div>

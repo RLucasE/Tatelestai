@@ -2,6 +2,7 @@
 import { onMounted, shallowRef, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import axiosInstance from '@/lib/axios.js';
+import { getTrustScore, getTrustScoreMax } from '@/utils/trustScore.js';
 
 const router = useRouter();
 const establishments = ref([]);
@@ -120,12 +121,6 @@ const paginationPages = computed(() => {
   return pages;
 });
 
-const getTrustScore = (est) => {
-  if (typeof est.trust_score === 'number') return est.trust_score;
-  const logs = est.trust_logs || [];
-  return logs.filter((l) => l.is_active).reduce((sum, l) => sum + (Number(l.points) || 0), 0);
-};
-
 const sortedEstablishments = computed(() => {
   const list = [...establishments.value];
   if (sortOrder.value === 'score_desc') {
@@ -139,13 +134,17 @@ const sortedEstablishments = computed(() => {
 
 const getTrustMeta = (est) => {
   const score = getTrustScore(est);
-  const pct = Math.min(100, Math.round((score / 150) * 100));
-  const hasGoogle = Boolean(est.google_place_id) || (est.trust_logs || []).some((l) => l.source_type === 'google_places_profile' && l.is_active);
+  const maxScore = getTrustScoreMax(score);
+  const pct = Math.min(100, Math.round((score / maxScore) * 100));
+  const hasGoogle =
+    Boolean(est.google_place_id) ||
+    (est.trust_logs || []).some((l) => l.source_type === 'google_places_profile' && l.is_active);
+
+  const meta = { score, maxScore, pct };
 
   if (est.verification_status === 'rejected') {
     return {
-      score,
-      pct,
+      ...meta,
       textClass: 'text-content-secondary',
       barClass: 'bg-content-secondary',
       summary: est.rejection_reason ? `Motivo: ${est.rejection_reason}` : 'Documentación observada',
@@ -153,8 +152,7 @@ const getTrustMeta = (est) => {
   }
   if (score >= 70) {
     return {
-      score,
-      pct,
+      ...meta,
       textClass: 'text-success',
       barClass: 'bg-success',
       summary: `Nivel Verde • ${hasGoogle ? 'Google Maps verificado' : 'Umbral superado'}`,
@@ -162,16 +160,14 @@ const getTrustMeta = (est) => {
   }
   if (score >= 40) {
     return {
-      score,
-      pct,
+      ...meta,
       textClass: 'text-warning',
       barClass: 'bg-warning',
       summary: `Nivel Amarillo • ${hasGoogle ? 'Google Maps verificado' : 'Faltan validaciones'}`,
     };
   }
   return {
-    score,
-    pct,
+    ...meta,
     textClass: 'text-brand',
     barClass: 'bg-brand',
     summary: 'Nivel Rojo • Documentación incompleta',
@@ -388,7 +384,7 @@ onMounted(() => {
               TRUST SCORE
             </span>
             <span class="font-extrabold font-heading tabular-nums" :class="getTrustMeta(est).textClass">
-              {{ getTrustMeta(est).score }} / 150 pts
+              {{ getTrustMeta(est).score }} / {{ getTrustMeta(est).maxScore }} pts
             </span>
           </div>
           <div class="w-full h-1.5 rounded-full bg-surface-sunken overflow-hidden">
