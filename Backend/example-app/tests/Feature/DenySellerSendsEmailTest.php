@@ -117,7 +117,23 @@ class DenySellerSendsEmailTest extends TestCase
 
         Event::assertDispatched(SellerDenied::class, function (SellerDenied $event) {
             return $event->user->id === $this->seller->id
-                && $event->user->email === 'seller@test.com';
+                && $event->user->email === 'seller@test.com'
+                && $event->reason === 'Los documentos adjuntos no son legibles.';
         });
+    }
+
+    #[Test]
+    public function it_renders_rejection_reason_and_frontend_status_link_without_emojis(): void
+    {
+        config(['app.frontend_url' => 'http://localhost:3000']);
+
+        $rendered = (new SellerDeniedMail(
+            BasicUserDTO::fromModel($this->seller),
+            'Falta constancia de habilitación legible.'
+        ))->render();
+
+        $this->assertStringContainsString('Falta constancia de habilitación legible.', $rendered);
+        $this->assertStringContainsString('http://localhost:3000/denied-confirmation', $rendered);
+        $this->assertStringNotContainsString('❌', $rendered);
     }
 }

@@ -156,7 +156,7 @@ class AdminGooglePlacesAndPhoneReviewTest extends TestCase
             ->assertJsonPath('establishment.verification_status', 'rejected');
 
         $this->seller->refresh();
-        $this->assertEquals(UserState::REGISTERING->value, $this->seller->state);
+        $this->assertEquals(UserState::DENIED_CONFIRMATION->value, $this->seller->state);
     }
 
     #[Test]

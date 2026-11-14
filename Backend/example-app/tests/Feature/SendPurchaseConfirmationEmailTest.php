@@ -194,4 +194,17 @@ class SendPurchaseConfirmationEmailTest extends TestCase
         // Laravel en render() reemplaza internamente los tags cid: por data-uris para visualización web
         $this->assertStringContainsString('data:image/png;base64,', $rendered);
     }
+
+    #[Test]
+    public function it_renders_frontend_purchases_link_and_no_emojis(): void
+    {
+        config(['app.frontend_url' => 'http://localhost:3000']);
+
+        $rendered = (new PurchaseConfirmation($this->sell))->render();
+
+        $this->assertStringContainsString('http://localhost:3000/customer/purchases', $rendered);
+        foreach (['🎉', '📍', '📦', '💡'] as $emoji) {
+            $this->assertStringNotContainsString($emoji, $rendered);
+        }
+    }
 }

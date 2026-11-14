@@ -89,4 +89,15 @@ class DeactivateSellerSendsEmailTest extends TestCase
                 && $mail->user->id === $this->seller->id;
         });
     }
+
+    #[Test]
+    public function it_renders_valid_html_structure_without_emojis(): void
+    {
+        $rendered = trim((new SellerDeactivatedMail(BasicUserDTO::fromModel($this->seller)))->render());
+
+        $this->assertStringStartsWith('<!DOCTYPE html>', $rendered);
+        $this->assertStringEndsWith('</html>', $rendered);
+        $this->assertSame(1, substr_count($rendered, 'Rescate Gastronómico'));
+        $this->assertStringNotContainsString('⚠️', $rendered);
+    }
 }

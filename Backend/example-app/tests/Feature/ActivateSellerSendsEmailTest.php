@@ -89,4 +89,17 @@ class ActivateSellerSendsEmailTest extends TestCase
                 && $mail->user->id === $this->seller->id;
         });
     }
+
+    #[Test]
+    public function it_renders_frontend_dashboard_link_without_emojis_or_outdated_copy(): void
+    {
+        config(['app.frontend_url' => 'http://localhost:3000', 'app.url' => 'http://localhost:8000']);
+
+        $rendered = (new SellerActivatedMail(BasicUserDTO::fromModel($this->seller)))->render();
+
+        $this->assertStringContainsString('http://localhost:3000/seller/dashboard', $rendered);
+        $this->assertStringNotContainsString('href="http://localhost:8000"', $rendered);
+        $this->assertStringNotContainsString('cada oferta sea aprobada', $rendered);
+        $this->assertStringNotContainsString('🎉', $rendered);
+    }
 }

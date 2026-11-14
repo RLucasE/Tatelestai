@@ -51,6 +51,8 @@ beforeEach(function () {
 });
 
 test('seller dashboard stats exclude full refunds subtract partial refunds and exclude expired pending pickups', function () {
+    $this->travelTo(now()->startOfDay()->addHours(14));
+
     // Venta 1: Aprobada y retirada ($4000)
     $sellApproved = Sell::factory()->create([
         'bought_by' => $this->customer->id,

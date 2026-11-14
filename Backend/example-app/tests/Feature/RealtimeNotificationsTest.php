@@ -1,25 +1,33 @@
 <?php
 
 use App\Actions\Cart\NotifyCartStockDisruptionAction;
+use App\Actions\Claims\CreatePurchaseClaimAction;
+use App\Actions\Claims\ResolvePurchaseClaimAction;
 use App\Actions\Sell\CancelPurchaseAction;
 use App\Actions\Sell\makeSellAction;
 use App\Actions\Sell\SellerCancelSellAction;
+use App\Contracts\Payment\PaymentServiceInterface;
 use App\DTOs\PreparePurchaseDTO;
 use App\Enums\CartState;
+use App\Enums\ClaimReason;
+use App\Enums\ClaimStatus;
 use App\Enums\OfferState;
 use App\Enums\PaymentStatus;
 use App\Enums\SellState;
 use App\Enums\UserState;
 use App\Events\PurchaseCompleted;
+use App\Models\EstablishmentType;
 use App\Models\FoodEstablishment;
 use App\Models\Offer;
 use App\Models\OfferCart;
 use App\Models\PackTemplate;
+use App\Models\PurchaseClaim;
 use App\Models\Sell;
 use App\Models\SellDetail;
 use App\Models\User;
 use App\Models\UserCart;
 use App\Notifications\RealtimeOrderNotification;
+use Database\Seeders\EstablishmentTypeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Notification;
@@ -614,4 +622,237 @@ test('autorizacion de canales de websockets protege canales privados de usuario 
 
     // Establecimiento inexistente -> Rechazado
     expect((bool) $establishmentCallback($seller, 999999))->toBeFalse();
+});
+
+test('api de notificaciones expone estructura completa ordenada descendente para el frontend', function () {
+    $user = User::factory()->create();
+
+    $user->notify(new RealtimeOrderNotification(
+        eventType: 'claim_created',
+        title: 'Primer aviso',
+        message: 'Notificación más antigua',
+        sellId: 10,
+        establishmentId: 3,
+        actionUrl: '/adm/claims',
+        meta: ['claim_id' => 1]
+    ));
+
+    $this->travel(5)->seconds();
+
+    $user->notify(new RealtimeOrderNotification(
+        eventType: 'claim_approved',
+        title: 'Segundo aviso',
+        message: 'Notificación más reciente',
+        sellId: 11,
+        offerId: 5,
+        establishmentId: 3,
+        actionUrl: '/customer/history',
+        meta: ['claim_id' => 2, 'refund_amount' => 1500.0, 'is_partial' => true]
+    ));
+
+    $response = $this->actingAs($user)->getJson('/api/notifications');
+
+    $response->assertStatus(200)
+        ->assertJsonCount(2, 'data')
+        ->assertJsonPath('unread_count', 2)
+        ->assertJsonPath('data.0.event_type', 'claim_approved')
+        ->assertJsonPath('data.0.title', 'Segundo aviso')
+        ->assertJsonPath('data.0.sell_id', 11)
+        ->assertJsonPath('data.0.offer_id', 5)
+        ->assertJsonPath('data.0.establishment_id', 3)
+        ->assertJsonPath('data.0.action_url', '/customer/history')
+        ->assertJsonPath('data.0.meta.claim_id', 2)
+        ->assertJsonPath('data.0.meta.is_partial', true)
+        ->assertJsonPath('data.0.is_read', false)
+        ->assertJsonPath('data.1.event_type', 'claim_created');
+});
+
+test('CreatePurchaseClaimAction notifica claim_created a administradores con metadata y actionUrl', function () {
+    Notification::fake();
+
+    $this->seed(EstablishmentTypeSeeder::class);
+
+    $admin = User::factory()->create(['state' => UserState::ACTIVE->value]);
+    $admin->assignRole('admin');
+
+    $customer = User::factory()->create(['state' => UserState::ACTIVE->value]);
+    $customer->assignRole('customer');
+
+    $seller = User::factory()->create(['state' => UserState::ACTIVE->value]);
+    $seller->assignRole('seller');
+
+    $establishment = FoodEstablishment::factory()->create([
+        'user_id' => $seller->id,
+        'establishment_type_id' => EstablishmentType::first()->id,
+        'name' => 'Panadería Notif',
+    ]);
+
+    $sell = Sell::factory()->create([
+        'bought_by' => $customer->id,
+        'sold_by' => $establishment->id,
+        'state' => SellState::PICKED_UP->value,
+        'payment_status' => PaymentStatus::APPROVED->value,
+        'is_picked_up' => true,
+        'picked_up_at' => now()->subDay(),
+        'created_at' => now()->subDay(),
+    ]);
+
+    SellDetail::factory()->create([
+        'sell_id' => $sell->id,
+        'pack_price' => 2500,
+        'offer_quantity' => 1,
+    ]);
+
+    $claim = app(CreatePurchaseClaimAction::class)->execute(
+        $sell,
+        $customer,
+        ClaimReason::SPOILED_FOOD,
+        'El producto presentaba mal olor al abrir el envase.'
+    );
+
+    Notification::assertSentTo($admin, RealtimeOrderNotification::class, function ($n) use ($claim, $sell) {
+        return $n->eventType === 'claim_created'
+            && $n->sellId === $sell->id
+            && $n->actionUrl === '/adm/claims'
+            && ($n->meta['claim_id'] ?? null) === $claim->id
+            && ($n->meta['reason'] ?? null) === ClaimReason::SPOILED_FOOD->value
+            && ($n->meta['was_picked_up_at_claim'] ?? null) === true;
+    });
+
+    Notification::assertNotSentTo($customer, RealtimeOrderNotification::class);
+    Notification::assertNotSentTo($seller, RealtimeOrderNotification::class);
+});
+
+test('ResolvePurchaseClaimAction envia notificaciones con metadata completa de reembolso o rechazo', function () {
+    Notification::fake();
+
+    $this->seed(EstablishmentTypeSeeder::class);
+
+    $admin = User::factory()->create(['state' => UserState::ACTIVE->value]);
+    $admin->assignRole('admin');
+
+    $customer = User::factory()->create(['state' => UserState::ACTIVE->value]);
+    $customer->assignRole('customer');
+
+    $seller = User::factory()->create(['state' => UserState::ACTIVE->value]);
+    $seller->assignRole('seller');
+
+    $establishment = FoodEstablishment::factory()->create([
+        'user_id' => $seller->id,
+        'establishment_type_id' => EstablishmentType::first()->id,
+    ]);
+
+    $sell = Sell::factory()->create([
+        'bought_by' => $customer->id,
+        'sold_by' => $establishment->id,
+        'state' => SellState::PICKED_UP->value,
+        'payment_status' => PaymentStatus::APPROVED->value,
+        'payment_id' => 'mock_pay_notif_01',
+        'is_picked_up' => true,
+        'picked_up_at' => now()->subDay(),
+        'created_at' => now()->subDay(),
+    ]);
+
+    SellDetail::factory()->create([
+        'sell_id' => $sell->id,
+        'offer_quantity' => 2,
+        'pack_price' => 2000,
+    ]);
+
+    $claim = PurchaseClaim::create([
+        'sell_id' => $sell->id,
+        'customer_id' => $customer->id,
+        'food_establishment_id' => $establishment->id,
+        'reason' => ClaimReason::MISSING_ITEMS->value,
+        'description' => 'Faltaba una unidad del pack adquirido.',
+        'status' => ClaimStatus::PENDING->value,
+        'was_picked_up_at_claim' => true,
+    ]);
+
+    $mockPayment = Mockery::mock(PaymentServiceInterface::class);
+    $mockPayment->shouldReceive('refundPayment')
+        ->once()
+        ->andReturn(['id' => 'ref_notif_1', 'status' => 'approved', 'amount' => 1500.0]);
+    $this->app->instance(PaymentServiceInterface::class, $mockPayment);
+
+    app(ResolvePurchaseClaimAction::class)->execute(
+        claim: $claim,
+        admin: $admin,
+        decision: 'approve',
+        refundAmount: 1500.0,
+        resolutionNotes: 'Reembolso parcial por faltante.'
+    );
+
+    Notification::assertSentTo($customer, RealtimeOrderNotification::class, function ($n) use ($claim, $sell) {
+        return $n->eventType === 'claim_approved'
+            && $n->sellId === $sell->id
+            && ($n->meta['claim_id'] ?? null) === $claim->id
+            && (float) ($n->meta['refund_amount'] ?? 0) === 1500.0
+            && ($n->meta['is_partial'] ?? null) === true;
+    });
+
+    Notification::assertSentTo($seller, RealtimeOrderNotification::class, function ($n) use ($claim, $sell) {
+        return $n->eventType === 'claim_refunded_seller'
+            && $n->sellId === $sell->id
+            && ($n->meta['claim_id'] ?? null) === $claim->id
+            && (float) ($n->meta['refund_amount'] ?? 0) === 1500.0;
+    });
+});
+
+test('ResolvePurchaseClaimAction notifica claim_rejected al cliente cuando se rechaza un reclamo', function () {
+    Notification::fake();
+
+    $this->seed(EstablishmentTypeSeeder::class);
+
+    $admin = User::factory()->create(['state' => UserState::ACTIVE->value]);
+    $admin->assignRole('admin');
+
+    $customer = User::factory()->create(['state' => UserState::ACTIVE->value]);
+    $customer->assignRole('customer');
+
+    $seller = User::factory()->create(['state' => UserState::ACTIVE->value]);
+    $seller->assignRole('seller');
+
+    $establishment = FoodEstablishment::factory()->create([
+        'user_id' => $seller->id,
+        'establishment_type_id' => EstablishmentType::first()->id,
+    ]);
+
+    $sell = Sell::factory()->create([
+        'bought_by' => $customer->id,
+        'sold_by' => $establishment->id,
+        'state' => SellState::PICKED_UP->value,
+        'payment_status' => PaymentStatus::APPROVED->value,
+        'payment_id' => 'mock_pay_notif_02',
+        'is_picked_up' => true,
+        'picked_up_at' => now()->subDay(),
+        'created_at' => now()->subDay(),
+    ]);
+
+    $claim = PurchaseClaim::create([
+        'sell_id' => $sell->id,
+        'customer_id' => $customer->id,
+        'food_establishment_id' => $establishment->id,
+        'reason' => ClaimReason::OTHER->value,
+        'description' => 'Reclamo sin respaldo suficiente.',
+        'status' => ClaimStatus::PENDING->value,
+        'was_picked_up_at_claim' => true,
+    ]);
+
+    app(ResolvePurchaseClaimAction::class)->execute(
+        claim: $claim,
+        admin: $admin,
+        decision: 'reject',
+        resolutionNotes: 'No se constata falla en el pack.',
+        isAbusive: true
+    );
+
+    Notification::assertSentTo($customer, RealtimeOrderNotification::class, function ($n) use ($claim, $sell) {
+        return $n->eventType === 'claim_rejected'
+            && $n->sellId === $sell->id
+            && ($n->meta['claim_id'] ?? null) === $claim->id
+            && ($n->meta['is_abusive'] ?? null) === true;
+    });
+
+    Notification::assertNotSentTo($seller, RealtimeOrderNotification::class);
 });
