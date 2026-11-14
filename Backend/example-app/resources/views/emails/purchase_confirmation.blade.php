@@ -1,264 +1,168 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Confirmación de Compra</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
-            color: #1f2937;
-            background: #f3f4f6;
-            margin: 0;
-            padding: 0;
-            line-height: 1.6;
-        }
-        .wrapper {
-            max-width: 640px;
-            margin: 40px auto;
-            padding: 24px 16px;
-        }
-        .header {
-            background: #059669;
-            color: #ffffff;
-            padding: 32px 24px;
-            border-radius: 10px 10px 0 0;
-            text-align: center;
-        }
-        .header h1 {
-            margin: 0;
-            font-size: 24px;
-            font-weight: 700;
-        }
-        .header p {
-            margin: 8px 0 0;
-            font-size: 14px;
-            opacity: 0.9;
-        }
-        .card {
-            background: #ffffff;
-            border: 1px solid #e5e7eb;
-            border-radius: 0 0 10px 10px;
-            padding: 32px 24px;
-        }
-        .greeting {
-            font-size: 16px;
-            color: #374151;
-            margin: 0 0 24px;
-        }
-        .greeting strong {
-            color: #111827;
-        }
-        .content {
-            margin-bottom: 24px;
-        }
-        .content p {
-            margin: 0 0 16px;
-            color: #4b5563;
-            font-size: 15px;
-        }
-        .pickup-code-box {
-            background: linear-gradient(135deg, #059669 0%, #047857 100%);
-            color: white;
-            padding: 24px;
-            border-radius: 10px;
-            text-align: center;
-            margin: 24px 0;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-        .pickup-code-box h2 {
-            margin: 0 0 8px;
-            font-size: 14px;
-            font-weight: 500;
-            opacity: 0.9;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        .pickup-code {
-            font-size: 48px;
-            font-weight: 700;
-            letter-spacing: 8px;
-            margin: 8px 0;
-            font-family: 'Courier New', monospace;
-        }
-        .establishment-info {
-            background: #f9fafb;
-            border: 1px solid #e5e7eb;
-            padding: 20px;
-            margin: 24px 0;
-            border-radius: 8px;
-        }
-        .establishment-info h3 {
-            margin: 0 0 12px;
-            font-size: 16px;
-            color: #111827;
-            font-weight: 600;
-        }
-        .establishment-info p {
-            margin: 8px 0;
-            color: #4b5563;
-            font-size: 14px;
-        }
-        .establishment-info strong {
-            color: #111827;
-        }
-        .offers-list {
-            margin: 24px 0;
-        }
-        .offers-list h3 {
-            margin: 0 0 16px;
-            font-size: 16px;
-            color: #111827;
-            font-weight: 600;
-        }
-        .offer-item {
-            background: #f9fafb;
-            border-left: 4px solid #059669;
-            padding: 16px;
-            margin-bottom: 12px;
-            border-radius: 4px;
-        }
-        .offer-item h4 {
-            margin: 0 0 8px;
-            font-size: 15px;
-            color: #111827;
-            font-weight: 600;
-        }
-        .offer-item p {
-            margin: 4px 0;
-            color: #6b7280;
-            font-size: 14px;
-        }
-        .offer-item .quantity {
-            color: #059669;
-            font-weight: 600;
-        }
-        .offer-item .price {
-            color: #111827;
-            font-weight: 700;
-            font-size: 16px;
-        }
-        .info-box {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            border-radius: 6px;
-            padding: 16px;
-            margin: 24px 0;
-        }
-        .info-box p {
-            margin: 0;
-            color: #1e40af;
-            font-size: 14px;
-        }
-        .info-box strong {
-            color: #1e3a8a;
-        }
-        .divider {
-            border: 0;
-            height: 1px;
-            background: #e5e7eb;
-            margin: 24px 0;
-        }
-        .footer {
-            margin-top: 32px;
-            padding-top: 24px;
-            border-top: 1px solid #e5e7eb;
-            font-size: 13px;
-            color: #6b7280;
-            text-align: center;
-        }
-        .footer p {
-            margin: 8px 0;
-        }
-        .signature {
-            margin-top: 32px;
-            padding-top: 20px;
-            border-top: 1px solid #e5e7eb;
-        }
-        .signature p {
-            margin: 4px 0;
-            color: #4b5563;
-            font-size: 14px;
-        }
-        .signature strong {
-            color: #111827;
-        }
-    </style>
-</head>
-<body>
-<div class="wrapper">
-    <div class="header">
-        <h1>🎉 ¡Compra Exitosa!</h1>
-        <p>Tu pedido ha sido confirmado</p>
-    </div>
+@extends('emails.layouts.base')
 
-    <div class="card">
-        <div class="greeting">
-            ¡Hola <strong>{{ $sell->customer->name }}</strong>!
-        </div>
+@section('title', 'Confirmación de Compra - Tatelestai')
+@section('card_border', '#B7E4D1')
 
-        <div class="content">
-            <p>
-                Tu compra ha sido procesada exitosamente. A continuación encontrarás toda la información necesaria para retirar tu pedido.
+@section('header_badge')
+    <span style="display: inline-block; padding: 5px 12px; border-radius: 9999px; background-color: #ECFDF5; border: 1px solid #A7F3D0; color: #1F9D6B; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap;">
+        Listo para retirar
+    </span>
+@endsection
+
+@section('content')
+    @php
+        $pickupStart = method_exists($sell, 'getPickupStartDatetime') ? $sell->getPickupStartDatetime() : null;
+        $pickupEnd = $sell->max_pickup_datetime ?? null;
+        $tz = config('app.timezone', 'America/Argentina/Buenos_Aires');
+        $purchasesUrl = rtrim((string) config('app.frontend_url', 'http://localhost:3000'), '/').'/customer/purchases';
+    @endphp
+
+    <!-- Hero Header -->
+    <tr>
+        <td style="padding: 28px 28px 22px; background-color: #FFFFFF;">
+            <p style="margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #1F9D6B;">
+                PAGO APROBADO &bull; RESERVA #{{ $sell->id }}
             </p>
-        </div>
+            <h1 style="margin: 0 0 8px; font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; color: #46334F;">
+                ¡Tu pack sorpresa ya está reservado!
+            </h1>
+            <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #8082A6;">
+                Hola <strong style="color: #46334F;">{{ $sell->customer->name }}</strong>, acreditamos tu pago con éxito. Tu ticket digital de retiro inmediato ya está activo.
+            </p>
+        </td>
+    </tr>
 
-        <div class="pickup-code-box">
-            <h2>Código de Retiro</h2>
-            @if(!empty($qrBinary))
-                <div style="background: #ffffff; padding: 12px; display: inline-block; border-radius: 12px; margin: 12px auto; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
-                    <img src="{{ $message->embedData($qrBinary, 'pickup-qr.png', 'image/png') }}" alt="Código QR de retiro" width="160" height="160" style="display: block; margin: 0 auto;" />
-                </div>
+    <!-- Perforated Ticket Divider -->
+    <tr>
+        <td style="padding: 0; background-color: #FFFFFF;">
+            <div style="border-top: 2px dashed #DDD8E5; height: 1px; line-height: 1px; font-size: 1px;">&nbsp;</div>
+        </td>
+    </tr>
+
+    <!-- Sunken Ticket Surface (#F2ECE4) matching Figma PaymentReturn -->
+    <tr>
+        <td style="padding: 24px 28px; background-color: #F2ECE4;">
+            <!-- Inner White Ticket Card -->
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse: separate; background-color: #FFFFFF; border: 1px solid #DDD8E5; border-radius: 16px;">
+                <tr>
+                    <td align="center" style="padding: 24px 20px;">
+                        @if(!empty($qrBinary) && isset($message))
+                            <div style="display: inline-block; padding: 12px; background-color: #FFFFFF; border: 1px solid #DDD8E5; border-radius: 14px; margin-bottom: 18px;">
+                                <img src="{{ $message->embedData($qrBinary, 'pickup-qr.png', 'image/png') }}" alt="Código QR de retiro" width="164" height="164" style="display: block; border: 0;" />
+                            </div>
+                        @endif
+
+                        <p style="margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8082A6;">
+                            CÓDIGO ALFANUMÉRICO DE RETIRO
+                        </p>
+
+                        <div style="display: inline-block; padding: 12px 24px; background-color: #F5EFEA; border: 1px solid #DDD8E5; border-radius: 12px; margin-bottom: 12px;">
+                            <span style="font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 26px; font-weight: 800; letter-spacing: 0.14em; color: #46334F;">
+                                {{ $sell->pickup_code }}
+                            </span>
+                        </div>
+
+                        <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #8082A6;">
+                            Mostrá el QR en el mostrador o dictá este código al personal del local para retirar tu pedido.
+                        </p>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- Establishment & Pickup Window Metadata -->
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse: separate; background-color: #FFFFFF; border: 1px solid #DDD8E5; border-radius: 16px; margin-top: 16px;">
+                <tr>
+                    <td style="padding: 18px 20px;">
+                        <p style="margin: 0 0 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8082A6;">
+                            ESTABLECIMIENTO DE RETIRO
+                        </p>
+                        <p style="margin: 0 0 4px; font-size: 16px; font-weight: 700; color: #46334F;">
+                            {{ $sell->foodEstablishment->name }}
+                        </p>
+                        <p style="margin: 0; font-size: 13px; color: #8082A6;">
+                            {{ $sell->foodEstablishment->address }}
+                        </p>
+
+                        @if($pickupStart || $pickupEnd)
+                            <div style="border-top: 1px solid #DDD8E5; margin: 14px 0;"></div>
+                            <p style="margin: 0 0 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #F2921D;">
+                                VENTANA HORARIA ESTRICTA
+                            </p>
+                            <p style="margin: 0; font-size: 14px; font-weight: 700; color: #46334F;">
+                                @if($pickupStart && $pickupEnd)
+                                    {{ $pickupStart->copy()->timezone($tz)->format('d/m/Y') }} de {{ $pickupStart->copy()->timezone($tz)->format('H:i') }} a {{ $pickupEnd->copy()->timezone($tz)->format('H:i') }} hs
+                                @elseif($pickupEnd)
+                                    Hasta {{ $pickupEnd->copy()->timezone($tz)->format('d/m/Y H:i') }} hs
+                                @endif
+                            </p>
+                            <p style="margin: 4px 0 0; font-size: 12px; color: #8082A6;">
+                                Recordá presentarte antes del horario de cierre.
+                            </p>
+                        @endif
+                    </td>
+                </tr>
+            </table>
+
+            <!-- Items & Total -->
+            @if($sell->sellDetails && $sell->sellDetails->isNotEmpty())
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse: separate; background-color: #FFFFFF; border: 1px solid #DDD8E5; border-radius: 16px; margin-top: 16px;">
+                    <tr>
+                        <td style="padding: 18px 20px;">
+                            <p style="margin: 0 0 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8082A6;">
+                                DETALLE DE TU RESCATE
+                            </p>
+
+                            @foreach($sell->sellDetails as $detail)
+                                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse: collapse; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #F2ECE4;">
+                                    <tr>
+                                        <td valign="top" style="padding: 6px 0;">
+                                            <span style="display: inline-block; padding: 2px 8px; border-radius: 6px; background-color: #FFF8F3; border: 1px solid #F7D4C6; color: #F24F13; font-size: 12px; font-weight: 700; margin-right: 6px;">
+                                                {{ $detail->offer_quantity }}x
+                                            </span>
+                                            <span style="font-size: 14px; font-weight: 700; color: #46334F;">
+                                                {{ $detail->pack_name }}
+                                            </span>
+                                            @if($detail->pack_description)
+                                                <p style="margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: #8082A6;">
+                                                    {{ $detail->pack_description }}
+                                                </p>
+                                            @endif
+                                        </td>
+                                        <td align="right" valign="top" style="padding: 6px 0 6px 12px; white-space: nowrap;">
+                                            <span style="font-size: 14px; font-weight: 700; color: #46334F;">
+                                                ${{ number_format((float) $detail->pack_price, 2, ',', '.') }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            @endforeach
+
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse: collapse; margin-top: 8px;">
+                                <tr>
+                                    <td align="left" style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8082A6;">
+                                        Total abonado
+                                    </td>
+                                    <td align="right" style="font-size: 20px; font-weight: 800; color: #46334F;">
+                                        ${{ number_format((float) $sell->getGrossAmount(), 2, ',', '.') }}
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
             @endif
-            <div class="pickup-code">{{ $sell->pickup_code }}</div>
-            <p style="margin: 8px 0 0; font-size: 13px; opacity: 0.9;">
-                Presenta este código o escanea el QR al retirar tu pedido
+        </td>
+    </tr>
+
+    <!-- CTA Footer inside Card -->
+    <tr>
+        <td align="center" style="padding: 24px 28px 28px; background-color: #FFFFFF;">
+            <a href="{{ $purchasesUrl }}" target="_blank" rel="noopener" style="display: inline-block; padding: 13px 28px; border-radius: 12px; background-color: #F24F13; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none;">
+                Ver en Mis Reservas
+            </a>
+            <p style="margin: 14px 0 0; font-size: 12px; color: #8082A6;">
+                Gracias por rescatar alimentos y evitar el desperdicio con Tatelestai.
             </p>
-        </div>
-
-        <div class="establishment-info">
-            <h3>📍 Establecimiento</h3>
-            <p><strong>Nombre:</strong> {{ $sell->foodEstablishment->name }}</p>
-            <p><strong>Dirección:</strong> {{ $sell->foodEstablishment->address }}</p>
-        </div>
-
-        <div class="offers-list">
-            <h3>📦 Detalles de tu compra</h3>
-            @foreach($sell->sellDetails as $detail)
-                <div class="offer-item">
-                    <h4>{{ $detail->pack_name }}</h4>
-                    @if($detail->pack_description)
-                        <p>{{ $detail->pack_description }}</p>
-                    @endif
-                    <p>
-                        <span class="quantity">Cantidad: {{ $detail->offer_quantity }}</span>
-                    </p>
-                    <p>
-                        <span class="price">Precio unitario: ${{ number_format($detail->pack_price, 2) }}</span>
-                    </p>
-                </div>
-            @endforeach
-        </div>
-
-        <hr class="divider" />
-
-        <div class="info-box">
-            <p>
-                <strong>💡 Importante:</strong> Guarda este email y presenta el código de retiro al llegar al establecimiento. El personal te entregará tu pedido.
-            </p>
-        </div>
-
-        <div class="signature">
-            <p><strong>¡Gracias por tu compra!</strong></p>
-            <p>El equipo de Tatelestai</p>
-        </div>
-    </div>
-
-    <div class="footer">
-        <p>&copy; {{ date('Y') }} Tatelestai. Todos los derechos reservados.</p>
-        <p>Este es un email automático, por favor no respondas a este mensaje.</p>
-    </div>
-</div>
-</body>
-</html>
-
+        </td>
+    </tr>
+@endsection

@@ -1,219 +1,98 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Solicitud de vendedor denegada</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
-            color: #1f2937;
-            background: #f3f4f6;
-            margin: 0;
-            padding: 0;
-            line-height: 1.6;
-        }
-        .wrapper {
-            max-width: 640px;
-            margin: 40px auto;
-            padding: 24px 16px;
-        }
-        .header {
-            background: #9f1239;
-            color: #ffffff;
-            padding: 32px 24px;
-            border-radius: 10px 10px 0 0;
-            text-align: center;
-        }
-        .header h1 {
-            margin: 0;
-            font-size: 24px;
-            font-weight: 700;
-        }
-        .header p {
-            margin: 8px 0 0;
-            font-size: 14px;
-            opacity: 0.9;
-        }
-        .card {
-            background: #ffffff;
-            border: 1px solid #e5e7eb;
-            border-radius: 0 0 10px 10px;
-            padding: 32px 24px;
-        }
-        .greeting {
-            font-size: 16px;
-            color: #374151;
-            margin: 0 0 24px;
-        }
-        .greeting strong {
-            color: #111827;
-        }
-        .content {
-            margin-bottom: 24px;
-        }
-        .content p {
-            margin: 0 0 16px;
-            color: #4b5563;
-            font-size: 15px;
-        }
-        .alert-box {
-            background: #fef2f2;
-            border-left: 4px solid #9f1239;
-            padding: 16px 20px;
-            margin: 24px 0;
-            border-radius: 4px;
-        }
-        .alert-box h3 {
-            margin: 0 0 12px;
-            font-size: 16px;
-            color: #881337;
-            font-weight: 600;
-        }
-        .alert-box p {
-            margin: 8px 0 0;
-            color: #7f1d1d;
-            font-size: 14px;
-        }
-        .info-box {
-            background: #f9fafb;
-            border-left: 4px solid #6b7280;
-            padding: 16px 20px;
-            margin: 24px 0;
-            border-radius: 4px;
-        }
-        .info-box h3 {
-            margin: 0 0 12px;
-            font-size: 16px;
-            color: #111827;
-            font-weight: 600;
-        }
-        .info-box p {
-            margin: 8px 0 0;
-            color: #4b5563;
-            font-size: 14px;
-        }
-        .info-box ul {
-            margin: 8px 0 0;
-            padding-left: 20px;
-        }
-        .info-box li {
-            margin: 8px 0;
-            color: #4b5563;
-            font-size: 14px;
-        }
-        .divider {
-            border: 0;
-            height: 1px;
-            background: #e5e7eb;
-            margin: 24px 0;
-        }
-        .support {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            border-radius: 6px;
-            padding: 16px;
-            margin: 24px 0;
-        }
-        .support p {
-            margin: 0;
-            color: #1e40af;
-            font-size: 14px;
-        }
-        .support strong {
-            color: #1e3a8a;
-        }
-        .footer {
-            margin-top: 32px;
-            padding-top: 24px;
-            border-top: 1px solid #e5e7eb;
-            font-size: 13px;
-            color: #6b7280;
-            text-align: center;
-        }
-        .footer p {
-            margin: 8px 0;
-        }
-        .signature {
-            margin-top: 32px;
-            padding-top: 20px;
-            border-top: 1px solid #e5e7eb;
-        }
-        .signature p {
-            margin: 4px 0;
-            color: #4b5563;
-            font-size: 14px;
-        }
-        .signature strong {
-            color: #111827;
-        }
-    </style>
-</head>
-<body>
-<div class="wrapper">
-    <div class="header">
-        <h1>❌ Solicitud Denegada</h1>
-        <p>No se ha aprobado tu solicitud de vendedor</p>
-    </div>
+@extends('emails.layouts.base')
 
-    <div class="card">
-        <p class="greeting">Estimado/a <strong>{{ $user->name }} {{ $user->last_name }}</strong>,</p>
+@section('title', 'Solicitud de Vendedor Denegada - Tatelestai')
+@section('card_border', '#F5B8A5')
 
-        <div class="content">
-            <p>Lamentamos informarle que su solicitud para convertirse en vendedor en nuestra plataforma ha sido <strong>denegada</strong> en esta ocasión.</p>
+@section('header_badge')
+    <span style="display: inline-block; padding: 5px 12px; border-radius: 9999px; background-color: #FFF1ED; border: 1px solid #F5B8A5; color: #F24F13; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap;">
+        Solicitud no aprobada
+    </span>
+@endsection
 
-            <p>Esta decisión ha sido tomada por nuestro equipo de administración tras revisar cuidadosamente su solicitud y la información proporcionada.</p>
-        </div>
+@section('content')
+    @php
+        $statusUrl = rtrim((string) config('app.frontend_url', 'http://localhost:3000'), '/').'/denied-confirmation';
+    @endphp
 
-        <div class="alert-box">
-            <h3>Estado de su solicitud</h3>
-            <p>Su solicitud ha sido rechazada y no podrá acceder a las funcionalidades de vendedor en este momento.</p>
-        </div>
-
-        <hr class="divider">
-
-        <div class="content">
-            <p><strong>Posibles razones para la denegación:</strong></p>
-            <ul style="margin: 8px 0 0; padding-left: 20px; color: #4b5563;">
-                <li>Documentación incompleta o incorrecta</li>
-                <li>Información del establecimiento insuficiente</li>
-                <li>No cumplimiento de los requisitos mínimos</li>
-                <li>Duplicación de establecimiento ya existente</li>
-                <li>Tipo de establecimiento no compatible con la plataforma</li>
-                <li>Información no verificable o inconsistente</li>
-            </ul>
-        </div>
-
-        <div class="info-box">
-            <h3>¿Qué puede hacer ahora?</h3>
-            <p>Si desea volver a aplicar en el futuro, le recomendamos:</p>
-            <ul>
-                <li>Revisar los requisitos para vendedores en nuestra plataforma</li>
-                <li>Asegurarse de proporcionar toda la documentación necesaria</li>
-                <li>Verificar que la información sea completa y precisa</li>
-                <li>Contactar con soporte para aclarar dudas antes de volver a aplicar</li>
-            </ul>
-        </div>
-
-        <div class="support">
-            <p><strong>¿Tiene preguntas?</strong> Si desea conocer los motivos específicos de la denegación o necesita orientación para una futura solicitud, no dude en contactarnos. Nuestro equipo de soporte estará encantado de ayudarle.</p>
-        </div>
-
-        <div class="signature">
-            <p>Atentamente,</p>
-            <p><strong>El equipo de Tatelestai</strong></p>
-            <p style="color: #9ca3af; font-size: 13px;">{{ config('app.name') }}</p>
-        </div>
-
-        <div class="footer">
-            <p>Este es un mensaje automático generado por el sistema.</p>
-            <p>Por favor, no responda directamente a este correo electrónico.</p>
-            <p style="margin-top: 16px; color: #9ca3af; font-size: 12px;">
-                © {{ date('Y') }} {{ config('app.name') }}. Todos los derechos reservados.
+    <tr>
+        <td style="padding: 28px 28px 20px; background-color: #FFFFFF;">
+            <p style="margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #F24F13;">
+                SOLICITUD NO APROBADA &bull; VERIFICACIÓN DE COMERCIO
             </p>
-        </div>
-    </div>
-</div>
-</body>
-</html>
+            <h1 style="margin: 0 0 10px; font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; color: #46334F;">
+                Establecimiento Rechazado
+            </h1>
+            <p style="margin: 0 0 14px; font-size: 15px; line-height: 1.6; color: #46334F;">
+                Hola <strong>{{ $user->name }} {{ $user->last_name }}</strong>,
+            </p>
+            <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #8082A6;">
+                Lamentamos informarte que tu solicitud de registro para operar como vendedor no ha sido aprobada tras la revisión administrativa de tu establecimiento.
+            </p>
+        </td>
+    </tr>
 
+    <tr>
+        <td style="padding: 0 28px 24px; background-color: #FFFFFF;">
+            @if(!empty($reason))
+                <!-- Specific Admin Reason Callout matching Figma Denied Screen -->
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse: separate; background-color: #FFF8F3; border: 1px solid #F5B8A5; border-left: 4px solid #F24F13; border-radius: 12px; margin-bottom: 18px;">
+                    <tr>
+                        <td style="padding: 18px 20px;">
+                            <p style="margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #F24F13;">
+                                MOTIVO DE LA OBSERVACIÓN
+                            </p>
+                            <p style="margin: 0; font-size: 14px; line-height: 1.55; font-weight: 600; color: #46334F;">
+                                {{ $reason }}
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            @else
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse: separate; background-color: #FFF8F3; border: 1px solid #F5B8A5; border-left: 4px solid #F24F13; border-radius: 12px; margin-bottom: 18px;">
+                    <tr>
+                        <td style="padding: 18px 20px;">
+                            <p style="margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #F24F13;">
+                                ESTADO DE LA SOLICITUD
+                            </p>
+                            <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #46334F;">
+                                La documentación o información ingresada no cumplió con los requisitos de verificación requeridos por la plataforma.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            @endif
+
+            <!-- What to do next -->
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse: separate; background-color: #F5EFEA; border: 1px solid #DDD8E5; border-radius: 16px;">
+                <tr>
+                    <td style="padding: 18px 20px;">
+                        <p style="margin: 0 0 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #46334F;">
+                            ¿QUÉ PODÉS HACER AHORA?
+                        </p>
+                        <ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: #46334F;">
+                            <li style="margin-bottom: 4px;">Revisar el detalle completo de tu solicitud desde tu cuenta.</li>
+                            <li style="margin-bottom: 4px;">Verificar que la documentación del comercio sea legible y esté vigente.</li>
+                            <li>Comunicarte con soporte si necesitás aclaraciones antes de volver a aplicar.</li>
+                        </ul>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- Primary CTA -->
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse: collapse; margin-top: 24px;">
+                <tr>
+                    <td align="center">
+                        <a href="{{ $statusUrl }}" target="_blank" rel="noopener" style="display: inline-block; padding: 13px 28px; border-radius: 12px; background-color: #F24F13; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none;">
+                            Ver estado de mi solicitud
+                        </a>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- Support Contact -->
+            <p style="margin: 20px 0 0; text-align: center; font-size: 13px; line-height: 1.5; color: #8082A6;">
+                ¿Tenés dudas sobre esta revisión? Escribinos a <a href="mailto:soporte@tatelestai.com" style="color: #F24F13; font-weight: 700; text-decoration: none;">soporte@tatelestai.com</a>
+            </p>
+        </td>
+    </tr>
+@endsection

@@ -1,208 +1,68 @@
-        </div>
+@extends('emails.layouts.base')
 
-        <div class="footer">
-            <p>Este es un mensaje automático generado por el sistema.</p>
-            <p>Por favor, no responda directamente a este correo electrónico.</p>
-            <p style="margin-top: 16px; color: #9ca3af; font-size: 12px;">
-                © {{ date('Y') }} {{ config('app.name') }}. Todos los derechos reservados.
+@section('title', 'Cuenta de Vendedor Desactivada - Tatelestai')
+@section('card_border', '#F5B8A5')
+
+@section('header_badge')
+    <span style="display: inline-block; padding: 5px 12px; border-radius: 9999px; background-color: #FFF1ED; border: 1px solid #F5B8A5; color: #F24F13; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap;">
+        Cuenta suspendida
+    </span>
+@endsection
+
+@section('content')
+    <tr>
+        <td style="padding: 28px 28px 20px; background-color: #FFFFFF;">
+            <p style="margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #F24F13;">
+                ESTADO DE CUENTA &bull; SUSPENSIÓN TEMPORAL
             </p>
-        </div>
-    </div>
-</div>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cuenta de vendedor desactivada</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
-            color: #1f2937;
-            background: #f3f4f6;
-            margin: 0;
-            padding: 0;
-            line-height: 1.6;
-        }
-        .wrapper {
-            max-width: 640px;
-            margin: 40px auto;
-            padding: 24px 16px;
-        }
-        .header {
-            background: #dc2626;
-            color: #ffffff;
-            padding: 32px 24px;
-            border-radius: 10px 10px 0 0;
-            text-align: center;
-        }
-        .header h1 {
-            margin: 0;
-            font-size: 24px;
-            font-weight: 700;
-        }
-        .header p {
-            margin: 8px 0 0;
-            font-size: 14px;
-            opacity: 0.9;
-        }
-        .card {
-            background: #ffffff;
-            border: 1px solid #e5e7eb;
-            border-radius: 0 0 10px 10px;
-            padding: 32px 24px;
-        }
-        .greeting {
-            font-size: 16px;
-            color: #374151;
-            margin: 0 0 24px;
-        }
-        .greeting strong {
-            color: #111827;
-        }
-        .content {
-            margin-bottom: 24px;
-        }
-        .content p {
-            margin: 0 0 16px;
-            color: #4b5563;
-            font-size: 15px;
-        }
-        .warning-box {
-            background: #fef2f2;
-            border-left: 4px solid #dc2626;
-            padding: 16px 20px;
-            margin: 24px 0;
-            border-radius: 4px;
-        }
-        .warning-box h3 {
-            margin: 0 0 12px;
-            font-size: 16px;
-            color: #991b1b;
-            font-weight: 600;
-        }
-        .warning-box p {
-            margin: 8px 0 0;
-            color: #7f1d1d;
-            font-size: 14px;
-        }
-        .info-box {
-            background: #f9fafb;
-            border-left: 4px solid #6b7280;
-            padding: 16px 20px;
-            margin: 24px 0;
-            border-radius: 4px;
-        }
-        .info-box h3 {
-            margin: 0 0 12px;
-            font-size: 16px;
-            color: #111827;
-            font-weight: 600;
-        }
-        .info-box ul {
-            margin: 0;
-            padding-left: 20px;
-        }
-        .info-box li {
-            margin: 8px 0;
-            color: #4b5563;
-            font-size: 14px;
-        }
-        .divider {
-            border: 0;
-            height: 1px;
-            background: #e5e7eb;
-            margin: 24px 0;
-        }
-        .support {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            border-radius: 6px;
-            padding: 16px;
-            margin: 24px 0;
-        }
-        .support p {
-            margin: 0;
-            color: #1e40af;
-            font-size: 14px;
-        }
-        .support strong {
-            color: #1e3a8a;
-        }
-        .footer {
-            margin-top: 32px;
-            padding-top: 24px;
-            border-top: 1px solid #e5e7eb;
-            font-size: 13px;
-            color: #6b7280;
-            text-align: center;
-        }
-        .footer p {
-            margin: 8px 0;
-        }
-        .signature {
-            margin-top: 32px;
-            padding-top: 20px;
-            border-top: 1px solid #e5e7eb;
-        }
-        .signature p {
-            margin: 4px 0;
-            color: #4b5563;
-            font-size: 14px;
-        }
-        .signature strong {
-            color: #111827;
-        }
-    </style>
-</head>
-<body>
-<div class="wrapper">
-    <div class="header">
-        <h1>⚠️ Cuenta Desactivada</h1>
-        <p>Tu cuenta de vendedor ha sido suspendida</p>
-    </div>
+            <h1 style="margin: 0 0 10px; font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; color: #46334F;">
+                Tu cuenta de vendedor fue desactivada
+            </h1>
+            <p style="margin: 0 0 14px; font-size: 15px; line-height: 1.6; color: #46334F;">
+                Hola <strong>{{ $user->name }} {{ $user->last_name }}</strong>,
+            </p>
+            <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #8082A6;">
+                Te informamos que tu cuenta de vendedor en Tatelestai ha sido desactivada temporalmente por el equipo de administración. Mientras permanezca en este estado, tu establecimiento y sus ofertas no serán visibles para los clientes.
+            </p>
+        </td>
+    </tr>
 
-    <div class="card">
-        <p class="greeting">Estimado/a <strong>{{ $user->name }} {{ $user->last_name }}</strong>,</p>
+    <tr>
+        <td style="padding: 0 28px 24px; background-color: #FFFFFF;">
+            <!-- Impact Warning Callout -->
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse: separate; background-color: #FFF8F3; border: 1px solid #F5B8A5; border-left: 4px solid #F24F13; border-radius: 12px; margin-bottom: 18px;">
+                <tr>
+                    <td style="padding: 18px 20px;">
+                        <p style="margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #F24F13;">
+                            ¿QUÉ IMPLICA ESTA SUSPENSIÓN?
+                        </p>
+                        <ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: #46334F;">
+                            <li style="margin-bottom: 4px;">El acceso al panel operativo de vendedor queda restringido.</li>
+                            <li style="margin-bottom: 4px;">Tus ofertas activas fueron pausadas automáticamente.</li>
+                            <li>No se podrán recibir ni procesar nuevas compras hasta la reactivación.</li>
+                        </ul>
+                    </td>
+                </tr>
+            </table>
 
-        <div class="content">
-            <p>Le informamos que su cuenta de vendedor en nuestra plataforma ha sido <strong>desactivada temporalmente</strong>.</p>
+            <!-- Common Reasons & Reactivation Info -->
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse: separate; background-color: #F5EFEA; border: 1px solid #DDD8E5; border-radius: 16px;">
+                <tr>
+                    <td style="padding: 18px 20px;">
+                        <p style="margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #46334F;">
+                            SOLICITUD DE REVISIÓN O REACTIVACIÓN
+                        </p>
+                        <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #46334F;">
+                            Las desactivaciones pueden deberse a incumplimiento de políticas, reportes reiterados, inconsistencias de documentación o inactividad prolongada. Si considerás que se trata de un error o querés regularizar tu situación, contactanos para revisar tu caso.
+                        </p>
+                    </td>
+                </tr>
+            </table>
 
-            <p>Esta acción ha sido tomada por nuestro equipo de administración y significa que su establecimiento y ofertas ya no están visibles para los clientes.</p>
-        </div>
-
-        <div class="warning-box">
-            <h3>¿Qué significa esto?</h3>
-            <p>Su cuenta se encuentra suspendida y no podrá:</p>
-            <ul style="margin: 12px 0 0; padding-left: 20px;">
-                <li>Acceder a su panel de vendedor</li>
-                <li>Publicar nuevas ofertas</li>
-                <li>Gestionar ofertas existentes</li>
-                <li>Procesar nuevas ventas</li>
-            </ul>
-        </div>
-
-        <hr class="divider">
-
-        <div class="content">
-            <p><strong>Razones comunes para la desactivación:</strong></p>
-            <ul style="margin: 8px 0 0; padding-left: 20px; color: #4b5563;">
-                <li>Incumplimiento de las políticas de la plataforma</li>
-                <li>Múltiples quejas o reportes de clientes</li>
-                <li>Calidad inadecuada de productos o servicios</li>
-                <li>Inactividad prolongada en la plataforma</li>
-                <li>Problemas en la verificación de documentación</li>
-            </ul>
-        </div>
-
-        <div class="support">
-            <p><strong>¿Desea solicitar la reactivación?</strong> Si considera que esta desactivación es un error o desea conocer los motivos específicos, por favor contáctenos. Nuestro equipo revisará su caso y le informará sobre los pasos a seguir para una posible reactivación.</p>
-        </div>
-
-        <div class="signature">
-            <p>Atentamente,</p>
-            <p><strong>El equipo de Tatelestai</strong></p>
-            <p style="color: #9ca3af; font-size: 13px;">{{ config('app.name') }}</p>
-
+            <!-- Support Contact -->
+            <p style="margin: 20px 0 0; text-align: center; font-size: 13px; line-height: 1.5; color: #8082A6;">
+                Contacto administrativo: <a href="mailto:soporte@tatelestai.com" style="color: #F24F13; font-weight: 700; text-decoration: none;">soporte@tatelestai.com</a>
+            </p>
+        </td>
+    </tr>
+@endsection
