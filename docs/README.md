@@ -55,3 +55,9 @@ Planificación estratégica, priorización de requisitos funcionales y hojas de 
 * [Alcance Funcional y Priorización MoSCoW](./project/alcance-y-requerimientos-moscow.md)
 * [Plan de Refactorización y Mejoras de Arquitectura](./project/plan-mejoras-arquitectura.md)
 * [Especificación Funcional: Módulo de Administración](./project/especificacion-funcional-admin.md)
+
+---
+
+### 6. [Informe de Tesis / Proyecto Final de Carrera](./tesis/INFORME_TESIS_COMPLETO.md) — *Memoria Académica e Ingeniería de Software*
+Documentación académica integral del proyecto en versión unificada para entrega al tribunal evaluador:
+* 📄 **[Documento Maestro Unificado (Informe de Tesis Completo)](./tesis/INFORME_TESIS_COMPLETO.md)**
