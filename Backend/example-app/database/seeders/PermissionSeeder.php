@@ -14,11 +14,17 @@ class PermissionSeeder extends Seeder
     public function run(): void
     {
         //
-        Role::create(['name' => UserRole::DEFAULT->value]);
-        Role::create(['name' => UserRole::CUSTOMER->value]);
-        Role::create(['name' => UserRole::SELLER->value]);
-        Role::create(['name' => UserRole::ADMIN->value]);
-        Role::create(['name' => 'super_admin']);
+        $roles = [
+            UserRole::DEFAULT->value,
+            UserRole::CUSTOMER->value,
+            UserRole::SELLER->value,
+            UserRole::ADMIN->value,
+            'super_admin',
+        ];
+
+        foreach ($roles as $role) {
+            Role::firstOrCreate(['name' => $role, 'guard_name' => 'web']);
+        }
 
     }
 }

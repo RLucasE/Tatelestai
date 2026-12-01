@@ -12,21 +12,36 @@ class EstablishmentTypeSeeder extends Seeder
      */
     public function run(): void
     {
-        //
-        EstablishmentType::factory()->create([
-            'name' => 'Restaurante',
-            'slug' => 'restaurante',
-            'description' => 'Un lugar donde se sirven comidas y bebidas.',
-        ]);
-        EstablishmentType::factory()->create([
-            'name' => 'Cafetería',
-            'slug' => 'cafetería',
-            'description' => 'Un establecimiento que sirve café y otros alimentos ligeros.',
-        ]);
-        EstablishmentType::factory()->create([
-            'name' => 'Supermercado',
-            'slug' => 'supermercado',
-            'description' => 'Un gran establecimiento que vende alimentos y otros productos.',
-        ]);
+        $types = [
+            [
+                'name' => 'Restaurante',
+                'slug' => 'restaurante',
+                'description' => 'Un lugar donde se sirven comidas y bebidas.',
+            ],
+            [
+                'name' => 'Cafetería',
+                'slug' => 'cafetería',
+                'description' => 'Un establecimiento que sirve café y otros alimentos ligeros.',
+            ],
+            [
+                'name' => 'Supermercado',
+                'slug' => 'supermercado',
+                'description' => 'Un gran establecimiento que vende alimentos y otros productos.',
+            ],
+        ];
+
+        foreach ($types as $type) {
+            $establishmentType = EstablishmentType::withTrashed()->firstOrCreate(
+                ['name' => $type['name']],
+                [
+                    'slug' => $type['slug'],
+                    'description' => $type['description'],
+                ]
+            );
+
+            if ($establishmentType->trashed()) {
+                $establishmentType->restore();
+            }
+        }
     }
 }
