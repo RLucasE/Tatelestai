@@ -485,4 +485,92 @@ class PackCustomerControllerTest extends TestCase
                 ],
             ]);
     }
+
+    #[Test]
+    public function it_orders_packs_by_default_proximity_without_user_coordinates(): void
+    {
+        $establishmentType = EstablishmentType::first();
+
+        $sellerNear = User::factory()->withRole(UserRole::SELLER->value)->create([
+            'state' => UserState::ACTIVE->value,
+        ]);
+        $nearEstablishment = FoodEstablishment::factory()->create([
+            'user_id' => $sellerNear->id,
+            'establishment_type_id' => $establishmentType->id,
+            'latitude' => -24.7886,
+            'longitude' => -65.4106,
+        ]);
+
+        $sellerFar = User::factory()->withRole(UserRole::SELLER->value)->create([
+            'state' => UserState::ACTIVE->value,
+        ]);
+        $farEstablishment = FoodEstablishment::factory()->create([
+            'user_id' => $sellerFar->id,
+            'establishment_type_id' => $establishmentType->id,
+            'latitude' => -24.8350,
+            'longitude' => -65.4500,
+        ]);
+
+        $farPack = Offer::factory()->create([
+            'state' => OfferState::ACTIVE->value,
+            'expiration_datetime' => now()->addDays(2),
+            'food_establishment_id' => $farEstablishment->id,
+            'title' => 'Pack Más Lejano',
+        ]);
+
+        $nearPack = Offer::factory()->create([
+            'state' => OfferState::ACTIVE->value,
+            'expiration_datetime' => now()->addDays(2),
+            'food_establishment_id' => $nearEstablishment->id,
+            'title' => 'Pack Más Cercano',
+        ]);
+
+        $response = $this->getJson('/api/packs');
+
+        $response->assertStatus(200);
+        $ids = collect($response->json('data'))->pluck('id')->all();
+
+        $this->assertLessThan(
+            array_search($farPack->id, $ids, true),
+            array_search($nearPack->id, $ids, true),
+            'El pack más cercano al centro de referencia debe aparecer antes que el lejano por defecto'
+        );
+    }
+
+    #[Test]
+    public function it_orders_packs_by_price_expiration_and_discount(): void
+    {
+        $cheapLateLowDiscount = Offer::factory()->create([
+            'state' => OfferState::ACTIVE->value,
+            'expiration_datetime' => now()->addDays(5),
+            'food_establishment_id' => $this->establishment->id,
+            'price' => 1000,
+            'minimum_value' => 1200, // ~16.7% descuento
+        ]);
+
+        $midSoonHighDiscount = Offer::factory()->create([
+            'state' => OfferState::ACTIVE->value,
+            'expiration_datetime' => now()->addHours(4),
+            'food_establishment_id' => $this->establishment->id,
+            'price' => 2000,
+            'minimum_value' => 8000, // 75% descuento
+        ]);
+
+        $expensiveMidMidDiscount = Offer::factory()->create([
+            'state' => OfferState::ACTIVE->value,
+            'expiration_datetime' => now()->addDays(2),
+            'food_establishment_id' => $this->establishment->id,
+            'price' => 5000,
+            'minimum_value' => 10000, // 50% descuento
+        ]);
+
+        $priceIds = collect($this->getJson('/api/packs?sort_by=price_asc')->assertStatus(200)->json('data'))->pluck('id')->all();
+        $this->assertSame([$cheapLateLowDiscount->id, $midSoonHighDiscount->id, $expensiveMidMidDiscount->id], $priceIds);
+
+        $expIds = collect($this->getJson('/api/packs?sort_by=expiration')->assertStatus(200)->json('data'))->pluck('id')->all();
+        $this->assertSame([$midSoonHighDiscount->id, $expensiveMidMidDiscount->id, $cheapLateLowDiscount->id], $expIds);
+
+        $discountIds = collect($this->getJson('/api/packs?sort_by=discount')->assertStatus(200)->json('data'))->pluck('id')->all();
+        $this->assertSame([$midSoonHighDiscount->id, $expensiveMidMidDiscount->id, $cheapLateLowDiscount->id], $discountIds);
+    }
 }

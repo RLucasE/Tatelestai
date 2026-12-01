@@ -502,6 +502,42 @@ class CustomerSellControllerTest extends TestCase
     }
 
     #[Test]
+    public function it_orders_history_by_picked_up_at_descending(): void
+    {
+        $this->actingAs($this->customer);
+
+        $olderCreatedButLatestPickedUp = \App\Models\Sell::factory()->create([
+            'bought_by' => $this->customer->id,
+            'sold_by' => $this->establishment->id,
+            'state' => \App\Enums\SellState::PICKED_UP->value,
+            'is_picked_up' => true,
+            'picked_up_at' => now()->subMinutes(5),
+            'created_at' => now()->subHours(4),
+            'pickup_code' => 'HIST-ORDER-1',
+        ]);
+
+        $newerCreatedButEarlierPickedUp = \App\Models\Sell::factory()->create([
+            'bought_by' => $this->customer->id,
+            'sold_by' => $this->establishment->id,
+            'state' => \App\Enums\SellState::PICKED_UP->value,
+            'is_picked_up' => true,
+            'picked_up_at' => now()->subHour(),
+            'created_at' => now()->subHours(2),
+            'pickup_code' => 'HIST-ORDER-2',
+        ]);
+
+        $response = $this->getJson('/api/customer/pack-reservations/history');
+
+        $response->assertStatus(200);
+        $ids = collect($response->json('data'))->pluck('sell_id')->all();
+
+        $this->assertSame([
+            $olderCreatedButLatestPickedUp->id,
+            $newerCreatedButEarlierPickedUp->id,
+        ], $ids);
+    }
+
+    #[Test]
     public function it_returns_empty_array_when_customer_has_no_purchases(): void
     {
         $this->actingAs($this->customer);

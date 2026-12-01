@@ -21,6 +21,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Concurrency;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class PurchaseConcurrencyTest extends TestCase
@@ -400,5 +401,90 @@ class PurchaseConcurrencyTest extends TestCase
 
         // El estado final de la compra debe ser CANCELLED
         $this->assertEquals(SellState::CANCELLED, $sell->fresh()->state);
+    }
+
+    protected function tearDown(): void
+    {
+        try {
+            $customerIds = array_values(array_filter([
+                $this->customer1->id ?? null,
+                $this->customer2->id ?? null,
+            ]));
+            $sellerId = $this->seller->id ?? null;
+            $establishmentId = $this->establishment->id ?? null;
+            $offerId = $this->offer->id ?? null;
+
+            $allUserIds = array_values(array_filter(array_merge($customerIds, [$sellerId])));
+
+            // 1. Limpiar detalles de venta (sell_details) y ventas (sells)
+            if ($offerId) {
+                SellDetail::where('offer_id', $offerId)->delete();
+            }
+            if ($establishmentId || ! empty($customerIds)) {
+                $sellQuery = Sell::query();
+                if ($establishmentId) {
+                    $sellQuery->where('sold_by', $establishmentId);
+                }
+                if (! empty($customerIds)) {
+                    $sellQuery->orWhereIn('bought_by', $customerIds);
+                }
+                $sellIds = $sellQuery->pluck('id')->all();
+
+                if (! empty($sellIds)) {
+                    SellDetail::whereIn('sell_id', $sellIds)->delete();
+                    Sell::whereIn('id', $sellIds)->delete();
+                }
+            }
+
+            // 2. Limpiar carritos de ofertas y de usuarios (offer_carts, user_carts)
+            if ($offerId) {
+                DB::table('offer_carts')->where('offer_id', $offerId)->delete();
+            }
+            if (! empty($allUserIds) || $establishmentId) {
+                $cartQuery = DB::table('user_carts');
+                if (! empty($allUserIds) && $establishmentId) {
+                    $cartQuery->whereIn('user_id', $allUserIds)->orWhere('food_establishment_id', $establishmentId);
+                } elseif (! empty($allUserIds)) {
+                    $cartQuery->whereIn('user_id', $allUserIds);
+                } elseif ($establishmentId) {
+                    $cartQuery->where('food_establishment_id', $establishmentId);
+                }
+                $userCartIds = $cartQuery->pluck('id')->all();
+
+                if (! empty($userCartIds)) {
+                    DB::table('offer_carts')->whereIn('user_cart_id', $userCartIds)->delete();
+                    DB::table('user_carts')->whereIn('id', $userCartIds)->delete();
+                }
+            }
+
+            // 3. Limpiar ofertas
+            if ($offerId) {
+                Offer::where('id', $offerId)->forceDelete();
+            }
+            if ($establishmentId) {
+                Offer::where('food_establishment_id', $establishmentId)->forceDelete();
+            }
+
+            // 4. Limpiar establecimiento
+            if ($establishmentId) {
+                FoodEstablishment::where('id', $establishmentId)->forceDelete();
+            }
+
+            // 5. Limpiar roles y usuarios
+            if (! empty($allUserIds)) {
+                DB::table('model_has_roles')->whereIn('model_id', $allUserIds)->delete();
+                DB::table('model_has_permissions')->whereIn('model_id', $allUserIds)->delete();
+                User::whereIn('id', $allUserIds)->forceDelete();
+            }
+
+            // 6. Truncar sesiones si existe la tabla
+            if (Schema::hasTable('sessions')) {
+                DB::table('sessions')->truncate();
+            }
+        } catch (\Throwable $e) {
+            // Silencioso ante tablas no migradas o inconsistencias transitorias
+        }
+
+        parent::tearDown();
     }
 }
