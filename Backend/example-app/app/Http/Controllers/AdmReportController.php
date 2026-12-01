@@ -77,85 +77,80 @@ class AdmReportController extends Controller
         $report = Report::with('reportable')->findOrFail($id);
 
         try {
-            DB::beginTransaction();
+            return DB::transaction(function () use ($report, $request) {
+                $result = [];
+                $reportableType = $report->reportable_type;
 
-            $result = [];
-            $reportableType = $report->reportable_type;
+                // Si es un FoodEstablishment, desactivar al seller
+                if ($reportableType === 'App\\Models\\FoodEstablishment') {
+                    $establishment = FoodEstablishment::findOrFail($report->reportable_id);
+                    $user = User::findOrFail($establishment->user_id);
 
-            // Si es un FoodEstablishment, desactivar al seller
-            if ($reportableType === 'App\\Models\\FoodEstablishment') {
-                $establishment = FoodEstablishment::findOrFail($report->reportable_id);
-                $user = User::findOrFail($establishment->user_id);
+                    // Desactivar el usuario
+                    $user->state = UserState::INACTIVE;
+                    $user->save();
 
-                // Desactivar el usuario
-                $user->state = UserState::INACTIVE;
-                $user->save();
-
-                // Desactivar todas las ofertas del establecimiento
-                $deactivateOffersAction = new DeactivateEstablishmentOffersAction;
-                $offersDeactivated = $deactivateOffersAction->execute($establishment->id);
-
-                $result = [
-                    'action' => 'seller_deactivated',
-                    'user_id' => $user->id,
-                    'establishment_id' => $establishment->id,
-                    'offers_deactivated' => $offersDeactivated,
-                ];
-            }
-            // Si es una Offer, desactivarla
-            elseif ($reportableType === 'App\\Models\\Offer') {
-                $offer = Offer::findOrFail($report->reportable_id);
-
-                $changeOfferStatusAction = new ChangeOfferStatusAction;
-                $updatedOffer = $changeOfferStatusAction->execute($offer->id, OfferState::INACTIVE->value);
-
-                $result = [
-                    'action' => 'offer_deactivated',
-                    'offer_id' => $updatedOffer->id,
-                    'previous_state' => $offer->state,
-                    'new_state' => $updatedOffer->state,
-                ];
-            }
-            // Si es un User (reportado directamente)
-            elseif ($reportableType === 'App\\Models\\User') {
-                $user = User::findOrFail($report->reportable_id);
-
-                // Desactivar el usuario
-                $user->state = UserState::INACTIVE;
-                $user->save();
-
-                // Si tiene establecimiento, desactivar sus ofertas
-                $offersDeactivated = 0;
-                if ($user->foodEstablishment) {
+                    // Desactivar todas las ofertas del establecimiento
                     $deactivateOffersAction = new DeactivateEstablishmentOffersAction;
-                    $offersDeactivated = $deactivateOffersAction->executeByUserId($user->id);
+                    $offersDeactivated = $deactivateOffersAction->execute($establishment->id);
+
+                    $result = [
+                        'action' => 'seller_deactivated',
+                        'user_id' => $user->id,
+                        'establishment_id' => $establishment->id,
+                        'offers_deactivated' => $offersDeactivated,
+                    ];
+                }
+                // Si es una Offer, desactivarla
+                elseif ($reportableType === 'App\\Models\\Offer') {
+                    $offer = Offer::findOrFail($report->reportable_id);
+
+                    $changeOfferStatusAction = new ChangeOfferStatusAction;
+                    $updatedOffer = $changeOfferStatusAction->execute($offer->id, OfferState::INACTIVE->value);
+
+                    $result = [
+                        'action' => 'offer_deactivated',
+                        'offer_id' => $updatedOffer->id,
+                        'previous_state' => $offer->state,
+                        'new_state' => $updatedOffer->state,
+                    ];
+                }
+                // Si es un User (reportado directamente)
+                elseif ($reportableType === 'App\\Models\\User') {
+                    $user = User::findOrFail($report->reportable_id);
+
+                    // Desactivar el usuario
+                    $user->state = UserState::INACTIVE;
+                    $user->save();
+
+                    // Si tiene establecimiento, desactivar sus ofertas
+                    $offersDeactivated = 0;
+                    if ($user->foodEstablishment) {
+                        $deactivateOffersAction = new DeactivateEstablishmentOffersAction;
+                        $offersDeactivated = $deactivateOffersAction->executeByUserId($user->id);
+                    }
+
+                    $result = [
+                        'action' => 'user_deactivated',
+                        'user_id' => $user->id,
+                        'offers_deactivated' => $offersDeactivated,
+                    ];
                 }
 
-                $result = [
-                    'action' => 'user_deactivated',
-                    'user_id' => $user->id,
-                    'offers_deactivated' => $offersDeactivated,
-                ];
-            }
+                // Actualizar el reporte a "resolved"
+                $report->status = ReportStatus::RESOLVED;
+                $report->reviewed_by = $request->user()->id;
+                $report->reviewed_at = now();
+                $report->admin_notes = ($report->admin_notes ?? '')."\n\nAcción tomada: ".($result['action'] ?? 'unknown');
+                $report->save();
 
-            // Actualizar el reporte a "resolved"
-            $report->status = ReportStatus::RESOLVED;
-            $report->reviewed_by = $request->user()->id;
-            $report->reviewed_at = now();
-            $report->admin_notes = ($report->admin_notes ?? '')."\n\nAcción tomada: ".($result['action'] ?? 'unknown');
-            $report->save();
-
-            DB::commit();
-
-            return response()->json([
-                'message' => 'Action taken successfully',
-                'result' => $result,
-                'report' => $report->load(['reportable', 'reporter:id,name,email', 'reviewer:id,name,email']),
-            ]);
-
+                return response()->json([
+                    'message' => 'Action taken successfully',
+                    'result' => $result,
+                    'report' => $report->load(['reportable', 'reporter:id,name,email', 'reviewer:id,name,email']),
+                ]);
+            });
         } catch (\Exception $e) {
-            DB::rollBack();
-
             return response()->json([
                 'message' => 'Error taking action on report',
                 'error' => $e->getMessage(),

@@ -273,7 +273,8 @@ class CustomerSellController extends Controller
             ->where('bought_by', $customerId)
             ->where('state', SellState::PICKED_UP->value)
             ->where('is_picked_up', true)
-            ->orderBy('created_at', 'desc')
+            ->orderByRaw('COALESCE(picked_up_at, updated_at, created_at) DESC')
+            ->orderByDesc('id')
             ->get();
 
         return response()->json([

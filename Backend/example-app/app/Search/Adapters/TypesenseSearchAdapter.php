@@ -42,9 +42,23 @@ class TypesenseSearchAdapter implements SearchServiceInterface
 
         $options = [];
 
-        if ($query->hasGeoFilter()) {
+        if ($query->hasGeoFilter() && $query->radiusKm !== null) {
             $filterConditions[] = "_geoloc:({$query->latitude}, {$query->longitude}, {$query->radiusKm} km)";
-            $options['sort_by'] = "_geoloc({$query->latitude}, {$query->longitude}):asc";
+        }
+
+        $sortByOption = match ($query->sortBy) {
+            'price_asc' => 'price:asc',
+            'expiration' => 'expiration_datetime:asc',
+            'distance' => $query->hasGeoFilter()
+                ? "_geoloc({$query->latitude}, {$query->longitude}):asc"
+                : null,
+            default => $query->hasGeoFilter()
+                ? "_geoloc({$query->latitude}, {$query->longitude}):asc"
+                : null,
+        };
+
+        if ($sortByOption !== null) {
+            $options['sort_by'] = $sortByOption;
         }
 
         $options['filter_by'] = implode(' && ', $filterConditions);

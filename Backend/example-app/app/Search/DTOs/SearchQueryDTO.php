@@ -13,7 +13,8 @@ final class SearchQueryDTO
         public readonly int $perPage = 20,
         public readonly ?float $latitude = null,
         public readonly ?float $longitude = null,
-        public readonly float $radiusKm = 5.0,
+        public readonly ?float $radiusKm = 5.0,
+        public readonly string $sortBy = 'distance',
     ) {}
 
     public function hasGeoFilter(): bool
