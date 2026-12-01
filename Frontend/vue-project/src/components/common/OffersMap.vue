@@ -39,15 +39,15 @@ function createStoreIcon() {
   return L.divIcon({
     className: 'custom-store-pin',
     html: `
-      <div class="store-pin-wrapper">
-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42" fill="none">
-          <path d="M16 0C7.16344 0 0 7.16344 0 16C0 25.5 16 42 16 42C16 42 32 25.5 32 16C32 7.16344 24.8366 0 16 0Z" fill="var(--color-success)"/>
-          <circle cx="16" cy="15" r="6" fill="var(--color-surface)"/>
+      <div class="store-pin-wrapper" style="filter: drop-shadow(0 4px 8px rgba(70, 51, 79, 0.4));">
+        <svg xmlns="http://www.w3.org/2000/svg" width="34" height="44" viewBox="0 0 34 44" fill="none">
+          <path d="M17 1.5C8.43959 1.5 1.5 8.43959 1.5 17C1.5 26.8 17 42 17 42C17 42 32.5 26.8 32.5 17C32.5 8.43959 25.5604 1.5 17 1.5Z" fill="var(--color-content-strong)" stroke="var(--color-surface)" stroke-width="2.5"/>
+          <circle cx="17" cy="16.5" r="6" fill="var(--color-rescue)"/>
         </svg>
       </div>
     `,
-    iconSize: [32, 42],
-    iconAnchor: [16, 42],
+    iconSize: [34, 44],
+    iconAnchor: [17, 42],
   })
 }
 
@@ -561,21 +561,21 @@ onUnmounted(() => {
 }
 
 .user-legend-dot {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background-color: var(--color-brand);
-  border: 1.5px solid var(--color-surface);
-  box-shadow: 0 0 4px rgba(242, 79, 19, 0.6);
+  border: 2px solid var(--color-surface);
+  box-shadow: 0 0 0 1px rgba(70, 51, 79, 0.35);
 }
 
 .store-legend-dot {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background-color: var(--color-success);
-  border: 1.5px solid var(--color-surface);
-  box-shadow: 0 0 4px rgba(16, 185, 129, 0.6);
+  background-color: var(--color-content-strong);
+  border: 2px solid var(--color-surface);
+  box-shadow: 0 0 0 1px rgba(70, 51, 79, 0.25);
 }
 
 .legend-separator {
@@ -590,8 +590,8 @@ onUnmounted(() => {
 }
 
 :deep(.user-marker-dot) {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   background-color: var(--color-brand);
   border: 3px solid var(--color-surface);
   border-radius: 50%;
@@ -599,7 +599,7 @@ onUnmounted(() => {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  box-shadow: 0 0 6px rgba(242, 79, 19, 0.6);
+  box-shadow: 0 0 0 2px rgba(70, 51, 79, 0.45), 0 3px 10px rgba(70, 51, 79, 0.45);
   z-index: 2;
 }
 

@@ -70,7 +70,7 @@ const emit = defineEmits(['reset-filters']);
 
     <!-- Derecha: Conteo exacto (Figma: "60 packs disponibles") -->
     <div class="text-xs text-content-secondary tabular-nums font-normal">
-      <span>{{ totalOffers }} packs disponibles</span>
+      <span>{{ totalOffers }} {{ totalOffers === 1 ? 'pack disponible' : 'packs disponibles' }}</span>
     </div>
   </div>
 </template>

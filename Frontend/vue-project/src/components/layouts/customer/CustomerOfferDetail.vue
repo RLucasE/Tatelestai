@@ -8,10 +8,16 @@ import QuantityStepper from '@/components/ui/molecules/QuantityStepper.vue';
 import ToastAlert from '@/components/ui/molecules/ToastAlert.vue';
 import EmptyStateCard from '@/components/ui/molecules/EmptyStateCard.vue';
 import ReportModal from '@/components/common/ReportModal.vue';
+import EstablishmentLocationMap from '@/components/common/EstablishmentLocationMap.vue';
 import OfferCard from '@/components/ui/organisms/OfferCard.vue';
+import { useCartStore } from '@/stores/cart';
+import { useLocationStore } from '@/stores/location';
+import { calculateDistance, formatDistance } from '@/lib/helpers/geo';
 
 const route = useRoute();
 const router = useRouter();
+const cartStore = useCartStore();
+const locationStore = useLocationStore();
 
 // Estados reactivos de la oferta principal
 const offer = ref(null);
@@ -51,8 +57,20 @@ const availableQuantity = computed(() => {
   return offer.value?.quantity != null ? Number(offer.value.quantity) : 3;
 });
 
+const quantityInCart = computed(() => {
+  return cartStore.getItemQuantity(offerId.value);
+});
+
+const effectiveMaxQuantity = computed(() => {
+  return Math.max(0, availableQuantity.value - quantityInCart.value);
+});
+
 const hasStock = computed(() => {
   return availableQuantity.value > 0;
+});
+
+const isCartCapped = computed(() => {
+  return hasStock.value && quantityInCart.value >= availableQuantity.value;
 });
 
 const minSelectableQuantity = computed(() => {
@@ -85,14 +103,23 @@ const allergensList = computed(() => {
 // Formato de distancia dinámico y seguro
 const formattedDistance = computed(() => {
   const d = offer.value?.distance;
-  if (d === null || d === undefined || d === '') return '';
-  if (typeof d === 'number') {
-    return d < 1 ? `A ${Math.round(d * 1000)} metros` : `A ${d.toFixed(1)} km`;
+  if (d !== null && d !== undefined && d !== '') {
+    if (typeof d === 'number') {
+      return d < 1 ? `A ${Math.round(d * 1000)} metros` : `A ${d.toFixed(1)} km`;
+    }
+    const str = String(d).trim();
+    if (str) return str.toLowerCase().startsWith('a ') ? str : `A ${str}`;
   }
-  const str = String(d).trim();
-  if (!str) return '';
-  if (str.toLowerCase().startsWith('a ')) return str;
-  return `A ${str}`;
+
+  const lat = establishment.value?.latitude;
+  const lng = establishment.value?.longitude;
+  if (locationStore.isActive && lat != null && lng != null) {
+    const km = calculateDistance(locationStore.latitude, locationStore.longitude, Number(lat), Number(lng));
+    const text = formatDistance(km);
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  return '';
 });
 
 // Detección de badge destacado (ej. Vegetariano / Vegano según Figma: bg #46334F)
@@ -140,6 +167,7 @@ const fetchOfferDetail = async () => {
 
     const response = await axiosInstance.get(`/packs/${offerId.value}`);
     offer.value = response.data.data;
+    await cartStore.fetchCart();
     quantity.value = (offer.value?.quantity ?? 0) > 0 ? 1 : 0;
 
     // Cargar otras ofertas del mismo comercio
@@ -178,14 +206,18 @@ const fetchOtherOffers = async (establishmentId) => {
 
 // Acciones de compra
 const addToCart = async () => {
-  if (!offer.value || isAddingToCart.value) return;
+  if (!offer.value || isAddingToCart.value || isCartCapped.value) return;
+  if (quantity.value > effectiveMaxQuantity.value) {
+    showNotification(
+      `Solo podés agregar ${effectiveMaxQuantity.value} pack(s) más (ya tenés ${quantityInCart.value} en tu carrito).`,
+      'error'
+    );
+    return;
+  }
 
   try {
     isAddingToCart.value = true;
-    await axiosInstance.post('/add-to-cart', {
-      offer_id: offer.value.id,
-      quantity: quantity.value,
-    });
+    await cartStore.addToCart(offer.value.id, quantity.value);
     showNotification(`¡${quantity.value} pack(s) agregado(s) a tu carrito con éxito!`, 'success');
   } catch (err) {
     console.error('Error al agregar al carrito:', err);
@@ -235,10 +267,7 @@ const buyNow = async () => {
 
 const handleQuickAdd = async (otherOffer) => {
   try {
-    await axiosInstance.post('/add-to-cart', {
-      offer_id: otherOffer.id,
-      quantity: 1,
-    });
+    await cartStore.addToCart(otherOffer.id, 1);
     showNotification(`¡${otherOffer.title} agregado al carrito!`, 'success');
   } catch (err) {
     console.error(err);
@@ -262,6 +291,15 @@ const goBack = () => {
   }
 };
 
+// Reaccionar a cambios de stock disponible
+watch(availableQuantity, (newMax) => {
+  if (quantity.value > newMax) {
+    quantity.value = newMax;
+  } else if (quantity.value === 0 && newMax > 0) {
+    quantity.value = 1;
+  }
+});
+
 // Reaccionar a cambios de ruta al seleccionar otra oferta
 watch(
   () => route.params.id,
@@ -273,6 +311,7 @@ watch(
 );
 
 onMounted(() => {
+  locationStore.ensureUserLocation();
   fetchOfferDetail();
 });
 </script>
@@ -526,6 +565,19 @@ onMounted(() => {
                   </span>
                 </div>
               </div>
+
+              <!-- Mapa de ubicación del local y posición del usuario -->
+              <EstablishmentLocationMap
+                v-if="establishment.latitude != null && establishment.longitude != null"
+                class="mt-2"
+                :establishment-name="establishment.name || offer.establishment_name || 'Comercio adherido'"
+                :establishment-address="establishment.address || offer.establishment_address || ''"
+                :establishment-lat="establishment.latitude"
+                :establishment-lng="establishment.longitude"
+                :user-lat="locationStore.latitude"
+                :user-lng="locationStore.longitude"
+                height="240px"
+              />
             </article>
           </section>
 
@@ -566,17 +618,27 @@ onMounted(() => {
             </div>
 
             <!-- Stepper_Row (Figma 19:3102) -->
-            <div class="flex items-center gap-4">
-              <span class="text-sm font-normal text-content shrink-0">
-                Cantidad a reservar:
-              </span>
-              <QuantityStepper
-                v-model="quantity"
-                :min="minSelectableQuantity"
-                :max="availableQuantity"
-                :available="availableQuantity"
-                :disabled="!hasStock"
-              />
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-4">
+                <span class="text-sm font-normal text-content shrink-0">
+                  Cantidad a reservar:
+                </span>
+                <QuantityStepper
+                  v-model="quantity"
+                  :min="minSelectableQuantity"
+                  :max="availableQuantity"
+                  :available="availableQuantity"
+                  :disabled="!hasStock"
+                />
+              </div>
+
+              <!-- Pill informativa si ya tiene todas las unidades en el carrito -->
+              <div
+                v-if="isCartCapped"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand/10 border border-brand/30 text-brand text-xs font-semibold"
+              >
+                <span>Ya tienes las unidades disponibles en tu carrito</span>
+              </div>
             </div>
 
             <!-- Cancelación sin cargo (Figma 19:3113) -->
@@ -604,7 +666,7 @@ onMounted(() => {
             <button
               type="button"
               class="w-full h-[50px] px-6 rounded-[10px] bg-surface border-[1.5px] border-brand hover:bg-brand/5 text-brand text-[15px] font-semibold transition-all shadow-sm active:scale-[0.99] flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none"
-              :disabled="!hasStock || isAddingToCart"
+              :disabled="!hasStock || isCartCapped || isAddingToCart"
               @click="addToCart"
             >
               <template v-if="isAddingToCart">

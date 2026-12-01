@@ -3,6 +3,7 @@ import { useRouter } from 'vue-router';
 import axiosInstance from '@/lib/axios';
 import { useLocationStore } from '@/stores/location';
 import { calculateDistance, formatDistance } from '@/lib/helpers/geo';
+import { DEFAULT_SALTA_COORDS } from '@/lib/helpers/mapTheme';
 
 export function useCustomerOffers() {
   const router = useRouter();
@@ -61,34 +62,30 @@ export function useCustomerOffers() {
     { id: 'kiosks', label: 'Kioscos' },
   ];
 
-  const sortOptions = computed(() => {
-    const opts = [];
-    if (locationStore.isActive) {
-      opts.push({ value: 'distance', label: 'Más cercanas' });
-    }
-    opts.push(
-      { value: 'discount', label: 'Mayor ahorro (%)' },
-      { value: 'expiration', label: 'Retiro más próximo' },
-      { value: 'price_asc', label: 'Menor precio' }
-    );
-    return opts;
-  });
+  const sortOptions = [
+    { value: 'distance', label: 'Más cercanas' },
+    { value: 'discount', label: 'Mayor ahorro (%)' },
+    { value: 'expiration', label: 'Retiro más próximo' },
+    { value: 'price_asc', label: 'Menor precio' },
+  ];
 
-  // Ofertas con cálculo de distancia
+  // Ofertas con cálculo de distancia (usa ubicación activa o punto de referencia por defecto para ordenar)
   const offersWithDistance = computed(() => {
-    if (!locationStore.isActive) return offers.value;
+    const [refLat, refLng] = locationStore.isActive
+      ? [locationStore.latitude, locationStore.longitude]
+      : DEFAULT_SALTA_COORDS;
+
     return offers.value.map((offer) => {
       const lat = offer.establishment?.latitude ?? offer.establishment_latitude ?? null;
       const lng = offer.establishment?.longitude ?? offer.establishment_longitude ?? null;
       const hasCoords = lat != null && lng != null;
-      const dist = hasCoords
-        ? calculateDistance(locationStore.latitude, locationStore.longitude, lat, lng)
-        : null;
+      const dist = hasCoords ? calculateDistance(refLat, refLng, lat, lng) : null;
 
       return {
         ...offer,
-        _distance: dist,
-        _distanceFormatted: dist != null ? formatDistance(dist) : null,
+        _sortDistance: dist,
+        _distance: locationStore.isActive ? dist : null,
+        _distanceFormatted: locationStore.isActive && dist != null ? formatDistance(dist) : null,
       };
     });
   });
@@ -116,8 +113,8 @@ export function useCustomerOffers() {
     }
 
     const sorted = [...list];
-    if (sortBy.value === 'distance' && locationStore.isActive) {
-      sorted.sort((a, b) => (a._distance ?? 99999) - (b._distance ?? 99999));
+    if (sortBy.value === 'distance') {
+      sorted.sort((a, b) => (a._sortDistance ?? 99999) - (b._sortDistance ?? 99999));
     } else if (sortBy.value === 'discount') {
       sorted.sort((a, b) => {
         const discA = a.minimum_value && a.price ? (a.minimum_value - a.price) / a.minimum_value : 0;
@@ -146,7 +143,10 @@ export function useCustomerOffers() {
         loading.value = true;
       }
 
-      const params = { page };
+      const params = {
+        page,
+        sort_by: sortBy.value,
+      };
       if (isSearchActive.value && searchQuery.value) {
         params.search = searchQuery.value;
       }
@@ -282,16 +282,29 @@ export function useCustomerOffers() {
   };
 
   const resetFilters = () => {
+    const sortChanged = sortBy.value !== 'distance';
     activeCategory.value = 'all';
-    sortBy.value = locationStore.isActive ? 'distance' : 'discount';
+    sortBy.value = 'distance';
     searchQuery.value = '';
     isSearchActive.value = false;
-    getOffers(1, false);
+    if (!sortChanged) {
+      currentPage.value = 1;
+      getOffers(1, false);
+    }
   };
 
-  onMounted(() => {
+  watch(sortBy, () => {
+    currentPage.value = 1;
+    getOffers(1, false);
+  });
+
+  onMounted(async () => {
     getOffers();
     window.addEventListener('scroll', handleScroll);
+    const located = await locationStore.ensureUserLocation();
+    if (located) {
+      getOffers(1, false);
+    }
   });
 
   onUnmounted(() => {

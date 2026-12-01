@@ -5,7 +5,9 @@ import axiosInstance from '@/lib/axios';
 import OfferModal from '@/components/common/OfferModal.vue';
 import CustomerCard from './CustomerCard.vue';
 import ReportModal from '@/components/common/ReportModal.vue';
+import EstablishmentLocationMap from '@/components/common/EstablishmentLocationMap.vue';
 import { useLocationStore } from '@/stores/location';
+import { calculateDistance, formatDistance } from '@/lib/helpers/geo';
 
 const route = useRoute();
 const router = useRouter();
@@ -24,33 +26,21 @@ const activeSchedule = ref('Todos');
 
 const establishmentId = computed(() => route.params.id);
 
-// Cálculo de distancia geográfica si hay coordenadas
-function calculateDistance(lat1, lon1, lat2, lon2) {
-  const R = 6371; // km
-  const dLat = (lat2 - lat1) * (Math.PI / 180);
-  const dLon = (lon2 - lon1) * (Math.PI / 180);
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
-    Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
-}
-
 const distanceLabel = computed(() => {
   if (establishment.value?.distance) return establishment.value.distance;
   if (
     locationStore.isActive &&
-    typeof establishment.value?.latitude === 'number' &&
-    typeof establishment.value?.longitude === 'number'
+    establishment.value?.latitude != null &&
+    establishment.value?.longitude != null
   ) {
     const d = calculateDistance(
       locationStore.latitude,
       locationStore.longitude,
-      establishment.value.latitude,
-      establishment.value.longitude
+      Number(establishment.value.latitude),
+      Number(establishment.value.longitude)
     );
-    return d < 1 ? `A ${Math.round(d * 1000)} metros` : `A ${d.toFixed(1)} km`;
+    const text = formatDistance(d);
+    return text.charAt(0).toUpperCase() + text.slice(1);
   }
   return '';
 });
@@ -218,6 +208,8 @@ const fetchEstablishmentData = async () => {
         id: first.food_establishment_id,
         name: first.establishment?.name || first.establishment_name || 'Comercio adherido',
         address: first.establishment?.address || first.establishment_address || '',
+        latitude: first.establishment?.latitude ?? null,
+        longitude: first.establishment?.longitude ?? null,
         establishment_type: first.establishment?.type || first.establishment_type || '',
         phone_number: first.establishment?.phone || first.establishment_phone || '',
         email: first.establishment?.email || first.establishment_email,
@@ -364,6 +356,7 @@ const handleReportSuccess = () => {
 };
 
 onMounted(() => {
+  locationStore.ensureUserLocation();
   fetchEstablishmentData();
 });
 </script>
@@ -510,6 +503,22 @@ onMounted(() => {
           </div>
         </div>
       </header>
+
+      <!-- Mapa del establecimiento y posición del usuario -->
+      <section
+        v-if="establishment && establishment.latitude != null && establishment.longitude != null"
+        class="mt-6"
+      >
+        <EstablishmentLocationMap
+          :establishment-name="establishment.name"
+          :establishment-address="establishment.address || ''"
+          :establishment-lat="establishment.latitude"
+          :establishment-lng="establishment.longitude"
+          :user-lat="locationStore.latitude"
+          :user-lng="locationStore.longitude"
+          height="240px"
+        />
+      </section>
 
       <!-- 3. Línea Divisoria Sutil -->
       <hr class="border-border-subtle my-7 sm:my-8" />

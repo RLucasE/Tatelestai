@@ -6,3 +6,13 @@
   max-width: 100%;
   font-weight: normal;
 }
+
+/* Cross-browser scrollbar hiding utility */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
