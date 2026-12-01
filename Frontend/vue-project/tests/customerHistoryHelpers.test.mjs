@@ -6,6 +6,7 @@ import {
   buildSpendingAnalytics,
   formatPickupWindow,
   mergeCustomerPurchases,
+  sortHistoryPurchases,
 } from '../src/utils/customerHistoryHelpers.js';
 
 describe('customerHistoryHelpers', () => {
@@ -214,5 +215,86 @@ describe('customerHistoryHelpers', () => {
 
     assert.equal(expired.saved_amount, 0);
     assert.equal(formatPickupWindow('2026-10-12T17:00:00Z', '2026-10-12T15:00:00Z').startsWith('Hasta '), true);
+  });
+
+  it('ordena el historial por hora exacta de retiro como opción principal y mantiene orden por compra e importe', () => {
+    const purchases = mergeCustomerPurchases(
+      [
+        {
+          sell_id: 45,
+          state: 'picked_up',
+          is_picked_up: true,
+          picked_up_at: '2026-11-14T19:40:00Z', // retirada más tarde
+          created_at: '2026-11-14T15:00:00Z', // comprada primero
+          max_pickup_datetime: '2026-11-14T19:26:00Z',
+          payment_status: 'approved',
+          gross_amount: 3500,
+          establishment: { id: 1, name: 'Café del Convento' },
+          offers: [{ offer_quantity: 1, pack_price: 3500 }],
+        },
+        {
+          sell_id: 48,
+          state: 'picked_up',
+          is_picked_up: true,
+          picked_up_at: '2026-11-14T18:10:00Z', // retirada más temprano
+          created_at: '2026-11-14T17:00:00Z', // comprada última
+          max_pickup_datetime: '2026-11-14T19:26:00Z',
+          payment_status: 'approved',
+          gross_amount: 9000,
+          establishment: { id: 1, name: 'Café del Convento' },
+          offers: [{ offer_quantity: 2, pack_price: 4500 }],
+        },
+        {
+          sell_id: 47,
+          state: 'picked_up',
+          is_picked_up: true,
+          picked_up_at: '2026-11-14T19:05:00Z', // retirada en el medio
+          created_at: '2026-11-14T16:00:00Z',
+          max_pickup_datetime: '2026-11-14T21:26:00Z', // ventana más tardía
+          payment_status: 'approved',
+          gross_amount: 7500,
+          establishment: { id: 1, name: 'Café del Convento' },
+          offers: [{ offer_quantity: 3, pack_price: 2500 }],
+        },
+      ],
+      [
+        {
+          id: 49,
+          state: 'cancelled',
+          is_picked_up: false,
+          payment_status: 'refunded',
+          refunded_amount: 4000,
+          refunded_at: '2026-11-14T20:00:00Z',
+          created_at: '2026-11-14T17:30:00Z',
+          gross_amount: 4000,
+          establishment: { id: 1, name: 'Café del Convento' },
+          sell_details: [{ offer_quantity: 1, pack_price: 4000 }],
+        },
+      ]
+    );
+
+    const byPickupTime = sortHistoryPurchases(purchases, 'picked_up_recent');
+    assert.deepEqual(
+      byPickupTime.map((p) => p.sell_id),
+      [45, 47, 48, 49]
+    );
+
+    const byPurchaseDate = sortHistoryPurchases(purchases, 'recent');
+    assert.deepEqual(
+      byPurchaseDate.map((p) => p.sell_id),
+      [49, 48, 47, 45]
+    );
+
+    const byPriceDesc = sortHistoryPurchases(purchases, 'price_desc');
+    assert.deepEqual(
+      byPriceDesc.map((p) => p.sell_id),
+      [48, 47, 49, 45]
+    );
+
+    const byPriceAsc = sortHistoryPurchases(purchases, 'price_asc');
+    assert.deepEqual(
+      byPriceAsc.map((p) => p.sell_id),
+      [45, 49, 47, 48]
+    );
   });
 });

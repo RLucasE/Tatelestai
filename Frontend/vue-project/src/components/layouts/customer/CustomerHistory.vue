@@ -113,7 +113,8 @@ const periodOptions = [
 ];
 
 const sortOptions = [
-  { value: 'recent', label: 'Más recientes' },
+  { value: 'picked_up_recent', label: 'Hora de retiro (más reciente)' },
+  { value: 'recent', label: 'Fecha de compra (más reciente)' },
   { value: 'price_desc', label: 'Mayor importe' },
   { value: 'price_asc', label: 'Menor importe' },
 ];

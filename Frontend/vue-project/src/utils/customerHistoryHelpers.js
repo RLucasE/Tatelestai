@@ -196,8 +196,77 @@ export function mergeCustomerPurchases(historyRaw = [], otherRaw = [], claimsRaw
     }
   }
 
-  merged.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+  merged.sort((a, b) => toTimestampMs(b.picked_up_at || b.event_date || b.created_at) - toTimestampMs(a.picked_up_at || a.event_date || a.created_at));
   return merged;
+}
+
+function toTimestampMs(dateValue) {
+  if (!dateValue) return 0;
+  const normalized =
+    typeof dateValue === 'string' && dateValue.includes(' ') && !dateValue.includes('T')
+      ? dateValue.replace(' ', 'T')
+      : dateValue;
+  const ms = new Date(normalized).getTime();
+  return Number.isNaN(ms) ? 0 : ms;
+}
+
+function getPickedUpTimestampMs(purchase) {
+  if (purchase?.picked_up_at) {
+    return toTimestampMs(purchase.picked_up_at);
+  }
+  if (purchase?.is_picked_up || purchase?.state === 'picked_up') {
+    return toTimestampMs(purchase.updated_at || purchase.created_at);
+  }
+  return 0;
+}
+
+export function sortHistoryPurchases(purchases = [], sortBy = 'picked_up_recent') {
+  const list = [...purchases];
+
+  if (sortBy === 'price_desc') {
+    return list.sort((a, b) => {
+      const diff = Number(b.paid_amount || 0) - Number(a.paid_amount || 0);
+      if (diff !== 0) return diff;
+      return getPickedUpTimestampMs(b) - getPickedUpTimestampMs(a) || Number(b.sell_id || 0) - Number(a.sell_id || 0);
+    });
+  }
+
+  if (sortBy === 'price_asc') {
+    return list.sort((a, b) => {
+      const diff = Number(a.paid_amount || 0) - Number(b.paid_amount || 0);
+      if (diff !== 0) return diff;
+      return getPickedUpTimestampMs(b) - getPickedUpTimestampMs(a) || Number(b.sell_id || 0) - Number(a.sell_id || 0);
+    });
+  }
+
+  if (sortBy === 'recent') {
+    return list.sort((a, b) => {
+      const diff = toTimestampMs(b.created_at) - toTimestampMs(a.created_at);
+      if (diff !== 0) return diff;
+      return Number(b.sell_id || 0) - Number(a.sell_id || 0);
+    });
+  }
+
+  // Opción principal ('picked_up_recent'): ordena por la fecha y hora exacta en que se retiró
+  return list.sort((a, b) => {
+    const pickupA = getPickedUpTimestampMs(a);
+    const pickupB = getPickedUpTimestampMs(b);
+
+    if (pickupA > 0 && pickupB > 0) {
+      if (pickupB !== pickupA) return pickupB - pickupA;
+      return Number(b.sell_id || 0) - Number(a.sell_id || 0);
+    }
+
+    if (pickupA > 0 !== pickupB > 0) {
+      return pickupB > 0 ? 1 : -1;
+    }
+
+    const fallbackDiff =
+      toTimestampMs(b.event_date || b.refunded_at || b.created_at) -
+      toTimestampMs(a.event_date || a.refunded_at || a.created_at);
+    if (fallbackDiff !== 0) return fallbackDiff;
+    return Number(b.sell_id || 0) - Number(a.sell_id || 0);
+  });
 }
 
 export function getPurchaseStatusBadge(purchase) {

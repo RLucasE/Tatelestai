@@ -7,6 +7,7 @@ import {
   getAvailableYears,
   matchesPeriodDays,
   mergeCustomerPurchases,
+  sortHistoryPurchases,
 } from '@/utils/customerHistoryHelpers';
 
 const DEFAULT_CLAIM_WINDOW_DAYS = 14;
@@ -22,7 +23,7 @@ export function useCustomerHistory() {
   const searchQuery = shallowRef('');
   const purchaseStatusFilter = shallowRef('todas'); // 'todas' | 'retiradas' | 'reembolsadas' | 'con_reclamo'
   const periodFilter = shallowRef('all'); // 'all' | '30' | '90' | '365'
-  const sortBy = shallowRef('recent'); // 'recent' | 'price_desc' | 'price_asc'
+  const sortBy = shallowRef('picked_up_recent'); // 'picked_up_recent' | 'recent' | 'price_desc' | 'price_asc'
 
   const claimStatusFilter = shallowRef('todos'); // 'todos' | 'en_revision' | 'resueltos'
   const selectedClaimId = shallowRef(null);
@@ -112,15 +113,7 @@ export function useCustomerHistory() {
       });
     }
 
-    if (sortBy.value === 'price_desc') {
-      list.sort((a, b) => Number(b.paid_amount || 0) - Number(a.paid_amount || 0));
-    } else if (sortBy.value === 'price_asc') {
-      list.sort((a, b) => Number(a.paid_amount || 0) - Number(b.paid_amount || 0));
-    } else {
-      list.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
-    }
-
-    return list;
+    return sortHistoryPurchases(list, sortBy.value);
   });
 
   const purchasesHeaderStats = computed(() => {

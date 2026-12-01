@@ -116,6 +116,15 @@ const emptyStateMessage = computed(() => {
   return 'No se han registrado ventas para retirar en el día de hoy.';
 });
 
+const handleCodeInput = (e) => {
+  searchOrCodeQuery.value = e.target.value.toUpperCase();
+};
+
+const clearSearchOrCode = () => {
+  searchOrCodeQuery.value = '';
+  clearOrder();
+};
+
 const handleToolbarVerify = async () => {
   const raw = searchOrCodeQuery.value.trim();
   if (!raw) return;
@@ -263,11 +272,22 @@ const handleCancelled = () => {
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <input
-              v-model="searchOrCodeQuery"
+              :value="searchOrCodeQuery"
               type="text"
               placeholder="Ingresar código de retiro (XXXX-XXXX-XXXX) o buscar cliente..."
-              class="w-full bg-transparent text-[13px] text-content placeholder:text-content-secondary focus:outline-none"
+              class="w-full bg-transparent text-[13px] text-content placeholder:text-content-secondary focus:outline-none uppercase"
+              @input="handleCodeInput"
             />
+            <button
+              v-if="searchOrCodeQuery"
+              type="button"
+              class="text-content-secondary hover:text-content p-1 rounded-full text-xs cursor-pointer flex items-center justify-center shrink-0"
+              title="Limpiar código"
+              aria-label="Limpiar código"
+              @click="clearSearchOrCode"
+            >
+              ✕
+            </button>
           </div>
 
           <button

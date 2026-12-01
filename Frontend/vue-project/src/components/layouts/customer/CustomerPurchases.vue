@@ -213,6 +213,16 @@ const totalHistoryPacksRescued = computed(() => {
     }, 0);
 });
 
+// Cantidad de locales distintos con reservas activas
+const activeEstablishmentsCount = computed(() => {
+  const ids = new Set();
+  filteredActivePurchases.value.forEach((p) => {
+    const estId = p.establishment?.id || p.food_establishment?.id || p.food_establishment_id;
+    if (estId) ids.add(estId);
+  });
+  return ids.size;
+});
+
 // Formato de fecha para retirados
 const formatPickedUpDate = (purchase) => {
   if (purchase.retirado_texto) return purchase.retirado_texto;
@@ -516,7 +526,7 @@ onUnmounted(() => {
               Para retirar
             </h2>
             <span class="text-xs text-content-secondary font-normal">
-              • {{ filteredActivePurchases.length }} {{ filteredActivePurchases.length === 1 ? 'reserva pendiente de retiro' : 'reservas pendientes de retiro' }}
+              • {{ filteredActivePurchases.length }} {{ filteredActivePurchases.length === 1 ? 'reserva pendiente de retiro' : 'reservas pendientes de retiro' }} ({{ activeEstablishmentsCount }} {{ activeEstablishmentsCount === 1 ? 'local' : 'locales' }})
             </span>
           </div>
 
@@ -550,7 +560,7 @@ onUnmounted(() => {
               Compras anteriores (Retiradas)
             </h2>
             <span class="text-xs text-content-secondary font-normal">
-              • {{ totalHistoryPacksRescued }} packs rescatados en total
+              • {{ totalHistoryPacksRescued }} {{ totalHistoryPacksRescued === 1 ? 'pack rescatado en total' : 'packs rescatados en total' }}
             </span>
           </div>
 

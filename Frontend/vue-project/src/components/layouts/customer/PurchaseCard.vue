@@ -50,6 +50,10 @@ const establishment = computed(() => {
   return currentPurchase.value.establishment || currentPurchase.value.food_establishment || {};
 });
 
+const establishmentId = computed(() => {
+  return establishment.value.id || currentPurchase.value.sold_by || null;
+});
+
 const establishmentName = computed(() => {
   return establishment.value.name || `Comercio #${currentPurchase.value.sold_by || ''}`;
 });
@@ -379,9 +383,9 @@ const openDirections = () => {
           <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
             <div class="flex flex-wrap items-center gap-1.5 text-xs text-content-secondary font-medium">
               <RouterLink
-                v-if="establishment.id"
-                :to="`/customer/establishment/${establishment.id}`"
-                class="font-bold text-content-strong hover:text-brand transition-colors"
+                v-if="establishmentId"
+                :to="`/customer/establishment/${establishmentId}`"
+                class="font-bold text-content-strong underline decoration-content-muted/60 underline-offset-2 hover:text-brand hover:decoration-brand transition-colors"
               >
                 {{ establishmentName }}
               </RouterLink>
@@ -647,40 +651,54 @@ const openDirections = () => {
           </div>
         </div>
 
-        <!-- Columna Derecha: Vista Previa de Mapa y Cómo Llegar -->
-        <div class="relative rounded-xl overflow-hidden border border-border-subtle h-36 sm:h-40 bg-surface-sunken shadow-2xs group">
-          <!-- Patrón visual de calles y pin central vermilion -->
-          <div class="w-full h-full">
-            <svg class="w-full h-full object-cover opacity-80" viewBox="0 0 400 200" preserveAspectRatio="none">
-              <rect width="400" height="200" class="fill-surface-sunken" />
-              <!-- Trazado de avenidas -->
-              <path d="M 0 60 Q 200 45 400 70" class="stroke-surface" stroke-width="12" fill="none" />
-              <path d="M 0 140 Q 200 130 400 150" class="stroke-surface" stroke-width="10" fill="none" />
-              <path d="M 90 0 L 110 200" class="stroke-surface" stroke-width="10" fill="none" />
-              <path d="M 230 0 L 210 200" class="stroke-surface" stroke-width="14" fill="none" />
-              <path d="M 330 0 L 340 200" class="stroke-surface" stroke-width="8" fill="none" />
-              <!-- Pin circular Vermilion Flame en el centro -->
-              <circle cx="210" cy="95" r="14" class="fill-brand" />
-              <circle cx="210" cy="95" r="5" class="fill-surface" />
-            </svg>
+        <!-- Columna Derecha: Datos del Local y Cómo Llegar -->
+        <div class="rounded-2xl border border-border-subtle bg-surface p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-2xs">
+          <div class="space-y-2 min-w-0">
+            <span class="block text-[11px] font-semibold uppercase tracking-wider text-content-muted">
+              Punto de retiro
+            </span>
+
+            <RouterLink
+              v-if="establishmentId"
+              :to="`/customer/establishment/${establishmentId}`"
+              class="group inline-flex items-center gap-1.5 text-sm sm:text-[15px] font-bold text-content-strong hover:text-brand transition-colors max-w-full"
+            >
+              <span class="truncate underline decoration-brand/50 group-hover:decoration-brand underline-offset-3">
+                {{ establishmentName }}
+              </span>
+              <svg class="w-4 h-4 text-brand shrink-0 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7" />
+              </svg>
+            </RouterLink>
+            <p v-else class="text-sm sm:text-[15px] font-bold text-content-strong truncate">
+              {{ establishmentName }}
+            </p>
+
+            <div class="flex items-start gap-1.5 text-xs text-content-secondary">
+              <svg class="w-4 h-4 text-brand shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <div class="min-w-0 space-y-0.5">
+                <p v-if="establishmentAddress" class="font-medium text-content leading-snug">
+                  {{ establishmentAddress }}
+                </p>
+                <p v-else class="text-content-muted">
+                  Dirección no especificada
+                </p>
+                <p v-if="distanceLabel || establishment.schedules" class="text-[11px] text-content-secondary">
+                  <template v-if="distanceLabel">{{ distanceLabel }}</template>
+                  <template v-if="distanceLabel && establishment.schedules"> • </template>
+                  <template v-if="establishment.schedules">{{ establishment.schedules }}</template>
+                </p>
+              </div>
+            </div>
           </div>
 
-          <!-- Franja de datos de ubicación en la base del mapa -->
-          <div class="absolute inset-x-0 bottom-0 bg-surface/95 backdrop-blur-xs border-t border-border-subtle px-3 py-2 flex items-center justify-between gap-2 z-10">
-            <div class="min-w-0 flex-1">
-              <p v-if="establishmentAddress" class="text-xs font-bold text-content-strong truncate">
-                {{ establishmentAddress }}
-              </p>
-              <p v-if="distanceLabel || establishment.schedules" class="text-[11px] text-content-secondary truncate">
-                <template v-if="distanceLabel">{{ distanceLabel }}</template>
-                <template v-if="distanceLabel && establishment.schedules"> • </template>
-                <template v-if="establishment.schedules">{{ establishment.schedules }}</template>
-              </p>
-            </div>
-
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-border-subtle">
             <button
               type="button"
-              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border-subtle bg-surface hover:bg-canvas text-xs font-semibold text-content transition cursor-pointer shrink-0 shadow-2xs select-none"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] border border-border-subtle bg-surface hover:border-brand hover:text-brand text-xs font-semibold text-content transition cursor-pointer shadow-2xs select-none"
               @click="openDirections"
             >
               <span>Cómo llegar</span>

@@ -4,6 +4,7 @@ import {
   formatCurrencyAr,
   formatPickupWindow,
   formatShortDate,
+  formatShortDateTime,
   getPurchaseStatusBadge,
 } from '@/utils/customerHistoryHelpers';
 
@@ -46,8 +47,8 @@ const dateSummaryText = computed(() => {
   if (p.picked_up_at) {
     const windowStr = formatPickupWindow(p.pickup_start_datetime, p.max_pickup_datetime);
     return windowStr
-      ? `Retirado ${formatShortDate(p.picked_up_at)} • ${windowStr}`
-      : `Retirado el ${formatShortDate(p.picked_up_at)}`;
+      ? `Retirado ${formatShortDateTime(p.picked_up_at)} • Ventana: ${windowStr}`
+      : `Retirado el ${formatShortDateTime(p.picked_up_at)}`;
   }
   if (p.state === 'cancelled') {
     return `Cancelada el ${formatShortDate(p.refunded_at || p.updated_at || p.created_at)}`;
