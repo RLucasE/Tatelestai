@@ -98,10 +98,10 @@ const navLinks = [
           v-for="link in navLinks"
           :key="link.to"
           :to="link.to"
-          class="flex items-center gap-1.5 px-3.5 sm:px-4 h-8 rounded-full text-[13px] font-medium transition-all select-none active:scale-95 text-content hover:bg-canvas hover:text-brand [&.router-link-active]:text-surface [&.router-link-active]:bg-brand [&.router-link-active]:font-semibold"
+          class="flex items-center gap-1.5 px-2.5 sm:px-4 h-8 rounded-full text-[13px] font-medium transition-all select-none active:scale-95 text-content hover:bg-canvas hover:text-brand [&.router-link-active]:text-surface [&.router-link-active]:bg-brand [&.router-link-active]:font-semibold"
         >
           <BaseIcon :name="link.icon" size="sm" class="text-current" />
-          <span class="capitalize">{{ link.label }}</span>
+          <span class="capitalize hidden sm:inline">{{ link.label }}</span>
         </RouterLink>
 
         <!-- Campanita de Notificaciones -->

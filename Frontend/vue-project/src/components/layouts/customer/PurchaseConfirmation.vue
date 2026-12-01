@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import axiosInstance from '@/lib/axios';
 
@@ -12,10 +12,16 @@ const errorMessage = ref('');
 const processingPayment = ref(false);
 const paymentErrorMessage = ref('');
 const showErrorNotification = ref(false);
+const nowTimestamp = ref(Date.now());
+let countdownTimer = null;
 
 const purchaseToken = route.params.token;
 
 onMounted(() => {
+  countdownTimer = setInterval(() => {
+    nowTimestamp.value = Date.now();
+  }, 1000);
+
   if (!purchaseToken) {
     errorMessage.value = 'Token de compra no válido o inexistente.';
     loading.value = false;
@@ -37,25 +43,19 @@ onMounted(() => {
   }
 });
 
+onUnmounted(() => {
+  if (countdownTimer) {
+    clearInterval(countdownTimer);
+    countdownTimer = null;
+  }
+});
+
 const establishmentName = computed(() => {
   return purchaseData.value?.establishment?.name || `Establecimiento #${purchaseData.value?.food_establishment_id || ''}`;
 });
 
 const establishmentAddress = computed(() => {
   return purchaseData.value?.establishment?.address || '';
-});
-
-const establishmentCategory = computed(() => {
-  return purchaseData.value?.establishment?.category || 'Panadería & Gastronomía';
-});
-
-const establishmentInitials = computed(() => {
-  const name = establishmentName.value.trim();
-  const words = name.split(/\s+/);
-  if (words.length >= 2) {
-    return (words[0][0] + words[1][0]).toUpperCase();
-  }
-  return name.slice(0, 2).toUpperCase() || 'TA';
 });
 
 const pickupWindow = computed(() => {
@@ -136,15 +136,52 @@ const totalSavings = computed(() => {
   return totalSavingsNumber.value.toLocaleString('es-AR');
 });
 
+const parseExpirationDate = (dateString) => {
+  if (!dateString) return null;
+  const normalized =
+    typeof dateString === 'string' && dateString.includes(' ') && !dateString.includes('T')
+      ? dateString.replace(' ', 'T')
+      : dateString;
+  const parsed = new Date(normalized);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+};
+
 const formatExpirationDate = (dateString) => {
-  if (!dateString) return '';
-  return new Date(dateString).toLocaleTimeString('es-AR', {
+  const parsed = parseExpirationDate(dateString);
+  if (!parsed) return '';
+  return parsed.toLocaleTimeString('es-AR', {
     hour: '2-digit',
     minute: '2-digit',
   });
 };
 
+const expiresAtMs = computed(() => {
+  const parsed = parseExpirationDate(purchaseData.value?.expires_at);
+  return parsed ? parsed.getTime() : null;
+});
+
+const remainingSeconds = computed(() => {
+  if (!expiresAtMs.value) return null;
+  return Math.max(0, Math.ceil((expiresAtMs.value - nowTimestamp.value) / 1000));
+});
+
+const isReservationExpired = computed(() => {
+  return remainingSeconds.value !== null && remainingSeconds.value <= 0;
+});
+
+const isExpiringSoon = computed(() => {
+  return remainingSeconds.value !== null && remainingSeconds.value > 0 && remainingSeconds.value <= 60;
+});
+
+const formattedCountdown = computed(() => {
+  if (remainingSeconds.value === null) return '';
+  const mins = Math.floor(remainingSeconds.value / 60);
+  const secs = remainingSeconds.value % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+});
+
 const payWithMercadoPago = async () => {
+  if (isReservationExpired.value) return;
   processingPayment.value = true;
   showErrorNotification.value = false;
 
@@ -252,56 +289,69 @@ const goBack = () => {
         <!-- Ficha del Comercio: Figma node 4023:2208 (Establishment_SanJose) -->
         <article class="bg-surface border border-border-subtle rounded-2xl p-6 shadow-card space-y-5">
           <!-- Sección Encabezado y Retiro: Figma node 4021:2139 (StoreAndPickupSection) -->
-          <div class="space-y-3">
-            <!-- Fila Superior: StoreTopRow (Figma node 4021:2140) -->
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <span
-                  class="w-10 h-10 rounded-full bg-surface-sunken border border-border-subtle text-brand text-xs font-black flex items-center justify-center shrink-0 shadow-2xs"
-                >
-                  {{ establishmentInitials }}
-                </span>
-                
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <h2 class="text-lg font-bold text-content-strong truncate">
-                      {{ establishmentName }}
-                    </h2>
-                    <span
-                      class="hidden sm:inline-flex items-center gap-1 bg-surface-sunken border border-border-subtle text-content-secondary text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0"
-                    >
-                      <svg class="w-3 h-3 text-success shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path
-                          fill-rule="evenodd"
-                          d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                          clip-rule="evenodd"
-                        />
-                      </svg>
-                      <span>Comercio verificado</span>
-                    </span>
-                  </div>
-
-                  <p v-if="establishmentAddress" class="text-xs text-content-secondary truncate mt-0.5">
-                    {{ establishmentAddress }}
-                  </p>
-                </div>
+          <div class="space-y-3.5">
+            <!-- Fila Superior: Nombre/Dirección y Contador de Checkout -->
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <h2 class="text-lg font-bold text-content-strong truncate">
+                  {{ establishmentName }}
+                </h2>
+                <p v-if="establishmentAddress" class="text-xs text-content-secondary truncate mt-0.5 flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 text-content-muted shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span class="truncate">{{ establishmentAddress }}</span>
+                </p>
               </div>
 
-              <!-- Badge de Expiración de Reserva -->
+              <!-- Contador en vivo del tiempo de checkout -->
               <div
-                v-if="purchaseData?.expires_at"
-                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning/15 border border-warning/30 text-warning text-xs font-bold shrink-0"
+                v-if="remainingSeconds !== null"
+                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs shrink-0 transition-colors"
+                :class="[
+                  isReservationExpired
+                    ? 'bg-danger/10 border-danger/30 text-danger'
+                    : isExpiringSoon
+                      ? 'bg-danger/10 border-danger/35 text-danger'
+                      : 'bg-surface-elevated border-border-subtle text-content-strong'
+                ]"
+                role="timer"
+                aria-live="polite"
               >
-                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg
+                  class="w-4 h-4 shrink-0"
+                  :class="isReservationExpired || isExpiringSoon ? 'text-danger' : 'text-brand'"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <circle cx="12" cy="12" r="10" stroke-width="2" />
-                  <polyline points="12 6 12 12 16 14" stroke-width="2" />
+                  <polyline points="12 6 12 12 16 14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                <span>Reserva válida hasta las {{ formatExpirationDate(purchaseData.expires_at) }} hs</span>
+
+                <template v-if="isReservationExpired">
+                  <span class="font-bold">Tiempo de reserva agotado</span>
+                </template>
+                <template v-else>
+                  <div class="flex items-baseline gap-1.5">
+                    <span class="text-content-secondary font-medium">Expira en</span>
+                    <span
+                      class="font-extrabold tabular-nums text-sm tracking-tight"
+                      :class="isExpiringSoon ? 'text-danger' : 'text-content-strong'"
+                    >
+                      {{ formattedCountdown }}
+                    </span>
+                    <span v-if="formatExpirationDate(purchaseData?.expires_at)" class="hidden sm:inline text-[11px] text-content-muted">
+                      ({{ formatExpirationDate(purchaseData.expires_at) }} hs)
+                    </span>
+                  </div>
+                </template>
               </div>
             </div>
 
-            <!-- Fila de Retiro: PickupMetaRow (Figma node 4021:2145) -->
-            <div class="flex items-center gap-2 pt-1 text-xs text-content font-medium">
+            <!-- Ventana de retiro única (cuando todos los packs coinciden en horario) -->
+            <div v-if="!hasMultipleSchedules" class="flex items-center gap-2 pt-0.5 text-xs text-content font-medium">
               <svg class="w-4 h-4 text-content-muted shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="10" stroke-width="2" />
                 <polyline points="12 6 12 12 16 14" stroke-width="2" />
@@ -309,18 +359,27 @@ const goBack = () => {
               <span>Retiro: {{ pickupWindow }}</span>
             </div>
 
-            <!-- Advertencia si se están comprando múltiples turnos de retiro juntos -->
+            <!-- Aviso editorial para pedidos con múltiples turnos de retiro -->
             <div
-              v-if="hasMultipleSchedules"
-              class="p-3.5 rounded-xl bg-warning/15 border border-warning/40 flex items-start gap-2.5"
+              v-else
+              class="rounded-xl bg-surface-elevated border border-border-subtle border-l-4 border-l-brand px-4 py-3 flex items-start gap-3"
             >
-              <span class="text-base leading-none mt-0.5">⚠️</span>
-              <div class="space-y-0.5">
-                <p class="text-xs font-bold text-warning">
-                  Estás comprando {{ schedulesCount }} turnos de retiro distintos
-                </p>
-                <p class="text-[11.5px] text-content-secondary leading-snug">
-                  Se generarán <strong>{{ schedulesCount }} códigos QR independientes</strong> (uno para cada horario de retiro). Recordá acercarte al comercio dentro de la ventana correspondiente a cada bolsa.
+              <div class="w-7 h-7 rounded-lg bg-brand/10 text-brand flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div class="space-y-0.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <p class="text-xs font-bold text-content-strong">
+                    Retiro dividido en {{ schedulesCount }} horarios distintos
+                  </p>
+                  <span class="text-[11px] font-semibold text-brand bg-brand/10 px-2 py-0.5 rounded-full">
+                    {{ schedulesCount }} códigos QR
+                  </span>
+                </div>
+                <p class="text-xs text-content-secondary leading-relaxed">
+                  Vas a recibir un QR independiente por cada franja horaria. Verificá debajo el horario asignado a cada pack antes de acercarte al local.
                 </p>
               </div>
             </div>
@@ -335,7 +394,7 @@ const goBack = () => {
             >
               <!-- ItemDetails: Figma node 4021:2152 -->
               <div class="min-w-0 flex-1 space-y-1">
-                <div class="flex flex-wrap items-baseline gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <span class="text-base font-bold text-content-strong tabular-nums shrink-0">
                     {{ offer.quantity }}x
                   </span>
@@ -344,9 +403,13 @@ const goBack = () => {
                   </h3>
                   <span
                     v-if="offer.pickup_window"
-                    class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-sunken border border-border-subtle text-[11px] font-semibold text-content-secondary"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-sunken border border-border-subtle text-[11px] font-semibold text-content"
                   >
-                    🕒 {{ offer.pickup_window }}
+                    <svg class="w-3 h-3 text-brand shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="10" stroke-width="2" />
+                      <polyline points="12 6 12 12 16 14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span>{{ offer.pickup_window }}</span>
                   </span>
                 </div>
 
@@ -396,7 +459,7 @@ const goBack = () => {
           <div class="space-y-2 py-3 border-y border-border-subtle text-xs">
             <!-- Fila 1: Valor original -->
             <div class="flex items-center justify-between text-content-secondary">
-              <span>Valor original de los {{ totalPacksCount }} packs</span>
+              <span>{{ totalPacksCount === 1 ? 'Valor original de 1 pack' : `Valor original de los ${totalPacksCount} packs` }}</span>
               <span class="tabular-nums font-medium line-through">
                 ${{ originalTotal }}
               </span>
@@ -443,10 +506,26 @@ const goBack = () => {
 
           <!-- Botón de Pago Principal: Figma node 4021:2187 (PayWithMercadoPagoButton) -->
           <div class="pt-1 space-y-3">
+            <div
+              v-if="isReservationExpired"
+              class="rounded-xl bg-danger/10 border border-danger/30 px-3.5 py-2.5 text-xs text-danger space-y-2"
+            >
+              <p class="font-semibold">
+                El tiempo para confirmar esta reserva expiró. Volvé al carrito para generar una nueva orden y verificar la disponibilidad.
+              </p>
+              <button
+                type="button"
+                class="inline-flex items-center gap-1.5 font-bold underline underline-offset-2 hover:text-content-strong cursor-pointer"
+                @click="goBack"
+              >
+                Volver al carrito
+              </button>
+            </div>
+
             <button
               type="button"
               class="w-full h-12 rounded-[10px] bg-brand hover:bg-brand-hover text-surface font-bold text-[15px] shadow-sm shadow-brand/20 transition-all duration-200 active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer select-none disabled:opacity-60 disabled:cursor-not-allowed"
-              :disabled="processingPayment"
+              :disabled="processingPayment || isReservationExpired"
               @click="payWithMercadoPago"
             >
               <svg
@@ -459,7 +538,7 @@ const goBack = () => {
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
-              <span v-else>Pagar con Mercado Pago</span>
+              <span v-else>{{ isReservationExpired ? 'Reserva expirada' : 'Pagar con Mercado Pago' }}</span>
             </button>
 
             <!-- Cláusula de Confianza y Garantía -->

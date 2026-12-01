@@ -580,7 +580,7 @@ onMounted(() => {
                 v-if="areAllSelected"
                 class="inline-flex items-center text-[11px] font-semibold text-brand bg-brand/10 px-2 py-0.5 rounded-full"
               >
-                {{ establishments.length }} locales
+                {{ establishments.length }} {{ establishments.length === 1 ? 'local' : 'locales' }}
               </span>
             </div>
           </div>
@@ -650,7 +650,7 @@ onMounted(() => {
           <div class="space-y-2.5 py-2.5 px-1 text-[13px]">
             <!-- Row: Valor original de los packs (Figma node 2013:977) -->
             <div class="flex items-center justify-between text-content-secondary">
-              <span>Valor original de los {{ totalPacksCount }} {{ totalPacksCount === 1 ? 'pack' : 'packs' }}</span>
+              <span>{{ totalPacksCount === 1 ? 'Valor original de 1 pack' : `Valor original de los ${totalPacksCount} packs` }}</span>
               <span class="tabular-nums font-medium text-content-secondary">
                 $ {{ formatPrice(totalOriginalPrice) }}
               </span>
