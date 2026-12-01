@@ -44,5 +44,6 @@ Backend/example-app/.phpunit.result.cache
 # Herramientas de IA, configuración de agentes y puentes locales
 .agents/
 .impeccable/
+.playwright-mcp/
 tools/
 
