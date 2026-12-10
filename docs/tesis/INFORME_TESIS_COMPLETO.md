@@ -4,7 +4,6 @@
 
 # Tatelestai: Diseño e Implementación de una Plataforma Web Geolocalizada de Economía Circular para el Rescate de Excedentes Gastronómicos
  
-* **Área Disciplinar:** Ingeniería de Software · Sistemas Web y Distribuidos · Economía Circular
 * **Tecnologías Nucleares:** PHP 8.3 · Laravel 12 · PostgreSQL 16 · Typesense 30.1 · Laravel Reverb (WebSockets) · Vue.js 3.5 · Mercado Pago Checkout Pro · Docker Compose
 * **Año Académico:** 2026
 
@@ -16,7 +15,7 @@ El desperdicio de alimentos aptos para el consumo humano en el último eslabón 
 
 Para resolver esta problemática, esta tesis presenta el diseño, desarrollo y validación de **Tatelestai**, una plataforma web de economía circular que conecta a establecimientos gastronómicos con consumidores cercanos mediante el modelo de **bolsas o packs sorpresa** con ventanas horarias estrictas de retiro en el local. Al agrupar el excedente del día bajo un valor comercial mínimo garantizado sin detallar de antemano cada ítem exacto, el proyecto elimina la fricción de carga para el comercio y protege sus ventas habituales.
 
-El proyecto se enfoca en cinco ejes centrales para viabilizar este ecosistema: (1) **agilidad operativa para el comerciante**, permitiendo publicar excedentes diarios en segundos mediante plantillas preconfiguradas; (2) **descubrimiento por proximidad geográfica**, facilitando que los consumidores encuentren ofertas cercanas a su ubicación a través de búsquedas por radio y mapas interactivos; (3) **gestión confiable de cupos limitados y pagos integrados**, asegurando reservas sin sobreventas, cobro electrónico automatizado y políticas claras de cancelación y reembolso; (4) **confianza, seguridad alimentaria y reputación**, mediante un proceso de verificación comercial y documental de los locales participantes, un sistema de calificaciones transparente y un canal formal de reclamos; y (5) **acompañamiento en tiempo real**, notificando al instante tanto a comercios como a compradores sobre el estado de sus reservas, retiros y disponibilidad.
+El proyecto se enfoca en cinco ejes centrales para viabilizar este ecosistema: (1) **agilidad operativa para el comerciante**, permitiendo publicar excedentes diarios en segundos mediante plantillas preconfiguradas; (2) **descubrimiento por proximidad geográfica**, facilitando que los consumidores encuentren ofertas cercanas a su ubicación a través de búsquedas por radio; (3) **gestión confiable de cupos limitados y pagos integrados**, asegurando reservas sin sobreventas, cobro electrónico automatizado y políticas claras de cancelación y reembolso; (4) **confianza, seguridad alimentaria y reputación**, mediante un proceso de verificación comercial y documental de los locales participantes, un sistema de calificaciones transparente y un canal formal de reclamos; y (5) **acompañamiento en tiempo real**, notificando al instante tanto a comercios como a compradores sobre el estado de sus reservas, retiros y disponibilidad.
 
 ---
 
@@ -25,51 +24,45 @@ El proyecto se enfoca en cinco ejes centrales para viabilizar este ecosistema: (
 1. [Capítulo 1: Introducción y Planteamiento del Problema](#capítulo-1-introducción-y-planteamiento-del-problema)
    * [1.1. Contexto y Motivación](#11-contexto-y-motivación)
    * [1.2. Definición y Formulación del Problema](#12-definición-y-formulación-del-problema)
-   * [1.3. Hipótesis y Tesis Central](#13-hipótesis-y-tesis-central)
-   * [1.4. Objetivos del Proyecto](#14-objetivos-del-proyecto)
-   * [1.5. Alcance y Delimitación del Sistema](#15-alcance-y-delimitación-del-sistema)
-   * [1.6. Justificación e Impacto del Proyecto](#16-justificación-e-impacto-del-proyecto)
+   * [1.3. Objetivos del Proyecto](#13-objetivos-del-proyecto)
+   * [1.4. Alcance y Delimitación del Sistema](#14-alcance-y-delimitación-del-sistema)
+   * [1.5. Justificación e Impacto del Proyecto](#15-justificación-e-impacto-del-proyecto)
 2. [Capítulo 2: Marco Teórico y Estado del Arte](#capítulo-2-marco-teórico-y-estado-del-arte)
-   * [2.1. Economía Circular y Plataformas Multilaterales](#21-economía-circular-y-plataformas-multilaterales-two-sided-marketplaces)
-   * [2.2. Fundamentación Científica del Modelo de Bolsas Sorpresa](#22-fundamentación-científica-del-modelo-de-bolsas-sorpresa-surprise-clearance)
-   * [2.3. Psicología Cognitiva y Diseño de Interacción en Aplicaciones de Rescate](#23-psicología-cognitiva-y-diseño-de-interacción-en-aplicaciones-de-rescate)
-   * [2.4. Análisis del Estado del Arte y Comparativa de Plataformas](#24-análisis-del-estado-del-arte-y-comparativa-de-plataformas)
-   * [2.5. Fundamentos de Ingeniería de Software Aplicados](#25-fundamentos-de-ingeniería-de-software-aplicados)
+   * [2.1. Economía Circular y Plataformas de Dos Lados](#21-economía-circular-y-plataformas-de-dos-lados)
+   * [2.2. Justificación del Modelo de Bolsas Sorpresa](#22-justificación-del-modelo-de-bolsas-sorpresa)
+   * [2.3. Análisis del Estado del Arte y Comparativa de Plataformas](#23-análisis-del-estado-del-arte-y-comparativa-de-plataformas)
 3. [Capítulo 3: Ingeniería de Requerimientos y Análisis de Dominio](#capítulo-3-ingeniería-de-requerimientos-y-análisis-de-dominio)
    * [3.1. Identificación de Actores y Roles del Sistema](#31-identificación-de-actores-y-roles-del-sistema)
-   * [3.2. Priorización Estratégica de Requerimientos (MoSCoW)](#32-priorización-estratégica-de-requerimientos-metodología-moscow)
-   * [3.3. Especificación de Requerimientos Funcionales (RF)](#33-especificación-de-requerimientos-funcionales-rf)
-   * [3.4. Especificación de Requerimientos No Funcionales (RNF)](#34-especificación-de-requerimientos-no-funcionales-rnf)
-   * [3.5. Catálogo de Reglas de Negocio (RN) e Invariantes del Dominio](#35-catálogo-de-reglas-de-negocio-rn-e-invariantes-del-dominio)
-4. [Capítulo 4: Arquitectura de Software y Diseño del Sistema](#capítulo-4-arquitectura-de-software-y-diseño-del-sistema)
-   * [4.1. Decisión de Estilo Arquitectónico: Monolito Modular Desacoplado](#41-decisión-de-estilo-arquitectónico-monolito-modular-desacoplado)
-   * [4.2. Vistas Arquitectónicas (Modelo C4)](#42-vistas-arquitectónicas-modelo-c4)
-   * [4.3. Catálogo de Patrones de Diseño Implementados](#43-catálogo-de-patrones-de-diseño-implementados)
-   * [4.4. Diseño de Base de Datos y Modelo Entidad-Relación (DER)](#44-diseño-de-base-de-datos-y-modelo-entidad-relación-der)
-   * [4.5. Máquinas de Estado Finitas del Dominio](#45-máquinas-de-estado-finitas-del-dominio)
-   * [4.6. Registro de Decisiones de Arquitectura (ADRs)](#46-registro-de-decisiones-de-arquitectura-adrs)
+4. [Capítulo 4: Diseño del Sistema](#capítulo-4-diseño-del-sistema)
+   * [4.1. Arquitectura General](#41-arquitectura-general)
+   * [4.2. Organización Interna y Flujo de una Operación](#42-organización-interna-y-flujo-de-una-operación)
+   * [4.3. Módulos Funcionales](#43-módulos-funcionales)
+   * [4.4. Ciclo de Vida de las Entidades Principales](#44-ciclo-de-vida-de-las-entidades-principales)
+   * [4.5. Modelo de Datos](#45-modelo-de-datos)
+   * [4.6. Arquitectura del Cliente Web](#46-arquitectura-del-cliente-web)
+   * [4.7. Atributos de Calidad y Decisiones Transversales](#47-atributos-de-calidad-y-decisiones-transversales)
+   * [4.8. Trazabilidad entre Objetivos y Diseño](#48-trazabilidad-entre-objetivos-y-diseño)
 5. [Capítulo 5: Implementación de Módulos Críticos e Infraestructura](#capítulo-5-implementación-de-módulos-críticos-e-infraestructura)
-   * [5.1. Control de Concurrencia y Prevención de Sobreventa](#51-control-de-concurrencia-y-prevención-de-sobreventa-pessimistic-locking)
-   * [5.2. Motor de Búsqueda Geoespacial con Typesense y Patrón Adaptador](#52-motor-de-búsqueda-geoespacial-con-typesense-y-patrón-adaptador)
-   * [5.3. Pasarela de Pagos, Split de Comisiones y Reembolsos (Mercado Pago)](#53-pasarela-de-pagos-split-de-comisiones-y-reembolsos-mercado-pago)
-   * [5.4. Seguridad Bromatológica: Verificación Documental y Ledger de Trust Score](#54-seguridad-bromatológica-verificación-documental-y-ledger-de-trust-score)
-   * [5.5. Sistema de Reputación de Doble Media y Gestión de Reclamos](#55-sistema-de-reputación-de-doble-media-y-gestión-de-reclamos-purchaseclaim)
-   * [5.6. Arquitectura en Tiempo Real con Laravel Reverb y Disrupción Quirúrgica](#56-arquitectura-en-tiempo-real-con-laravel-reverb-y-disrupción-quirúrgica-de-carritos)
+   * [5.1. Control de Concurrencia y Prevención de Sobreventa](#51-control-de-concurrencia-y-prevención-de-sobreventa)
+   * [5.2. Motor de Búsqueda Geoespacial con Typesense](#52-motor-de-búsqueda-geoespacial-con-typesense)
+   * [5.3. Pasarela de Pagos, Reparto de Comisiones y Reembolsos (Mercado Pago)](#53-pasarela-de-pagos-reparto-de-comisiones-y-reembolsos-mercado-pago)
+   * [5.4. Seguridad Bromatológica: Verificación Documental y Puntaje de Confianza](#54-seguridad-bromatológica-verificación-documental-y-puntaje-de-confianza)
+   * [5.5. Sistema de Reputación de Doble Media y Gestión de Reclamos](#55-sistema-de-reputación-de-doble-media-y-gestión-de-reclamos)
+   * [5.6. Arquitectura en Tiempo Real con Laravel Reverb y Alerta Selectiva de Carritos](#56-arquitectura-en-tiempo-real-con-laravel-reverb-y-alerta-selectiva-de-carritos)
    * [5.7. Arquitectura Frontend (Vue.js 3.5) y Sistema de Diseño](#57-arquitectura-frontend-vuejs-35-y-sistema-de-diseño)
    * [5.8. Infraestructura como Código y Orquestación Docker](#58-infraestructura-como-código-y-orquestación-docker)
 6. [Capítulo 6: Pruebas, Aseguramiento de Calidad y Validación](#capítulo-6-pruebas-aseguramiento-de-calidad-y-validación)
-   * [6.1. Estrategia y Pirámide de Testing](#61-estrategia-y-pirámide-de-testing)
-   * [6.2. Cobertura Funcional y Organización de las 52 Suites de Pruebas](#62-cobertura-funcional-y-organización-de-las-52-suites-de-pruebas-de-backend)
-   * [6.3. Análisis de Casos de Prueba Críticos](#63-análisis-de-casos-de-prueba-críticos)
+   * [6.1. Estrategia y Pirámide de Pruebas](#61-estrategia-y-pirámide-de-pruebas)
+   * [6.2. Cobertura Funcional de las Suites de Pruebas](#62-cobertura-funcional-de-las-suites-de-pruebas)
+   * [6.3. Casos de Prueba Críticos Validados](#63-casos-de-prueba-críticos-validados)
    * [6.4. Estandarización del Manejo de Errores y Observabilidad (`X-Request-ID`)](#64-estandarización-del-manejo-de-errores-y-observabilidad-x-request-id)
-   * [6.5. Calidad Estática y Pipeline de Integración Continua (CI/CD)](#65-calidad-estática-y-pipeline-de-integración-continua-cicd)
+   * [6.5. Calidad Estática y Flujo de Integración Continua](#65-calidad-estática-y-flujo-de-integración-continua)
 7. [Capítulo 7: Conclusiones, Evaluación de Impacto y Trabajo Futuro](#capítulo-7-conclusiones-evaluación-de-impacto-y-trabajo-futuro)
    * [7.1. Verificación de Cumplimiento de Objetivos](#71-verificación-de-cumplimiento-de-objetivos)
    * [7.2. Conclusiones Técnicas y de Producto](#72-conclusiones-técnicas-y-de-producto)
    * [7.3. Impacto Económico, Social y Ambiental](#73-impacto-económico-social-y-ambiental)
    * [7.4. Líneas de Trabajo Futuro](#74-líneas-de-trabajo-futuro)
-8. [Referencias Bibliográficas (Norma APA 7.ª Edición)](#referencias-bibliográficas-norma-apa-7ª-edición)
-9. [Anexos Técnicos](#anexos-técnicos)
+8. [Anexos Técnicos](#anexos-técnicos)
 
 ---
 
@@ -83,160 +76,103 @@ En los centros urbanos de América Latina y, particularmente, en el sector gastr
 
 Por razones de calidad organoléptica, frescura comercial y normativas bromatológicas, los alimentos elaborados que no logran comercializarse al finalizar la jornada no pueden ofrecerse como productos frescos al día siguiente. Como consecuencia, miles de comercios barriales descartan diariamente alimentos en perfecto estado de inocuidad y aptitud nutricional, asumiendo una pérdida económica directa sobre el costo de materias primas, energía y mano de obra, al tiempo que los consumidores enfrentan un contexto económico donde el acceso a alimentos de calidad a precios asequibles resulta cada vez más restrictivo.
 
-En este escenario nace **Tatelestai**, una plataforma tecnológica de economía circular diseñada para conectar en tiempo real a establecimientos gastronómicos que poseen excedentes operativos al final de su jornada con consumidores cercanos dispuestos a adquirirlos mediante el formato de **bolsas o packs sorpresa (*Surprise Clearance Bags*)** a precios fuertemente bonificados (entre un 50% y un 70% de descuento sobre su valor comercial regular) y bajo ventanas horarias estrictas de retiro en mostrador (*take-away*).
+En este escenario nace **Tatelestai**, una plataforma tecnológica de economía circular diseñada para conectar en tiempo real a establecimientos gastronómicos que poseen excedentes operativos al final de su jornada con consumidores cercanos dispuestos a adquirirlos mediante el formato de **bolsas o packs sorpresa** a precios fuertemente bonificados (entre un 50% y un 70% de descuento sobre su valor comercial regular) y bajo ventanas horarias estrictas de retiro en mostrador.
 
 ---
 
 ## 1.2. Definición y Formulación del Problema
 
-El intento de resolver la comercialización de excedentes gastronómicos mediante plataformas de comercio electrónico tradicional (*e-commerce* de catálogo por ítem) o aplicaciones convencionales de *delivery on-demand* choca contra una **falla estructural de mercado y de ingeniería de producto** que se manifiesta en tres dimensiones simultáneas:
+Todos los días, los pequeños comercios gastronómicos y de cercanía —como panaderías, verdulerías, kioscos y restaurantes— llegan al horario de cierre con mercadería en buen estado que no lograron vender. Al tratarse de alimentos frescos, elaborados en el día o próximos a su fecha de vencimiento, gran parte de estos sobrantes terminan descartándose, lo que genera una pérdida económica directa para el comerciante y un desperdicio innecesario de comida.
 
-```mermaid
-flowchart TD
-    subgraph Problema["Falla Tripartita en la Liquidación Tradicional de Excedentes"]
-        P1["1. Asimetría e Impredecibilidad del Inventario<br/>Excedentes heterogéneos, unitarios y variables cada día"]
-        P2["2. Fricción Operativa en el Punto de Venta<br/>Imposibilidad de fotografiar y catalogar 15 ítems a 20 min del cierre"]
-        P3["3. Disonancia Cognitiva y Concurrencia Crítica<br/>Búsquedas sin resultados, carritos fragmentados y condiciones de carrera por stock escaso"]
-    end
+El problema central que se busca resolver es la **falta de una forma rápida, sencilla y rentable para que estos establecimientos vendan sus excedentes diarios antes del cierre**, sin exigirles tiempo ni esfuerzo operativo extra para publicar y gestionar cada producto sobrante.
 
-    P1 --> Consecuencia["Colapso de Liquidez del Marketplace:<br/>Abandono de comercios y desinstalación temprana de usuarios"]
-    P2 --> Consecuencia
-    P3 --> Consecuencia
-```
+### 1.2.1. Desafíos Técnicos
+Desde la perspectiva de la ingeniería de sistemas, un mercado de rescate de alimentos al cierre del día presenta desafíos técnicos:
 
-### 1.2.1. Asimetría e Impredecibilidad del Inventario Gastronómico
-A diferencia de un supermercado o tienda industrial que gestiona lotes homogéneos con códigos de barras estándar (EAN/GTIN), el excedente de un comercio gastronómico artesanal es **estocástico, fragmentado y heterogéneo**. Una panadería puede cerrar el martes con 4 medialunas, 2 porciones de tarta y 1 pan de campo, mientras que el miércoles puede tener un remanente completamente distinto o nulo. Modelar esta realidad como un catálogo de productos individuales exige un esfuerzo perpetuo de mantenimiento de inventario que contradice la naturaleza misma del excedente.
-
-### 1.2.2. Fricción Operativa Asfixiante para el Comerciante (*Supply-Side Friction*)
-En los últimos 20 o 30 minutos previos al cierre de un establecimiento gastronómico, el personal se encuentra abocado a tareas críticas: atención de los últimos clientes en salón, arqueo de caja, limpieza de maquinaria e higienización de cocina. Exigirle al comerciante que audite cada sobrante individual, tome fotografías, redacte descripciones, fije precios unitarios y actualice cantidades en un sistema informático introduce un costo operativo superior al ingreso marginal recuperado. Esta fricción explica la deserción masiva de pequeños comercios en los sistemas de catálogo granular.
-
-### 1.2.3. Desafíos Técnicos de Ingeniería de Software en Tiempo Crítico
-Desde la perspectiva de la ingeniería de sistemas, un mercado de rescate de alimentos al cierre del día presenta desafíos técnicos de alta criticidad que un sistema CRUD convencional no puede satisfacer:
-1. **Alta contención y condiciones de carrera (*Race Conditions*) sobre stock ultrarreducido**: Los lotes de excedentes suelen consistir en entre 1 y 5 cupos diarios por comercio. Ante descuentos del 60%, múltiples usuarios geolocalizados intentan reservar y pagar la última bolsa disponible en el mismo instante. Sin un mecanismo riguroso de aislamiento transaccional y bloqueo pesimista a nivel de base de datos, se producen sobreventas (*overselling*) que destruyen la confianza del comprador y generan conflictos presenciales en el mostrador del local.
-2. **Necesidad de geobúsqueda espacial de baja latencia**: El rescate de alimentos a bajo precio solo es económicamente racional bajo el modelo de retiro en tienda (*take-away*) si el comercio se encuentra a poca distancia del comprador. El sistema debe indexar coordenadas geográficas y resolver consultas por radio de proximidad y filtros combinados en milisegundos.
+1. **Alta contención**: A diferencia del envío a domicilio convencional, el retiro de excedentes ocurre en una franja de tiempo muy corta antes del cierre del establecimiento. El sistema debe coordinar con precisión los plazos de reserva y entrega en el local para evitar demoras, pedidos vencidos, sobreventas o inconvenientes en la atención al cierre.
+2. **Necesidad de búsqueda geográfica de baja latencia**: El rescate de alimentos a bajo precio solo es económicamente racional bajo el modelo de retiro en tienda si el comercio se encuentra a poca distancia del comprador. El sistema debe indexar coordenadas geográficas y resolver consultas por radio de proximidad y filtros combinados en milisegundos.
 3. **Riesgo bromatológico y asimetría de confianza**: Tratándose de alimentos perecederos, habilitar comercios sin auditoría documental previa o carecer de trazabilidad sobre quién aprobó una habilitación sanitaria expone a los consumidores a riesgos para la salud y a la plataforma a contingencias legales. Asimismo, las calificaciones de los usuarios requieren mecanismos que eviten tanto las reseñas falsas de no-compradores como el anclaje histórico injusto.
-4. **Coordinación de estados financieros, de reserva y de tiempo real**: El ciclo de vida de una orden debe sincronizar de manera atómica e idempotente la reserva de stock, las notificaciones asíncronas de pasarelas de pago externas (webhooks de Mercado Pago), las alertas en tiempo real por WebSockets a compradores cuyos carritos se ven afectados por agotamiento de stock, las políticas de cancelación con ventanas horarias diferenciadas y la validación criptográfica/alfanumérica en el mostrador.
+4. **Coordinación de estados financieros, de reserva y de tiempo real**: El ciclo de vida de una orden debe sincronizar de manera atómica e idempotente la reserva de existencias, las notificaciones asíncronas de pasarelas de pago externas, las alertas en tiempo real a compradores cuyos carritos se ven afectados por agotamiento de cupos, las políticas de cancelación con ventanas horarias diferenciadas y la validación en el mostrador.
 
-### Pregunta de Investigación y Desarrollo
-> *¿Cómo diseñar e implementar una arquitectura de software web escalable, transaccionalmente íntegra y centrada en la reducción de fricción operativa que permita articular un mercado bilateral geolocalizado de rescate de excedentes gastronómicos mediante bolsas sorpresa, garantizando cero sobreventa bajo concurrencia, trazabilidad bromatológica auditable y viabilidad económica para comercios y consumidores?*
 
----
+## 1.3. Objetivos del Proyecto
 
-## 1.3. Hipótesis y Tesis Central
+### 1.3.1. Objetivo General
+Diseñar, desarrollar y validar **Tatelestai**, una plataforma web de economía circular que conecte por cercanía geográfica a comercios productores de alimentos con consumidores finales para el rescate de excedentes diarios mediante bolsas sorpresa, asegurando la consistencia del inventario ante compras simultáneas, la confiabilidad sanitaria de los locales adheridos, el cobro electrónico automatizado y una experiencia de uso ágil en tiempo real.
 
-El presente trabajo sostiene la siguiente tesis de ingeniería de software y diseño de producto:
-
-> **Tesis Central:** *En plataformas multilaterales de rescate alimentario en tiempo crítico, la combinación de un modelo de dominio basado en **bolsas sorpresa preconfiguradas mediante plantillas (`PackTemplate`)** con una **arquitectura de monolito modular desacoplado** —sustentada en transacciones ACID con bloqueo pesimista, indexación geoespacial dedicada, verificación comercial con libro mayor inmutable (Ledger) y comunicación bidireccional quirúrgica por WebSockets— optimiza simultáneamente tres vectores críticos: (1) reduce el tiempo de publicación diaria del comerciante a menos de 45 segundos, (2) comprime el tiempo de decisión del consumidor (Time-to-Value) eliminando la canibalización de ventas regulares, y (3) garantiza la consistencia estricta del inventario y la trazabilidad financiera de punta a punta.*
-
----
-
-## 1.4. Objetivos del Proyecto
-
-### 1.4.1. Objetivo General
-Diseñar, construir, validar y documentar la plataforma web **Tatelestai**, un sistema integral de economía circular gastronómica que conecte geolocalizadamente a comercios productores de alimentos con consumidores finales para el rescate de excedentes diarios a través del modelo de bolsas sorpresa (*Surprise Bags*), asegurando integridad transaccional ante alta concurrencia, auditoría bromatológica trazable, procesamiento electrónico de pagos con comisiones automatizadas y una experiencia de usuario ágil en tiempo real.
-
-### 1.4.2. Objetivos Específicos
-1. **Establecer la Arquitectura de Dominio y Desacoplamiento (Backend Laravel 12)**: Implementar una arquitectura limpia basada en el flujo `FormRequest` $\rightarrow$ `DTO` $\rightarrow$ `Action` $\rightarrow$ `Contract/Adapter` $\rightarrow$ `JsonResource`, aplicando los principios SOLID y el patrón *Ports & Adapters* para desacoplar la lógica de negocio de los proveedores externos.
-2. **Garantizar el Control de Concurrencia y la Integridad de Inventario**: Diseñar e implementar un mecanismo de defensa en profundidad mediante transacciones atómicas, bloqueo pesimista (`SELECT ... FOR UPDATE`) y restricciones de integridad relacional (`CHECK (quantity >= 0)`) en PostgreSQL 16.
-3. **Desarrollar el Módulo de Plantillas y Bolsas Sorpresa (`PackTemplate` y `Offer`)**: Construir un sistema de plantillas reutilizables que permita a los establecimientos gastronómicos publicar sus cupos diarios en un solo clic, declarando valor mínimo garantizado, alérgenos, peso estimado y ventanas horarias estrictas de retiro.
-4. **Implementar Búsqueda Geoespacial Instantánea y Cartografía Interactiva**: Integrar el motor de búsqueda en memoria **Typesense 30.1** mediante `TypesenseSearchAdapter` para indexar coordenadas geográficas (`_geoloc`), permitiendo filtrar y ordenar ofertas por radio de distancia y visualizarlas con **Leaflet** en el frontend.
-5. **Integrar Pasarela de Pagos, Split de Comisiones y Reembolsos Automáticos**: Conectar el flujo de compra con **Mercado Pago Checkout Pro**, procesando webhooks con garantías de idempotencia, calculando la comisión de plataforma (15%) frente a la liquidación neta del comercio (85%), y automatizando reembolsos totales o parciales.
-6. **Construir un Sistema de Confianza Bromatológica (*Trust Score*) y Reputación de Doble Media**: Desarrollar un flujo de auditoría administrativa documental y verificación con **Google Places**, respaldado por un registro inmutable (`EstablishmentTrustLog`), junto con un sistema de reseñas verificadas post-retiro que calcule asíncronamente la media histórica y la media móvil de 30 días.
-7. **Orquestar Notificaciones en Tiempo Real y Consola Operativa de Mostrador**: Desplegar un servidor WebSocket con **Laravel Reverb** y **Laravel Echo**, utilizando canales privados autenticados para alertar quirúrgicamente sobre nuevas ventas, entregas mediante código/QR y disrupciones de stock en carritos activos (`NotifyCartStockDisruptionAction`).
-8. **Asegurar la Calidad, Observabilidad y Reproducibilidad del Entorno**: Construir una suite exhaustiva de pruebas automatizadas con **Pest PHP**, estandarizar el manejo de errores bajo una arquitectura de doble perspectiva con trazabilidad por `X-Request-ID`, documentar el proyecto bajo el framework **Diátaxis** y encapsular la infraestructura en **Docker Compose**.
+### 1.3.2. Objetivos Específicos
+1. **Agilizar la publicación diaria de excedentes para el comerciante**: Permitir que los establecimientos gastronómicos configuren plantillas reutilizables y publiquen sus cupos disponibles en segundos, declarando valor mínimo garantizado, alérgenos, peso estimado y franjas horarias de retiro sin superposiciones.
+2. **Facilitar el descubrimiento de ofertas por cercanía geográfica**: Brindar a los consumidores un catálogo y mapa interactivo para encontrar bolsas sorpresa cercanas según su ubicación, radio de distancia, categoría, precio y restricciones alimentarias.
+3. **Garantizar la integridad del inventario ante compras simultáneas**: Asegurar que la reserva y compra de cupos limitados sea consistente bajo demanda concurrente, evitando sobreventas y validando la vigencia de la oferta antes de confirmar cada operación.
+4. **Integrar el procesamiento electrónico de pagos, comisiones y reembolsos**: Automatizar el cobro en línea, el cálculo de la comisión de la plataforma y la liquidación neta del comercio, así como las devoluciones correspondientes ante cancelaciones o reclamos aprobados.
+5. **Asegurar establecimientos verificados y confiables**: Garantizar que solo operen locales legítimos y aptos sanitariamente mediante un proceso de auditoría documental y validación comercial previa, complementado con un sistema de reputación transparente basado únicamente en compras efectivamente retiradas.
+6. **Coordinar entregas en mostrador y alertas en tiempo real**: Mantener informados al instante a vendedores y compradores sobre nuevas ventas, cambios en la disponibilidad de ítems en el carrito y validación segura de retiros en el local mediante código único o QR.
+7. **Establecer políticas equitativas de cancelación y resolución de reclamos**: Proteger a ambas partes mediante ventanas claras de cancelación anticipada y un canal formal de reclamos posteriores al retiro con respaldo probatorio y prevención de abusos.
+8. **Asegurar la calidad, trazabilidad y reproducibilidad del sistema**: Validar el funcionamiento integral de la plataforma mediante pruebas automatizadas, mantener un registro trazable ante fallos y empaquetar el entorno para su despliegue reproducible.
 
 ---
 
-## 1.5. Alcance y Delimitación del Sistema
+## 1.4. Alcance y Delimitación del Sistema
 
 El alcance del proyecto abarca el ciclo completo de operación de los tres roles fundamentales de la plataforma:
-* **Módulo de Comprador (`Customer`)**: Geolocalización automática o manual en mapa, exploración de bolsas sorpresa por radio de cercanía, categoría, precio y filtro de exclusión de alérgenos; gestión de carrito restringido a un único comercio por pedido; checkout con bloqueo de stock y pago vía Mercado Pago; obtención de código alfanumérico y código QR de retiro; cancelación voluntaria sujeta a reglas horarias con reembolso instantáneo; emisión de calificaciones post-retiro; e inicio de reclamos con evidencia fotográfica (`PurchaseClaim`) o reportes de moderación (`Report`).
-* **Módulo de Vendedor / Comercio (`Seller`)**: Onboarding con geocodificación asistida por Google Places y carga de documentación legal/bromatológica; creación y mantenimiento de plantillas reutilizables de bolsas sorpresa (`PackTemplate`); publicación rápida de cupos diarios (`Offer`); consola operativa en tiempo real (*Seller Dashboard*) con métricas financieras del día; validación de retiro en mostrador por lectura de QR o ingreso de código; y cancelación por fuerza mayor.
-* **Módulo de Administración y Auditoría (`Admin`)**: Panel de revisión de expedientes de comercios (aprobación individual o por lotes de documentos fiscales y bromatológicos, verificación telefónica y validación de perfil en Google Places); gestión del *Ledger* de *Trust Score*; moderación de ofertas y establecimientos con desactivación en cascada; resolución de reclamos de compra con emisión de reembolsos totales o parciales y detección de riesgo de abuso; gestión de reportes y exportación de métricas gerenciales en formato Excel.
+* **Módulo de Comprador**: Geolocalización automática o manual en mapa, exploración de bolsas sorpresa por radio de cercanía, categoría, precio y filtro de exclusión de alérgenos; gestión de carrito restringido a un único comercio por pedido; pago en línea con reserva de cupo; obtención de código alfanumérico y código QR de retiro; cancelación voluntaria sujeta a reglas horarias con reembolso instantáneo; emisión de calificaciones posteriores al retiro; e inicio de reclamos con evidencia fotográfica o reportes de moderación.
+* **Módulo de Vendedor / Comercio**: Registro inicial con geolocalización asistida y carga de documentación legal y bromatológica; creación y mantenimiento de plantillas reutilizables de bolsas sorpresa; publicación rápida de cupos diarios; tablero operativo en tiempo real con métricas financieras del día; validación de retiro en mostrador por lectura de QR o ingreso de código; y cancelación por fuerza mayor.
+* **Módulo de Administración y Auditoría**: Panel de revisión de expedientes de comercios (aprobación individual o por lotes de documentos fiscales y bromatológicos, verificación telefónica y validación de ficha comercial); gestión del historial de puntaje de confianza; moderación de ofertas y establecimientos con desactivación en cascada; resolución de reclamos de compra con emisión de reembolsos totales o parciales y detección de riesgo de abuso; gestión de reportes y exportación de métricas gerenciales en formato de planilla.
 
-### Exclusiones Deliberadas del Alcance (*Out of Scope*)
-1. **Logística de envío a domicilio (*Delivery*)**: El modelo opera exclusivamente bajo modalidad de retiro presencial en tienda (*take-away*) para preservar el ahorro económico del consumidor y evitar emisiones de transporte motorizado.
-2. **Catálogo granular de productos sueltos como flujo primario**: Descartado formalmente mediante el ADR-0004 en favor del modelo de bolsas sorpresa con cupos diarios.
+### Exclusiones Deliberadas del Alcance
+1. **Logística de envío a domicilio**: La plataforma opera exclusivamente bajo modalidad de retiro presencial en tienda. Incorporar o tercerizar una red de cadetería encarecería el valor final de bolsas pensadas para ser económicas, introduciría demoras operativas incompatibles con las ventanas acotadas de cierre de los locales y desviaría el foco del sistema, orientado a conectar comercios barriales con vecinos cercanos.
+2. **Catálogo granular de productos sueltos como flujo primario**: Descartado formalmente mediante decisión de diseño en favor del modelo de bolsas sorpresa con cupos diarios.
 
 ---
 
-## 1.6. Justificación e Impacto del Proyecto
+## 1.5. Justificación e Impacto del Proyecto
 
 | Dimensión | Impacto y Valor Generado |
 |---|---|
 | **Ambiental y Ecológica** | Evita que alimentos frescos y aptos para el consumo terminen en rellenos sanitarios, reduciendo la huella de carbono, el desperdicio hídrico y las emisiones de metano asociadas a la descomposición orgánica. |
-| **Económica (Comercios)** | Transforma un centro de pérdida pura (la merma diaria de cierre de turno) en una fuente de recupero de costos directos y en un canal de adquisición de nuevos clientes barriales (*foot traffic*) sin canibalizar la clientela de horario regular. |
+| **Económica (Comercios)** | Transforma un centro de pérdida pura (la merma diaria de cierre de turno) en una fuente de recupero de costos directos y en un canal de adquisición de nuevos clientes barriales sin canibalizar la clientela de horario regular. |
 | **Social (Consumidores)** | Democratiza el acceso a productos gastronómicos de calidad elaborados en comercios cercanos con descuentos reales del 50% al 70%, dignificando la compra a través de una experiencia lúdica y transparente. |
-| **Académica y de Ingeniería** | Demuestra la resolución práctica e integrada de problemas complejos de ingeniería de software: control de concurrencia pesimista, búsqueda geoespacial, diseño guiado por el dominio (DDD), máquinas de estado, idempotencia en pagos electrónicos, comunicación en tiempo real y trazabilidad de auditoría. |
+| **Académica y de Ingeniería** | Demuestra la resolución práctica e integrada de problemas complejos de ingeniería de software: control de concurrencia, búsqueda geoespacial, diseño guiado por el dominio, máquinas de estado, idempotencia en pagos electrónicos, comunicación en tiempo real y trazabilidad de auditoría. |
 
 ---
 
 # Capítulo 2: Marco Teórico y Estado del Arte
 
-## 2.1. Economía Circular y Plataformas Multilaterales (*Two-Sided Marketplaces*)
+## 2.1. Economía Circular y Plataformas de Dos Lados
 
-La **Economía Circular** plantea un cambio de paradigma frente al modelo económico lineal tradicional ("extraer, producir, consumir y desechar"), proponiendo un sistema regenerativo en el cual los recursos y productos mantienen su utilidad y valor durante el mayor tiempo posible (Ellen MacArthur Foundation, 2019). Aplicada al sector gastronómico, la jerarquía de prevención del desperdicio alimentario (FAO, 2019) establece que, una vez optimizada la planificación en cocina, la **redistribución y comercialización oportuna para el consumo humano** es la intervención de mayor valor ambiental y social antes de recurrir al compostaje o la disposición final.
+La **Economía Circular** propone aprovechar los recursos el mayor tiempo posible en lugar de descartarlos tras un primer uso. Aplicada al rubro gastronómico, la alternativa prioritaria frente al desperdicio es lograr que los alimentos elaborados que aún están en condiciones aptas lleguen a consumidores reales antes del cierre del comercio.
 
-Para instrumentar esta redistribución a escala urbana, **Tatelestai** se estructura bajo la teoría económica de las **Plataformas Multilaterales o Mercados de Dos Lados (*Two-Sided Marketplaces*)** (Rochet & Tirole, 2003; Parker, Van Alstyne & Choudary, 2016). En este tipo de plataformas coexisten dos grupos de agentes interdependientes:
-1. **El lado de la oferta (*Supply Side*)**: Establecimientos gastronómicos que poseen excedentes perecederos con valor comercial nulo tras la hora de cierre.
-2. **El lado de la demanda (*Demand Side*)**: Consumidores cercanos sensibles al precio y motivados por el ahorro económico y la sostenibilidad.
+Para articular este intercambio, **Tatelestai** funciona como una plataforma de dos lados donde conviven dos actores interdependientes:
+1. **El lado de la oferta**: Establecimientos gastronómicos que cuentan con excedentes perecederos cuyo valor comercial se vuelve nulo al finalizar la jornada.
+2. **El lado de la demanda**: Consumidores cercanos interesados en acceder a alimentos de calidad a un precio reducido.
 
-El éxito de un mercado bilateral depende de alcanzar **efectos de red cruzados positivos (*Cross-Side Network Effects*)** con una **liquidez de mercado** suficiente en un radio geográfico hiperlocal. Si el esfuerzo requerido para publicar una oferta en la plataforma (*Supply-Side Friction*) supera un umbral crítico de tiempo, el lado de la oferta se seca; y sin densidad de comercios activos en un radio caminable (1 a 3 km), el lado de la demanda abandona la aplicación.
-
----
-
-## 2.2. Fundamentación Científica del Modelo de Bolsas Sorpresa (*Surprise Clearance*)
-
-La decisión arquitectónica y de producto de estructurar **Tatelestai** en torno a **bolsas sorpresa con cupos diarios** en lugar de un catálogo granular por ítem se sustenta en literatura científica reciente publicada en revistas indexadas con revisión por pares.
-
-### 2.2.1. Modelo Analítico de Teoría de Juegos e Inventario Estocástico (Yang, Taylor & Yu, 2024)
-En su investigación publicada en ***Management Science*** —*«Surprise Clearance: Managing Food Waste in Food Rescuing Platforms»*—, Yang, Taylor y Yu (2024) modelaron matemáticamente tres políticas operativas para la gestión de excedentes en comercios gastronómicos: (1) Sin liquidación, (2) Liquidación transparente por ítem y (3) Liquidación por bolsa sorpresa (*Surprise Clearance*). Sus conclusiones demuestran que:
-* **Efecto de Canibalización Estratégica en la Liquidación Transparente**: Cuando un comercio publica sistemáticamente productos específicos con descuento a última hora, los clientes habituales con alta disposición a pagar (*high-valuation consumers*) aprenden a postergar su compra regular para adquirir exactamente el mismo producto rebajado al cierre, erosionando el margen principal del negocio.
-* **Segmentación Endógena del Mercado mediante la Incertidumbre**: La bolsa sorpresa introduce una incertidumbre deliberada sobre la composición exacta del menú. Quien desea elegir un plato específico continúa comprando a precio de carta, mientras que el consumidor flexible y sensible al precio acepta la incertidumbre a cambio de un descuento masivo ($\ge 50\%$).
-* **Optimalidad en Beneficio y Reducción de Desperdicio**: El esquema de *Surprise Clearance* maximiza simultáneamente el beneficio neto del comerciante y el volumen físico de alimentos rescatados.
-
-### 2.2.2. Determinantes Empíricos de Adopción (Vo-Thanh et al., 2021)
-Vo-Thanh et al. (2021), en un estudio empírico publicado en el ***International Journal of Hospitality Management*** sobre 486 usuarios evaluados mediante ecuaciones estructurales (PLS-SEM), demostraron que el predictor estadísticamente más fuerte de la descarga, primera compra y retención continua es la **percepción de ahorro económico directo** combinada con la **baja carga cognitiva de la interfaz**.
-
-### 2.2.3. Psicología de Precios en Alimentos Sub-Óptimos (Aschemann-Witzel et al., 2018–2022)
-Las investigaciones de Aschemann-Witzel et al. (2018, 2020) en ***Appetite*** y ***Waste Management*** evidencian un **umbral psicológico no lineal en el descuento**: descuentos moderados (15% a 30%) en productos individuales próximos al cierre disparan sospechas de deterioro bromatológico, mientras que al superar la barrera del **50%** bajo formato de pack sorpresa (rango del **50% al 70%** exigido en Tatelestai), la percepción muta hacia una oportunidad extraordinaria de compra inteligente (*Smart Shopping*).
+El funcionamiento saludable de este mercado depende de que ambos lados encuentren valor sin fricción: si publicar excedentes demanda demasiado tiempo al cierre del turno, los comercios dejan de usar la plataforma; y si no hay locales disponibles dentro de un radio caminable para el usuario (1 a 3 km), los compradores pierden interés. Por eso el diseño del sistema prioriza la cercanía geográfica y la rapidez operativa.
 
 ---
 
-## 2.3. Psicología Cognitiva y Diseño de Interacción en Aplicaciones de Rescate
+## 2.2. Justificación del Modelo de Bolsas Sorpresa
 
-1. **Transferencia de Esquemas Mentales (*Schema Transfer*, Norman, 1988)**: Al presentar exclusivamente Bolsas Sorpresa por rubro comercial, Tatelestai desactiva la comparación desventajosa con las aplicaciones de *delivery* a la carta e instala un esquema mental propio.
-2. **Compresión del *Time-to-Value* (TTV) en la Ventana del "Día 0" (Baymard Institute, 2024)**: La combinación de geobúsqueda automática por radio (`_geoloc`) y cupos diarios evita las búsquedas sin resultados (*Zero-Result Searches*) y reduce el flujo de primera reserva a 3 clics y menos de 45 segundos.
-3. **Modelo de Aceptación Tecnológica (TAM / TAM3, Davis, 1989; Venkatesh & Bala, 2008)**:
-   $$\text{Adopción del Sistema} = f(PU, PEOU)$$
-   Se maximiza la Facilidad de Uso Percibida ($PEOU$) tanto para el comerciante (publicación en 1 clic con `PackTemplate`) como para el comprador, y se garantiza la Utilidad Percibida ($PU$) mediante el atributo vinculante `minimum_value`.
-4. **Teoría de las Perspectivas (*Prospect Theory*, Kahneman & Tversky, 1979) y Recompensa Variable (Eyal, 2014)**: Sustituye el encuadre de pérdida (*Loss Framing*) del sobrante suelto por un encuadre de ganancia (*Gain Framing*) potenciado por la expectativa del descubrimiento del pack al momento del retiro.
+La decisión de estructurar **Tatelestai** en torno a **bolsas sorpresa con cupos diarios**, en lugar de un catálogo detallado por producto individual, responde a tres razones operativas y de negocio concretas:
+
+1. **Impredecibilidad del excedente diario**: Un comercio gastronómico no sabe con certeza qué productos exactos le van a sobrar al final del día. Un día pueden quedar medialunas y sándwiches; al día siguiente, porciones de tarta y pan. Exigir que el local cargue fotos, nombres y stock de cada ítem suelto al momento del cierre es inviable en la práctica.
+2. **Publicación rápida mediante plantillas**: Con el modelo de bolsas sorpresa, el comercio define una sola vez una plantilla con el valor comercial mínimo garantizado, el precio bonificado y los alérgenos posibles. Cada día, antes del cierre, solo indica cuántos cupos tiene disponibles y en qué horario se retiran, reduciendo la operación a pocos segundos.
+3. **Protección de las ventas regulares**: Si el cliente pudiera elegir productos específicos con 50% o 70% de descuento a última hora, muchos compradores habituales esperarían al cierre para pagar menos por exactamente lo que ya consumen. Al mantener el contenido como sorpresa dentro de un rubro y un valor mínimo garantizado, quienes buscan un producto puntual siguen comprando a precio regular, mientras que los usuarios flexibles rescatan el excedente.
 
 ---
 
-## 2.4. Análisis del Estado del Arte y Comparativa de Plataformas
 
-| Criterio / Capacidad Arquitectónica | **Karma** (Modelo Ítems) | **Olio** (P2P Comunitario) | **Too Good To Go / Cheaf** | **Tatelestai** (Propuesta Desarrollada) |
+## 2.3. Análisis del Estado del Arte y Comparativa de Plataformas
+
+| Criterio / Capacidad | **Karma** (Modelo por Producto) | **Olio** (Comunitario entre Pares) | **Too Good To Go / Cheaf** | **Tatelestai** (Propuesta Desarrollada) |
 |---|---|---|---|---|
-| **Modelo de Inventario** | Catálogo granular por plato/ítem | Publicaciones libres vecinales | Bolsas Sorpresa por cupos | **Bolsas Sorpresa con Plantillas (`PackTemplate`)** |
+| **Modelo de Inventario** | Catálogo granular por plato | Publicaciones libres vecinales | Bolsas Sorpresa por cupos | **Bolsas Sorpresa con Plantillas (`PackTemplate`)** |
 | **Tiempo de Carga Comercial Diario** | Alto (20–35 min) | Medio (5–10 min por ítem) | Bajo (< 1 min) | **Ultrabajo (< 45 s en 1 clic)** |
-| **Geobúsqueda Espacial Instantánea** | Sí | Sí | Sí | **Sí (`Typesense 30.1` + `_geoloc` + `Leaflet`)** |
-| **Auditoría Bromatológica Trazable** | No | No | Validación interna opaca | **Sí: Ledger Inmutable (`EstablishmentTrustLog`) + Google Places** |
-| **Algoritmo de Reputación** | Promedio simple | Estrellas P2P | Promedio simple | **Doble Media (Histórica + Móvil Reciente de 30 días)** |
-| **Alertas en Tiempo Real de Carrito** | No | No | No (fallo recién en el checkout) | **Sí: WebSockets (`Reverb`) con alerta quirúrgica de disrupción** |
-| **Política Dual de Reembolsos** | Estándar soporte | No aplica (gratuito) | Cancelación hasta 2 hs antes | **Ventanas diferenciadas (2h / 15m / 5m) + Reclamos (`PurchaseClaim` 14d)** |
-| **Pasarela Regional y Split** | Stripe (Europa) | No aplica | Adyen / Stripe | **Mercado Pago Checkout Pro (Comisión 15% + Reembolsos API)** |
-
----
-
-## 2.5. Fundamentos de Ingeniería de Software Aplicados
-
-* **Diseño Guiado por el Dominio (DDD Táctico, Evans, 2003)**: Uso riguroso de Lenguaje Ubicuo (`PackTemplate`, `Offer`, `Sell`, `EstablishmentTrustLog`, `PurchaseClaim`) e invariantes protegidas por Enums tipados de PHP 8.3.
-* **Principios SOLID, Patrón Action y Ports & Adapters**: Separación de responsabilidades en capas y desacoplamiento de infraestructura externa mediante contratos explícitos (`SearchServiceInterface`, `PaymentServiceInterface`).
-* **Propiedades ACID y Bloqueo Pesimista (Kleppmann, 2017)**: Serialización de lecturas y escrituras sobre filas de inventario escaso mediante `SELECT ... FOR UPDATE` en PostgreSQL 16.
-* **Estándar Documental Diátaxis (Procida, 2017)**: Estructuración sistemática de la documentación del repositorio en Tutoriales, Guías How-To, Referencia y Explicación.
-
----
+| **Búsqueda Geográfica Instantánea** | Sí | Sí | Sí | **Sí (`Typesense 30.1` + `_geoloc` + `Leaflet`)** |
+| **Auditoría Bromatológica Trazable** | No | No | Validación interna opaca | **Sí: Registro Histórico Inmutable (`EstablishmentTrustLog`) + Google Places** |
+| **Algoritmo de Reputación** | Promedio simple | Estrellas entre pares | Promedio simple | **Doble Media (Histórica + Móvil Reciente de 30 días)** |
+| **Alertas en Tiempo Real de Carrito** | No | No | No (fallo recién en el pago) | **Sí: WebSockets (`Reverb`) con alerta selectiva de disponibilidad** |
+| **Política Dual de Reembolsos** | Soporte estándar | No aplica (gratuito) | Cancelación hasta 2 hs antes | **Ventanas diferenciadas (2h / 15m / 5m) + Reclamos (14 días)** |
+| **Pasarela Regional y Comisiones** | Stripe (Europa) | No aplica | Adyen / Stripe | **Mercado Pago Checkout Pro (Comisión 15% + Reembolsos vía API)** |
 
 # Capítulo 3: Ingeniería de Requerimientos y Análisis de Dominio
 
@@ -245,9 +181,9 @@ Las investigaciones de Aschemann-Witzel et al. (2018, 2020) en ***Appetite*** y 
 ```mermaid
 flowchart LR
     subgraph Actores["Actores Humanos"]
-        C["Comprador (Customer)<br/>Rescatista de Packs"]
-        S["Vendedor (Seller)<br/>Comercio Gastronómico"]
-        A["Administrador (Admin)<br/>Auditor y Moderador"]
+        C["Comprador<br/>Rescatista de Bolsas"]
+        S["Vendedor<br/>Comercio Gastronómico"]
+        A["Administrador<br/>Auditor y Moderador"]
     end
 
     subgraph Sistema["Plataforma Tatelestai"]
@@ -255,7 +191,7 @@ flowchart LR
     end
 
     subgraph Externos["Sistemas Externos"]
-        MP["Mercado Pago API<br/>(Checkout Pro / Webhooks / Refunds)"]
+        MP["Mercado Pago API<br/>(Checkout Pro / Webhooks / Reembolsos)"]
         GP["Google Places API<br/>(Geocodificación / Verificación)"]
         SMTP["Servidor Correo (Gmail SMTP)<br/>(Notificaciones Transaccionales)"]
     end
@@ -265,425 +201,541 @@ flowchart LR
     A -->|"Audita documentación, modera y resuelve reclamos"| Core
     Core <-->|"Preferencias, cobros, webhooks y reembolsos"| MP
     Core <-->|"Autocompletado y validación de comercio"| GP
-    Core -->|"Emails encolados de compra y estados"| SMTP
+    Core -->|"Correos encolados de compra y estados"| SMTP
 ```
 
-1. **Comprador (`Customer`)**: Explora ofertas por cercanía y filtros dietarios, gestiona su carrito único por comercio, abona vía Mercado Pago, retira con código alfanumérico o QR, cancela dentro de las ventanas permitidas, califica post-retiro e inicia reclamos o reportes.
-2. **Vendedor (`Seller`)**: Registra su establecimiento con geocodificación asistida y documentación bromatológica, administra plantillas reutilizables (`PackTemplate`), publica cupos diarios en un clic, monitorea su consola en tiempo real y valida entregas en mostrador.
-3. **Administrador (`Admin`)**: Audita documentos fiscales y sanitarios, administra el *Ledger* de *Trust Score*, modera ofertas y comercios con desactivación en cascada, resuelve reclamos de compra autorizando reembolsos totales o parciales y exporta reportes gerenciales.
+1. **Comprador (`Customer`)**: Explora ofertas por cercanía y filtros alimentarios, gestiona su carrito único por comercio, abona vía Mercado Pago, retira con código alfanumérico o QR, cancela dentro de las ventanas permitidas, califica luego del retiro e inicia reclamos o reportes.
+2. **Vendedor (`Seller`)**: Registra su establecimiento con geocodificación asistida y documentación bromatológica, administra plantillas reutilizables (`PackTemplate`), publica cupos diarios en un clic, monitorea su tablero en tiempo real y valida entregas en mostrador.
+3. **Administrador (`Admin`)**: Audita documentos fiscales y sanitarios, administra el historial del Puntaje de Confianza, modera ofertas y comercios con desactivación en cascada, resuelve reclamos de compra autorizando reembolsos totales o parciales y exporta reportes gerenciales.
 
----
 
-## 3.2. Priorización Estratégica de Requerimientos (Metodología MoSCoW)
+# Capítulo 4: Diseño del Sistema
 
-| Categoría MoSCoW | Criterio de Clasificación | Total Requisitos | Estado en el Proyecto |
-|---|---|:---:|:---:|
-| **Must Have** | Imprescindibles para la operación transaccional, seguridad e integridad del marketplace. | 21 | **100% Completado** |
-| **Should Have** | Funcionalidades de alto valor competitivo (geobúsqueda, tiempo real, reputación, Trust Score). | 9 | **100% Completado** |
-| **Could Have** | Mejoras operativas y de experiencia (plantillas 1 clic, consola en vivo, mapa Leaflet, exportaciones). | 5 | **100% Completado** |
-| **Won't Have** | Descartados deliberadamente para evitar dispersión o contradicción con el modelo ecológico. | 2 | **Excluidos por diseño** |
+## 4.1. Arquitectura General
 
----
+Tatelestai se concibe como una **aplicación web cliente-servidor con un backend monolítico modular y un cliente de página única**. El backend, desarrollado sobre Laravel, expone una API HTTP y un servidor de eventos en tiempo real; el cliente, desarrollado en Vue.js, consume esa API y ofrece una interfaz diferenciada para compradores, vendedores y administradores. La base de datos PostgreSQL es la fuente de verdad del sistema, mientras que Typesense mantiene un índice especializado para la búsqueda geográfica y Laravel Reverb gestiona las notificaciones en tiempo real.
 
-## 3.3. Especificación de Requerimientos Funcionales (RF)
+La elección de un monolito modular, en lugar de una arquitectura de microservicios, responde principalmente a la naturaleza transaccional del negocio. Una compra modifica el stock de una oferta, crea una venta, congela el detalle de lo adquirido y registra el estado del pago. Esas operaciones deben ocurrir juntas: si el stock se descuenta pero la venta no se crea, o si la venta se crea pero el pago queda inconsistente, el comercio y el comprador pierden confianza. Mantener todo el dominio sobre una única base de datos permite resolver esa secuencia con una transacción local, sin coordinación distribuida ni compensaciones posteriores.
 
-* **RF-01 a RF-03 (Identidad, Roles y Onboarding)**: Registro y autenticación con Laravel Fortify/Sanctum, control de roles (`Customer`, `Seller`, `Admin`) con Spatie Permission y alta de establecimiento con geocodificación asistida por `GooglePlacesService` (`RegisterEstablishmentAction`).
-* **RF-04 a RF-07 (Verificación Bromatológica y *Trust Score*)**: Subida de archivos probatorios con *soft deletes* (`EstablishmentVerificationFile`), revisión individual y por lotes (`ReviewVerificationFileAction`), validación telefónica (`VerifyPhoneCallAction`) y de Google Places (`VerifyGooglePlacesProfileReviewAction`), asiento inmutable en `EstablishmentTrustLog` y desactivación en cascada (`DeactivateSellerAndOffersAction`).
-* **RF-08 a RF-10 (Plantillas y Publicación de Packs)**: Creación y edición de plantillas (`PackTemplate`, `CreatePackTemplateAction`), publicación de cupos diarios en 1 clic (`PublishPackAction`) y validación de conflictos horarios (`CheckEstablishmentScheduleConflictAction`).
-* **RF-11 a RF-13 (Geobúsqueda y Mapa Interactivo)**: Búsqueda espacial por radio (`_geoloc`) y ordenamiento por distancia en Typesense (`TypesenseSearchAdapter`), filtrado combinado con exclusión de alérgenos (`exclude_allergens`) y mapa interactivo en Vue 3 con Leaflet (`OffersMap.vue`).
-* **RF-14 a RF-16 (Carrito, Checkout Atómico y Pagos)**: Carrito restringido a un único comercio (`AddToCartAction`), compra atómica con bloqueo pesimista y *snapshot* inmutable (`makeSellAction`, `VerifyPurchaseDataFreshnessAction`) e integración con Mercado Pago Checkout Pro, webhooks idempotentes y split contable del 15% de comisión (`MercadoPagoPaymentAdapter`, `MercadoPagoWebhookController`).
-* **RF-17 a RF-20 (Retiro en Mostrador, Cancelaciones y Expiración)**: Generación y validación de código alfanumérico/QR (`GeneratePickupCodeAction`, `ValidatePickupCodeAction`, `ValidateCompleteSellAction`), cancelación voluntaria con ventanas horarias (2h / 15m / 5m) y restitución de stock (`CancelPurchaseAction`, `RestoreOfferStockAction`), cancelación por el vendedor (`SellerCancelSellAction`) y expiración automática (`ProcessExpiredSellsAction`).
-* **RF-21 a RF-24 (Tiempo Real, Doble Media, Reclamos y Dashboard)**: Notificaciones WebSocket privadas y alerta quirúrgica de carritos (`NotifyCartStockDisruptionAction`), reseñas post-retiro con doble media (`CreateEstablishmentReviewAction`, `RecalculateEstablishmentRatingsJob`), reclamos post-compra con análisis de riesgo y reembolsos (`CreatePurchaseClaimAction`, `BuildCustomerClaimRiskSummaryAction`, `ResolvePurchaseClaimAction`) y consola operativa de vendedor (`GetSellerDashboardStatsAction`).
-
----
-
-## 3.4. Especificación de Requerimientos No Funcionales (RNF)
-
-| Código | Atributo de Calidad | Especificación Técnica y Mecanismo de Cumplimiento |
-|---|---|---|
-| **RNF-01** | **Integridad bajo Concurrencia** | **Cero sobreventa (*overselling*)** mediante transacciones ACID con bloqueo pesimista `SELECT ... FOR UPDATE` y constraint `CHECK (quantity >= 0)` en PostgreSQL 16. |
-| **RNF-02** | **Rendimiento de Geobúsqueda** | Resolución en memoria vía **Typesense 30.1** con latencia de búsqueda espacial sub-100 ms. |
-| **RNF-03** | **Seguridad y Control de Acceso** | Prevención de IDOR (`Policies` y `Actions` de propiedad), validación por *whitelist* de estados (`SellState::READY`) y disco `private` para evidencias documentales. |
-| **RNF-04** | **Idempotencia en Pagos** | Verificación contra la API oficial de Mercado Pago y bloqueo pesimista sobre la orden en `MercadoPagoWebhookController`. |
-| **RNF-05** | **Observabilidad y Trazabilidad** | Doble perspectiva de errores con header y contexto `X-Request-ID` (`AssignRequestId`, `ApiErrorRenderer`) y blindaje de errores `500`. |
-| **RNF-06** | **Mantenibilidad y Calidad** | Desacoplamiento mediante Interfaces, DTOs inmutables, Actions cohesivas y cumplimiento del estándar **PSR-12** con Laravel Pint. |
-| **RNF-07** | **Portabilidad (*Docker First*)** | Orquestación integral de 7 contenedores en Docker Compose con scripts *entrypoint* autorreparables. |
-
----
-
-## 3.5. Catálogo de Reglas de Negocio (RN) e Invariantes del Dominio
-
-1. **RN-01 (Descuento Mínimo Garantizado del 50%)**: $\text{minimum\_value} \ge 2 \times \text{price}$.
-2. **RN-02 (Unicidad de Establecimiento en Carrito)**: Un carrito activo (`UserCart`) solo admite ofertas de un mismo `FoodEstablishment`.
-3. **RN-03 (Validación por Lista Blanca de Estados - *Whitelist Enforcement*)**: Toda operación crítica exige explícitamente el estado habilitante exacto (`SellState::READY` para entrega, `SellState::PICKED_UP` para reseña) y nunca emplea listas negras.
-4. **RN-04 (Inmutabilidad del *Snapshot* de Venta)**: `sell_details` congela al momento de compra el título, descripción, precio, valor mínimo, peso estimado y alérgenos declarados.
-5. **RN-05 (Preservación de Estado y Stock en Reembolsos por Reclamo)**: La aprobación de un `PurchaseClaim` actualiza `payment_status` (`REFUNDED` o `PARTIALLY_REFUNDED`) y descuenta los montos de las métricas financieras del comercio, pero preserva `Sell.state` y **nunca restituye el stock físico**.
-6. **RN-06 (Cuotas Anti-Abuso en Reclamos)**: Máximo 1 reclamo por venta, 2 reclamos abiertos en simultáneo, 3 reclamos en 30 días, 1 reclamo por orden no retirada cada 60 días y penalización de 30 días ante reclamos marcados con `is_abusive = true`.
-
----
-
-# Capítulo 4: Arquitectura de Software y Diseño del Sistema
-
-## 4.1. Decisión de Estilo Arquitectónico: Monolito Modular Desacoplado
-
-Se optó por construir un **Monolito Modular en Laravel 12 (Backend API RESTful + WebSockets) acoplado a una Single Page Application (SPA) en Vue.js 3.5**, fundamentado en:
-1. **Garantías ACID Locales sobre Inventario Crítico**: Permite ejecutar la verificación de frescura, el bloqueo pesimista (`SELECT ... FOR UPDATE`) y la creación de la orden dentro de una única transacción local en PostgreSQL 16 sin ventanas de inconsistencia eventual.
-2. **Fronteras Modulares Internas**: Separación estricta en módulos cohesivos (`Offers`, `Packs`, `Cart`, `Sell`, `Verification`, `Claims`, `Reviews`, `Report`, `Search`, `Payment`) comunicados vía DTOs, Actions e Interfaces.
-3. **Simplicidad Operativa**: Despliegue reproducible en una única red Docker (`tatelestai-network`).
-
----
-
-## 4.2. Vistas Arquitectónicas (Modelo C4)
-
-### 4.2.1. Nivel 1: Diagrama de Contexto del Sistema
-
-```mermaid
-flowchart TD
-    Customer["👤 Comprador (Customer)<br/>Navegador Web / Móvil"]
-    Seller["🏪 Vendedor (Seller)<br/>Comercio Gastronómico"]
-    Admin["🛡️ Administrador (Admin)<br/>Auditor y Moderador"]
-
-    subgraph SistemaCentral["Sistema Tatelestai"]
-        Tatelestai["📦 Plataforma Tatelestai<br/>Marketplace de Economía Circular y Rescate de Alimentos"]
-    end
-
-    MP["💳 Mercado Pago API<br/>Checkout Pro, Webhooks y Reembolsos"]
-    GPlaces["📍 Google Places API<br/>Geocodificación y Ficha Comercial"]
-    Mail["✉️ Servidor SMTP (Gmail)<br/>Notificaciones por Correo"]
-
-    Customer -->|"Geobúsqueda, reserva, pago, QR y reseñas (HTTPS / WSS)"| Tatelestai
-    Seller -->|"Alta de local, plantillas, publicación y validación de retiro (HTTPS / WSS)"| Tatelestai
-    Admin -->|"Auditoría bromatológica, Trust Score y resolución de reclamos (HTTPS)"| Tatelestai
-
-    Tatelestai <-->|"Preferencias de cobro, verificación de pagos y reembolsos (HTTPS REST)"| MP
-    Tatelestai <-->|"Búsqueda de direcciones y validación de lugar (HTTPS REST)"| GPlaces
-    Tatelestai -->|"Despacho asíncrono de emails transaccionales (SMTP/TLS)"| Mail
-```
-
-### 4.2.2. Nivel 2: Diagrama de Contenedores (Infraestructura Docker)
+La modularidad, en este contexto, es **lógica y no física**. Los módulos se separan por responsabilidad —identidad, comercios, catálogo, carrito, compras, pagos, postventa y administración— pero comparten el mismo despliegue y la misma base de datos. Esta decisión reduce la complejidad operativa de un equipo pequeño y deja abierta la posibilidad de extraer un módulo en el futuro si el volumen o la organización lo justifican.
 
 ```mermaid
 flowchart TB
-    subgraph Cliente["Dispositivo del Usuario (Navegador)"]
-        SPA["🖥️ Vue.js 3.5 SPA<br/>(Pinia, Vue Router, Axios, Laravel Echo, Leaflet)"]
+    subgraph Cliente["Cliente web"]
+        SPA["Aplicación Vue.js<br/>comprador · vendedor · administrador"]
     end
 
-    subgraph DockerNet["Red Docker: tatelestai-network"]
-        Vite["tatelestai-vue<br/>Node 22 Alpine / Vite<br/>Puerto: 3000"]
-        Nginx["tatelestai-nginx<br/>Nginx Alpine (Reverse Proxy)<br/>Puerto: 8000 -> 80"]
-        PHPFPM["tatelestai-php-fpm<br/>PHP 8.3-FPM / Laravel 12 API<br/>Puerto interno: 9000"]
-        Reverb["tatelestai-reverb<br/>Servidor WebSocket Laravel Reverb<br/>Puerto: 8080"]
-        Queue["tatelestai-queue<br/>Worker Asíncrono (queue:work)<br/>PHP 8.3-FPM"]
-        Postgres[("tatelestai-postgres<br/>PostgreSQL 16 Alpine<br/>Puerto: 5432")]
-        Typesense[("tatelestai-typesense<br/>Typesense 30.1 (Geosearch)<br/>Puerto: 8108")]
+    subgraph Aplicacion["Servidor de aplicación"]
+        API["API HTTP<br/>Laravel"]
+        REVERB["Servidor WebSocket<br/>Laravel Reverb"]
+        WORKER["Procesador de tareas<br/>correos y reputación"]
     end
 
-    SPA -.->|"Carga de assets / HMR (Dev :3000)"| Vite
-    SPA -->|"Peticiones REST JSON (HTTP :8000/api)"| Nginx
-    SPA <-->|"Suscripción a canales privados (WS :8080)"| Reverb
-    Nginx -->|"FastCGI (:9000)"| PHPFPM
+    subgraph Datos["Persistencia"]
+        PG[("PostgreSQL<br/>datos transaccionales")]
+        TS[("Typesense<br/>índice de búsqueda")]
+    end
 
-    PHPFPM -->|"Transacciones ACID y Pessimistic Locks"| Postgres
-    PHPFPM -->|"Indexación Scout y Geobúsqueda (_geoloc)"| Typesense
-    PHPFPM -->|"Emisión de eventos de tiempo real"| Reverb
-    PHPFPM -->|"Encolado de Jobs (Emails, Ratings)"| Postgres
-    Queue -->|"Consume tabla jobs y actualiza promedios"| Postgres
+    MP["Mercado Pago"]
+    GP["Google Places"]
+    MAIL["Servidor SMTP"]
+
+    SPA -->|"HTTPS / JSON"| API
+    SPA <-->|"WebSocket"| REVERB
+    API -->|"Lectura y escritura"| PG
+    API -->|"Indexación y consulta"| TS
+    API -->|"Eventos"| REVERB
+    API -->|"Tareas asíncronas"| WORKER
+    WORKER -->|"Correos"| MAIL
+    API <-->|"Pagos y reembolsos"| MP
+    API -->|"Geocodificación"| GP
 ```
 
-### 4.2.3. Nivel 3: Diagrama de Componentes y Flujo Arquitectónico del Backend
+**Tabla 4.1. Componentes principales de la arquitectura.**
+
+| Componente | Función | Tecnología |
+|---|---|---|
+| Cliente web | Interfaz de comprador, vendedor y administrador; navegación por rol y estado de cuenta. | Vue.js 3.5, Vue Router y Pinia. |
+| API HTTP | Autenticación, validación, reglas de negocio y contrato JSON. | Laravel 12 sobre PHP 8.3. |
+| Servidor WebSocket | Notificaciones privadas de compras, retiros, reclamos y stock. | Laravel Reverb. |
+| Procesador de tareas | Correos transaccionales y recálculo de reputación. | Cola de Laravel sobre PostgreSQL. |
+| Base de datos | Persistencia transaccional y fuente de verdad del dominio. | PostgreSQL 16. |
+| Índice de búsqueda | Consultas por texto y proximidad geográfica de baja latencia. | Typesense 30.1. |
+| Servicios externos | Cobros y reembolsos, geocodificación y correo electrónico. | Mercado Pago, Google Places y SMTP. |
+
+El despliegue se resuelve con Docker Compose en una red privada. La API, el servidor WebSocket y el procesador de tareas comparten la misma imagen y el mismo código, pero se ejecutan como procesos separados para aislar responsabilidades: la API atiende las peticiones, el servidor WebSocket mantiene las conexiones abiertas y el trabajador consume la cola. La cola, la sesión y la caché se apoyan en PostgreSQL, lo que evita incorporar Redis y reduce la cantidad de componentes del entorno.
+
+Esta configuración tiene ventajas y límites. Entre las ventajas, ofrece un despliegue reproducible, una única fuente de verdad y una operación sencilla de diagnosticar. Entre los límites, la base de datos y la API constituyen un punto único de fallo y el crecimiento debe resolverse, en primera instancia, escalando verticalmente o replicando lecturas. Para el volumen esperado de un mercado barrial de excedentes, ese intercambio resulta razonable; si la plataforma creciera a escala nacional, la separación de módulos ya definida facilitaría una extracción gradual.
+
+---
+
+## 4.2. Organización Interna y Flujo de una Operación
+
+El backend se organiza en cuatro capas con responsabilidades diferenciadas. La **capa de interfaz** recibe las peticiones HTTP, aplica la autenticación y la autorización, y devuelve las respuestas. La **capa de aplicación** contiene los casos de uso: coordina validaciones, transacciones y efectos secundarios. La **capa de dominio** representa las entidades, los estados y las reglas de elegibilidad. La **capa de infraestructura** conecta el sistema con la base de datos, el buscador, la pasarela de pagos y el correo.
+
+Los controladores actúan como puntos de entrada delgados: no deciden reglas de negocio, sino que reciben una petición validada, invocan el caso de uso correspondiente y construyen la respuesta. Los casos de uso se encapsulan en acciones dedicadas, que son las unidades donde vive la lógica de aplicación. Las validaciones de forma se separan en objetos de petición; las reglas de negocio reutilizables, como las ventanas de cancelación o las cuotas de reclamos, se agrupan en políticas; y los estados se representan con enumerados, no con cadenas sueltas.
+
+El flujo típico de una operación es el siguiente:
+
+1. El cliente envía una petición autenticada con su cookie de sesión.
+2. El servidor verifica el rol y el estado de la cuenta antes de ejecutar cualquier regla.
+3. La petición se valida y se normaliza.
+4. El caso de uso correspondiente se ejecuta dentro de una transacción si modifica más de una entidad.
+5. La operación persiste los cambios y, cuando corresponde, dispara eventos o tareas asíncronas.
+6. La respuesta se transforma en un contrato JSON estable para el cliente.
 
 ```mermaid
 flowchart LR
-    Req["HTTP Request<br/>+ Middleware AssignRequestId"] --> FR["1. FormRequest<br/>Validación sintáctica y autorización inicial"]
-    FR --> Ctrl["2. Controller Delgado<br/>Coordinación sin lógica de negocio"]
-    Ctrl --> DTO["3. DTO Inmutable<br/>Transporte tipado de datos"]
-    DTO --> Act["4. Action / Policy<br/>Reglas de dominio + Transacción DB"]
-    Act --> Port["5. Contract / Model<br/>Eloquent ORM o Adapter Externo"]
-    Port --> Res["6. API JsonResource<br/>Desacoplamiento del contrato JSON"]
+    P["Petición del cliente"] --> A["Autenticación y autorización<br/>rol y estado de cuenta"]
+    A --> V["Validación de entrada"]
+    V --> U["Caso de uso<br/>reglas de negocio"]
+    U --> T["Transacción"]
+    T --> DB[("Base de datos")]
+    U --> X["Servicios externos<br/>pagos · búsqueda · correo"]
+    U --> E["Eventos y tareas asíncronas"]
+    U --> R["Respuesta JSON"]
 ```
+
+Dos decisiones de esta organización merecen destacarse. La primera es que **la autorización no se limita al rol**: además de comprobar que un usuario sea comprador, vendedor o administrador, el sistema verifica que la compra, la oferta o el comercio le pertenezcan antes de permitir la operación. La segunda es que **los efectos secundarios no bloquean la respuesta**: el envío de correos y el recálculo de reputación se difieren a la cola, mientras que las notificaciones en tiempo real se emiten por un canal separado.
+
+La arquitectura también define un contrato uniforme de errores. Todas las respuestas de la API comparten una estructura con mensaje, código de error y un identificador de petición, lo que permite que el cliente muestre un mensaje comprensible y que el equipo técnico correlacione una incidencia concreta con su registro en el servidor. Este identificador acompaña a la petición desde su entrada hasta el log, incluso cuando el error se produce en una capa profunda.
 
 ---
 
-## 4.3. Catálogo de Patrones de Diseño Implementados
+## 4.3. Módulos Funcionales
 
-| Patrón de Diseño | Ubicación en el Repositorio | Problema que Resuelve en Tatelestai |
+Los módulos agrupan casos de uso que comparten entidades y reglas. La Tabla 4.2 resume su responsabilidad y la decisión de diseño más relevante en cada uno.
+
+**Tabla 4.2. Módulos funcionales y decisiones de diseño.**
+
+| Módulo | Responsabilidad | Decisión de diseño |
 |---|---|---|
-| **Command / Action Pattern** | `app/Actions/*` (47 clases) | Encapsula cada caso de uso como una unidad cohesiva y testeable aisladamente. |
-| **Ports & Adapters (Adapter)** | `SearchServiceInterface` $\rightarrow$ `TypesenseSearchAdapter` / `NullSearchAdapter`<br/>`PaymentServiceInterface` $\rightarrow$ `MercadoPagoPaymentAdapter` | Desacopla el dominio de los SDKs de Typesense y Mercado Pago. |
-| **Data Transfer Object (DTO)** | `app/DTOs/*` y `app/Search/DTOs/SearchQueryDTO.php` | Contratos inmutables fuertemente tipados entre controladores y acciones. |
-| **Ledger Pattern (Libro Mayor)** | `app/Models/EstablishmentTrustLog.php` | Registro auditable e inmutable de cada otorgamiento o revocación de puntos de confianza. |
-| **Template Object Pattern** | `app/Models/PackTemplate.php` $\rightarrow$ `PublishPackAction.php` | Separa datos fijos del pack respecto del cupo diario, habilitando la publicación en 1 clic. |
-| **Observer / Publish-Subscribe** | `app/Events/*`, `app/Listeners/*`, `RealtimeOrderNotification` | Desacopla la venta del envío de correos asíncronos y notificaciones WebSocket. |
+| Identidad y acceso | Registro, selección de rol, sesión y estados de cuenta. | Separar el rol (qué puede hacer) del estado (si puede operar en este momento). |
+| Comercios y confianza | Alta del local, documentación y puntaje de confianza. | Auditar documentos y derivar el puntaje de un historial auditable, no de un valor aislado. |
+| Catálogo | Plantillas reutilizables y publicación diaria de bolsas. | Separar la definición estable de la bolsa de su publicación diaria. |
+| Carrito y compra | Selección de bolsas, reserva de stock y generación de la orden. | Checkout en dos fases y reserva atómica por transacción. |
+| Pagos y reembolsos | Cobro, conciliación y devoluciones. | Conciliar por webhook y por retorno del navegador, con operaciones idempotentes. |
+| Retiro y postventa | Validación de retiro, cancelaciones, reseñas y reclamos. | Vincular la reseña y el reclamo a una compra efectivamente retirada. |
+| Búsqueda y notificaciones | Descubrimiento por cercanía y avisos en tiempo real. | Índice especializado y notificaciones selectivas por usuario. |
+| Administración | Moderación, resolución de reclamos y métricas. | Acciones administrativas con registro de revisor y efecto en cascada. |
+
+### 4.3.1. Identidad, Roles y Acceso
+
+El sistema distingue tres roles operativos —comprador, vendedor y administrador— y un rol inicial que permite elegir el camino de registro. Además del rol, cada cuenta tiene un estado que determina si puede operar: selección de rol, registro de comercio en curso, espera de confirmación, cuenta activa, cuenta rechazada o cuenta inactiva.
+
+Esta separación evita un problema frecuente en las plataformas de dos lados: un vendedor puede tener el rol correcto y, sin embargo, no estar habilitado para publicar porque su comercio todavía no fue verificado. El estado permite expresar esa situación sin crear roles adicionales. El servidor aplica ambas condiciones en cada petición y el cliente redirige al usuario a la pantalla que corresponde a su situación.
+
+El alta del vendedor es un recorrido de varios pasos: elige el rol, completa los datos del comercio, adjunta documentación y espera la revisión. Si es aprobado, se activa su cuenta y puede publicar; si es rechazado, puede corregir el expediente y volver a enviarlo. El comprador, en cambio, queda habilitado en el mismo momento en que elige su rol.
+
+### 4.3.2. Comercios y Puntaje de Confianza
+
+Cada vendedor se asocia a un único comercio, que constituye la unidad operativa desde la que se publican ofertas y se validan retiros. El alta admite dos modalidades: la búsqueda asistida en Google Places, que completa nombre, dirección, teléfono y coordenadas, o la carga manual de los datos y la ubicación sobre un mapa. Google Places es una ayuda, no una dependencia obligatoria: si no está configurado, el vendedor puede completar el alta por su cuenta.
+
+La confianza no se reduce a un documento aprobado. Cada evidencia —constancia tributaria, habilitación municipal, certificado de plagas, ficha comercial, llamada telefónica o fotografías del local— genera un asiento en un historial auditable. El puntaje se obtiene sumando los asientos activos y se expresa en niveles de confianza. Si un documento se revoca, el asiento se desactiva, pero no se borra: el comercio pierde los puntos y el historial conserva el rastro de lo ocurrido.
+
+La aprobación del comercio se realiza una sola vez y bajo control de concurrencia, para evitar que dos administradores habiliten el mismo expediente al mismo tiempo. Cuando un comercio es dado de baja, sus ofertas activas se desactivan en cascada para que no sigan apareciendo en el catálogo.
+
+### 4.3.3. Publicación de Excedentes
+
+El catálogo distingue dos conceptos. La **plantilla** es la definición estable de una bolsa: título, descripción, alérgenos y peso estimado. La **oferta** es la publicación concreta de un día: toma los datos de la plantilla y agrega precio, valor mínimo garantizado, cantidad de cupos y ventana de retiro. Esta separación es la que permite que publicar el excedente diario sea una operación de pocos segundos.
+
+Una oferta puede programarse para mostrarse más tarde y deja de estar disponible al finalizar su franja de retiro. Si el comercio publica varias ofertas con horarios distintos, el sistema le advierte que los clientes las verán como turnos separados, pero no le impide hacerlo: un local puede tener una bolsa de mediodía y otra de cierre. Esa flexibilidad se traslada luego al checkout, que separa las compras por ventana horaria.
+
+El diseño prioriza la rapidez del comerciante. Publicar no exige cargar productos individuales ni fotografías por ítem; la plantilla concentra la información que no cambia y la oferta solo declara lo que varía cada día.
+
+### 4.3.4. Carrito y Proceso de Compra
+
+El comprador puede explorar ofertas de distintos comercios, pero el checkout se realiza por comercio. El carrito agrupa las bolsas seleccionadas y conserva la referencia al local; si el comprador cambia de comercio, el sistema mantiene carritos separados para no mezclar órdenes ni ventanas de retiro.
+
+La compra se divide en dos fases deliberadas. En la **preparación**, el servidor verifica que las ofertas sigan vigentes, visibles y pertenecientes al comercio, y emite un token de corta duración. Esta fase no reserva stock ni cobra: solo confirma que lo que el comprador vio sigue siendo válido. En la **confirmación**, el servidor repite las validaciones dentro de una transacción, reserva el stock, crea la venta y genera la preferencia de pago. El token impide que un doble envío del mismo formulario produzca dos compras.
+
+La reserva de stock no se apoya en una lectura previa seguida de una escritura, sino en una operación condicional que descuenta unidades solo si la cantidad disponible alcanza. Si la condición no se cumple, la transacción se revierte completa. De este modo, dos compradores que disputan la última bolsa no pueden comprarla ambos, y el sistema no necesita bloquear manualmente la oferta mientras el usuario navega.
+
+Cuando el carrito contiene ofertas con ventanas de retiro diferentes, la confirmación genera una venta por cada ventana, cada una con su propio código de retiro. El comprador recibe todas sus órdenes, el comercio las ve por separado y ninguna entrega queda condicionada a la otra.
+
+### 4.3.5. Pagos, Comisiones y Reembolsos
+
+El cobro se realiza con Mercado Pago Checkout Pro. Al confirmar la compra, el servidor crea una preferencia de pago y devuelve al comprador la dirección a la que debe dirigirse. La venta queda en estado pendiente hasta que la pasarela confirma el pago. La confirmación puede llegar por dos caminos: la notificación asíncrona de Mercado Pago o el retorno del navegador al sitio. Ambos caminos se concilian para que un pago aprobado no quede sin registrar si una de las dos vías falla.
+
+La comisión de la plataforma se calcula al crear la venta y se guarda junto con el importe bruto, la comisión y el neto del comercio. Los reembolsos se registran por separado, de modo que los tableros puedan mostrar ingresos efectivos y no solo ventas históricas. Si una compra se dividió en varias ventas por ventana horaria, el reembolso se emite por la venta afectada y no por el total de la preferencia.
+
+Las cancelaciones se rigen por una política de ventanas: con anticipación suficiente, el comprador puede cancelar y recibir el reintegro; si compra pocos minutos antes del retiro, dispone de una ventana de gracia acotada; y si la franja ya terminó, no corresponde cancelación. El comercio también puede cancelar por falta de mercadería, en cuyo caso el comprador recibe el reintegro completo. En ambos casos se restituye el stock cuando la operación lo permite.
+
+### 4.3.6. Retiro, Reputación y Reclamos
+
+El retiro se valida en el mostrador. El comprador recibe un código alfanumérico y un código QR; el vendedor puede escanear el QR o ingresar el código. El sistema verifica que la venta pertenezca al comercio, que no haya sido retirada, que esté pendiente y que el pago esté aprobado. Recién entonces marca la venta como retirada y registra la fecha y hora.
+
+La reputación se construye únicamente sobre compras retiradas. Una reseña solo puede emitirse dentro de los catorce días posteriores al retiro y se vincula de forma única a la venta. El sistema calcula dos promedios: la media histórica y la media de los últimos treinta días. La primera refleja la trayectoria del comercio; la segunda permite que un local que mejoró su servicio no quede castigado para siempre por calificaciones antiguas.
+
+Los reclamos siguen la misma lógica de vinculación con la compra. El comprador puede reclamar dentro de los catorce días posteriores al retiro o al fin de la franja, adjuntar evidencia fotográfica y describir el problema. Para evitar abusos, el sistema aplica cuotas: limita la cantidad de reclamos abiertos, la cantidad de reclamos en un período y los reclamos sobre compras no retiradas, y puede bloquear temporalmente a un usuario si un reclamo fue marcado como abusivo. El administrador resuelve con reembolso total, parcial o rechazo, y deja registro de la decisión.
+
+Los reportes permiten denunciar una oferta, un comercio o un usuario. Se revisan desde el panel administrativo y pueden derivar en la desactivación de una oferta, la suspensión de un vendedor o la inhabilitación de una cuenta. El reporte conserva quién lo hizo, quién lo revisó y qué acción se tomó.
+
+### 4.3.7. Búsqueda, Notificaciones y Administración
+
+La búsqueda combina texto y proximidad geográfica. El comprador puede filtrar por radio de distancia, ordenar por cercanía, precio o vencimiento, y consultar el detalle de una bolsa. El índice especializado se consulta filtrando las ofertas activas y descartando las vencidas o las que aún no alcanzaron su momento de visibilidad. Cuando la consulta no requiere texto ni coordenadas, el sistema puede resolverla directamente sobre la base de datos.
+
+Las notificaciones en tiempo real se emiten por canales privados: cada usuario recibe solo los eventos que le corresponden. Cuando una venta reduce el stock de una oferta, el sistema identifica los carritos activos que la contienen y avisa únicamente a los compradores afectados, distinguiendo entre una bolsa agotada y una reducción de disponibilidad. El resto de los usuarios no recibe notificaciones innecesarias.
+
+El panel administrativo reúne la revisión de comercios, la moderación de ofertas y reportes, la resolución de reclamos, las métricas generales y la exportación de información. El panel del vendedor, por su parte, muestra las ventas del día, el stock disponible y los retiros pendientes, y permite validar entregas desde el mostrador.
 
 ---
 
-## 4.4. Diseño de Base de Datos y Modelo Entidad-Relación (DER)
+## 4.4. Ciclo de Vida de las Entidades Principales
 
-```mermaid
-erDiagram
-    USERS ||--o| FOOD_ESTABLISHMENTS : "posee (Seller)"
-    USERS ||--o{ USER_CARTS : "gestiona (Customer)"
-    USERS ||--o{ SELLS : "compra (bought_by)"
-    USERS ||--o{ ESTABLISHMENT_REVIEWS : "califica"
-    USERS ||--o{ PURCHASE_CLAIMS : "reclama / resuelve"
-    USERS ||--o{ REPORTS : "reporta / modera"
-    USERS ||--o{ ESTABLISHMENT_TRUST_LOGS : "audita (verified_by)"
+Los estados no son una etiqueta meramente descriptiva: determinan qué operaciones están permitidas y qué información ve cada actor. El sistema modela explícitamente el ciclo de vida del usuario, la oferta, la venta, el pago y el reclamo. La Tabla 4.3 resume los estados principales y su significado.
 
-    ESTABLISHMENT_TYPES ||--o{ FOOD_ESTABLISHMENTS : "clasifica"
-    FOOD_ESTABLISHMENTS ||--o{ ESTABLISHMENT_VERIFICATION_FILES : "presenta"
-    FOOD_ESTABLISHMENTS ||--o{ ESTABLISHMENT_TRUST_LOGS : "registra asientos"
-    FOOD_ESTABLISHMENTS ||--o{ PACK_TEMPLATES : "configura"
-    FOOD_ESTABLISHMENTS ||--o{ OFFERS : "publica"
-    FOOD_ESTABLISHMENTS ||--o{ SELLS : "vende (sold_by)"
-    FOOD_ESTABLISHMENTS ||--o{ ESTABLISHMENT_REVIEWS : "recibe"
+**Tabla 4.3. Estados principales del dominio.**
 
-    PACK_TEMPLATES ||--o{ OFFERS : "instancia"
-    USER_CARTS ||--o{ OFFER_CARTS : "contiene"
-    OFFERS ||--o{ OFFER_CARTS : "referenciada en"
-    OFFERS ||--o{ SELL_DETAILS : "originó"
+| Entidad | Estados | Significado |
+|---|---|---|
+| Usuario | Selección, registro, espera de confirmación, rechazado, activo, inactivo. | Indica en qué punto del alta se encuentra la cuenta y si puede operar. |
+| Oferta | Activa, comprada, inactiva. | Disponible para la venta, agotada por ventas o retirada por el comercio o la moderación. |
+| Venta | Pendiente, retirada, cancelada, expirada. | Reservada y pendiente de retiro, entregada, anulada o vencida sin retiro. |
+| Pago | Pendiente, aprobado, rechazado, reembolsado, reembolsado parcialmente. | Situación financiera de la venta frente a la pasarela. |
+| Reclamo | Pendiente, en revisión, aprobado, rechazado. | Estado del reclamo dentro del proceso de resolución administrativa. |
 
-    SELLS ||--|{ SELL_DETAILS : "congela snapshot"
-    SELLS ||--o| ESTABLISHMENT_REVIEWS : "habilita (1:1)"
-    SELLS ||--o| PURCHASE_CLAIMS : "origina (1:1)"
-    PURCHASE_CLAIMS ||--o{ PURCHASE_CLAIM_EVIDENCES : "adjunta fotos"
-
-    USERS {
-        bigint id PK
-        string name
-        string email UK
-        string state "UserState enum"
-    }
-
-    FOOD_ESTABLISHMENTS {
-        bigint id PK
-        bigint user_id FK
-        bigint establishment_type_id FK
-        string name
-        decimal latitude
-        decimal longitude
-        string verification_status
-        int trust_score
-        decimal rating_average
-        decimal recent_rating_average
-    }
-
-    OFFERS {
-        bigint id PK
-        bigint food_establishment_id FK
-        bigint pack_template_id FK
-        string offer_type "pack | standard"
-        int quantity "CHECK (quantity >= 0)"
-        decimal price
-        decimal minimum_value
-        json allergens
-        string state "OfferState enum"
-        datetime pickup_start_datetime
-        datetime pickup_end_datetime
-    }
-
-    SELLS {
-        bigint id PK
-        bigint bought_by FK
-        bigint sold_by FK
-        string state "SellState enum"
-        string pickup_code
-        string payment_status "PaymentStatus enum"
-        decimal gross_amount
-        decimal platform_commission_amount
-        decimal seller_net_amount
-        decimal refunded_amount
-    }
-
-    SELL_DETAILS {
-        bigint id PK
-        bigint sell_id FK
-        bigint offer_id FK
-        int offer_quantity
-        decimal offer_price
-        decimal minimum_value
-        json allergens
-    }
-
-    PURCHASE_CLAIMS {
-        bigint id PK
-        bigint sell_id FK_UK
-        string reason "ClaimReason enum"
-        string status "ClaimStatus enum"
-        decimal approved_refund_amount
-        boolean is_abusive
-    }
-```
-
----
-
-## 4.5. Máquinas de Estado Finitas del Dominio
+La venta y el pago se modelan por separado porque responden a dimensiones distintas. Una venta puede estar cancelada por el comprador, cancelada por el vendedor o cancelada porque el pago fue rechazado; en los tres casos el estado operativo es el mismo, pero el motivo y el estado financiero cambian. Esa separación permite conservar la trazabilidad sin multiplicar los estados de la venta.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> ReservaInicial: makeSellAction (Stock bloqueado)
-    state "SellState::PENDING / CONFIRMED<br/>PaymentStatus::PENDING" as ReservaInicial
-
-    ReservaInicial --> PagadaLista: Webhook / Verify MP aprueba cobro
-    ReservaInicial --> CanceladaPago: Pago rechazado en MP
-
-    state "SellState::READY<br/>PaymentStatus::APPROVED" as PagadaLista
-    state "SellState::CANCELLED<br/>PaymentStatus::REJECTED" as CanceladaPago
-
-    PagadaLista --> Entregada: Vendedor valida código / QR en mostrador
-    PagadaLista --> CanceladaReembolsada: Cancelación en término (Cliente o Seller)
-    PagadaLista --> Expirada: Vence max_pickup_datetime (No-Show)
-
-    state "SellState::PICKED_UP<br/>PaymentStatus::APPROVED" as Entregada
-    state "SellState::CANCELLED<br/>PaymentStatus::REFUNDED" as CanceladaReembolsada
-    state "SellState::EXPIRED<br/>PaymentStatus::APPROVED" as Expirada
-
-    Entregada --> ReclamadaReembolsada: Admin aprueba PurchaseClaim (<= 14 días)
-    Expirada --> ReclamadaReembolsada: Admin aprueba PurchaseClaim excepcional
-
-    state "SellState::PICKED_UP (sin cambios)<br/>PaymentStatus::REFUNDED o PARTIALLY_REFUNDED" as ReclamadaReembolsada
+    [*] --> Pendiente: compra reservada
+    Pendiente --> Retirada: código o QR validado en mostrador
+    Pendiente --> Cancelada: cancelación o pago rechazado
+    Pendiente --> Expirada: fin de la franja sin retiro
+    Retirada --> [*]
+    Cancelada --> [*]
+    Expirada --> [*]
+    note right of Retirada
+        Un reclamo aprobado puede generar
+        un reembolso total o parcial sin
+        modificar el estado de retiro.
+    end note
 ```
+
+El caso de la venta vencida merece una aclaración. Si el comprador no se presentó, la venta pasa a expirada y el comercio conserva su liquidación. Si el comercio desactivó la oferta o no pudo entregar, la venta se cancela y se reintegra el importe al comprador. La diferencia entre ambos desenlaces no es operativa sino de responsabilidad: el sistema no trata igual al comprador que no retira que al comercio que no entrega.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pendiente: reclamo creado
+    Pendiente --> EnRevision: el administrador lo toma
+    Pendiente --> Aprobado: resolución con reembolso
+    Pendiente --> Rechazado: resolución sin reembolso
+    EnRevision --> Aprobado: resolución con reembolso
+    EnRevision --> Rechazado: resolución sin reembolso
+    Aprobado --> [*]
+    Rechazado --> [*]
+```
+
+El estado de la oferta también es simple, pero su transición más importante ocurre por venta: cuando la cantidad disponible llega a cero, la oferta pasa a comprada y deja de mostrarse. Si una cancelación restituye stock y la franja sigue vigente, la oferta vuelve a estar activa. La oferta puede pasar a inactiva por decisión del vendedor o por una acción de moderación.
 
 ---
 
-## 4.6. Registro de Decisiones de Arquitectura (ADRs)
+## 4.5. Modelo de Datos
 
-| ID | Decisión Arquitectónica | Justificación e Impacto Principal |
+El modelo de datos se organiza alrededor de tres núcleos: la identidad y los comercios, el catálogo y la compra, y la postventa. El siguiente diagrama presenta una versión conceptual del modelo, con las entidades principales y sus relaciones; el esquema físico completo se encuentra en el repositorio del proyecto.
+
+```mermaid
+erDiagram
+    USUARIO ||--o| COMERCIO : "regenta"
+    TIPO_COMERCIO ||--o{ COMERCIO : "clasifica"
+    COMERCIO ||--o{ PLANTILLA : "define"
+    COMERCIO ||--o{ OFERTA : "publica"
+    PLANTILLA ||--o{ OFERTA : "origina"
+    USUARIO ||--o{ CARRITO : "posee"
+    COMERCIO ||--o{ CARRITO : "agrupa"
+    CARRITO ||--o{ LINEA_CARRITO : "contiene"
+    OFERTA ||--o{ LINEA_CARRITO : "se agrega"
+    USUARIO ||--o{ VENTA : "compra"
+    COMERCIO ||--o{ VENTA : "vende"
+    VENTA ||--|{ DETALLE_VENTA : "compone"
+    OFERTA ||--o{ DETALLE_VENTA : "se congela"
+    VENTA ||--o| RESENA : "habilita"
+    VENTA ||--o| RECLAMO : "origina"
+    USUARIO ||--o{ REPORTE : "reporta"
+
+    USUARIO {
+        bigint id PK
+        string email UK
+        string estado
+    }
+
+    COMERCIO {
+        bigint id PK
+        bigint usuario_id FK
+        string nombre
+        decimal latitud
+        decimal longitud
+        string estado_verificacion
+    }
+
+    TIPO_COMERCIO {
+        bigint id PK
+        string nombre
+    }
+
+    PLANTILLA {
+        bigint id PK
+        string titulo
+        string alergenos
+    }
+
+    OFERTA {
+        bigint id PK
+        decimal precio
+        int cantidad
+        string estado
+        datetime inicio_retiro
+        datetime fin_retiro
+    }
+
+    CARRITO {
+        bigint id PK
+        string estado
+    }
+
+    LINEA_CARRITO {
+        bigint id PK
+        int cantidad
+    }
+
+    VENTA {
+        bigint id PK
+        string estado
+        string estado_pago
+        string codigo_retiro
+        decimal monto_bruto
+        decimal comision
+        decimal monto_neto
+    }
+
+    DETALLE_VENTA {
+        bigint id PK
+        int cantidad
+        decimal precio_congelado
+        string alergenos
+    }
+
+    RESENA {
+        bigint id PK
+        int puntaje
+    }
+
+    RECLAMO {
+        bigint id PK
+        string motivo
+        string estado
+        decimal monto_reembolsado
+    }
+
+    REPORTE {
+        bigint id PK
+        string tipo_reportado
+        string estado
+    }
+```
+
+El primer núcleo garantiza que cada comercio tenga un único responsable y que su ubicación sea la referencia para la búsqueda por cercanía. El segundo núcleo separa la plantilla de la oferta y conserva la relación entre el carrito, la venta y el detalle de lo comprado. El tercer núcleo vincula la reseña y el reclamo a una venta concreta, de modo que la reputación y la resolución de conflictos se apoyen en operaciones efectivamente ocurridas. Los roles de usuario no se muestran como atributo porque se administran mediante una relación separada entre usuarios y roles; los reportes tampoco tienen una relación directa en la figura porque pueden apuntar a una oferta, un comercio o un usuario.
+
+El diseño de datos incorpora tres decisiones que merecen destacarse. La primera es la **copia histórica del detalle de la venta**: al confirmar una compra se guardan el nombre, la descripción, el precio, los alérgenos y el valor mínimo de la bolsa tal como estaban en ese momento. Si el vendedor edita o elimina la oferta, la compra conserva lo que el comprador adquirió. La segunda es el **libro mayor de confianza**: los asientos de verificación no se borran, se activan o desactivan, y el puntaje se calcula a partir de ellos. La tercera es el **borrado lógico del catálogo**: las plantillas, ofertas y tipos de comercio pueden retirarse de circulación sin perder su historial.
+
+La integridad se apoya en claves foráneas, restricciones de unicidad y borrados en cascada donde la relación es de composición. Una compra no puede tener dos reseñas ni dos reclamos; un usuario no puede tener dos comercios; una venta debe tener al menos un detalle. El stock, en cambio, no se protege con una restricción de base de datos sino con la operación transaccional descripta: la condición de cantidad se verifica en el mismo momento en que se descuenta.
+
+---
+
+## 4.6. Arquitectura del Cliente Web
+
+El cliente web se construye como una aplicación de página única. La aplicación se organiza en módulos de rutas por rol —comprador, vendedor, administrador y onboarding— y en componentes de interfaz agrupados por nivel de composición. Las pantallas operativas viven en los layouts de cada rol, mientras que los elementos reutilizables —botones, campos, tarjetas, modales— se comparten desde una biblioteca interna.
+
+La navegación no se decide solo por la ruta: un guard global verifica la sesión, el rol y el estado de la cuenta antes de permitir el acceso. Si un vendedor todavía no completó su registro, se lo redirige al alta de comercio; si su cuenta está inactiva, se lo envía a la pantalla correspondiente. La misma matriz de decisión se usa para determinar la pantalla de inicio de cada usuario, de modo que la experiencia no dependa de enlaces manuales.
+
+El estado del cliente se distribuye en cuatro espacios: la sesión y el perfil, el carrito, la ubicación y las notificaciones. La sesión se mantiene en memoria y se reconstruye al recargar; el carrito y la ubicación se conservan durante la sesión del navegador; y las notificaciones se actualizan por WebSocket. Las peticiones HTTP usan la cookie de sesión y un interceptor común que normaliza los errores y reacciona ante la pérdida de sesión o ante un cambio de estado de la cuenta.
+
+La interfaz incorpora capacidades específicas del dominio: mapas interactivos para ubicar comercios y seleccionar la dirección del local, generación y lectura de códigos QR para el retiro, gráficos para los tableros de indicadores y un sistema de diseño con tokens de color, tipografía y espaciado. La aplicación cliente no toma decisiones críticas de negocio: muestra opciones, valida formas y delega la decisión final al servidor, que es la autoridad sobre el stock, los pagos y las reglas del dominio.
+
+---
+
+## 4.7. Atributos de Calidad y Decisiones Transversales
+
+El diseño no se evalúa solo por la funcionalidad que entrega, sino por la calidad con la que sostiene esa funcionalidad bajo condiciones reales. La Tabla 4.4 resume los atributos priorizados y las decisiones que los abordan.
+
+**Tabla 4.4. Atributos de calidad y decisiones de diseño.**
+
+| Atributo | Decisión de diseño | Efecto |
 |---|---|---|
-| **ADR-0001** | **Bloqueo Pesimista (`SELECT ... FOR UPDATE`) para Control de Stock** | Serializa las peticiones en PostgreSQL sobre filas de inventario escaso, garantizando cero sobreventa bajo concurrencia. |
-| **ADR-0002** | **Elección de Typesense 30.1 sobre Elasticsearch para Geobúsqueda** | Filtrado espacial nativo por `geopoint` (`_geoloc`) en memoria con bajo consumo de recursos. |
-| **ADR-0003** | **Desacoplamiento mediante Patrón Action y DTOs Inmutables** | Aísla las reglas de negocio del protocolo HTTP y facilita el testing unitario rápido. |
-| **ADR-0004** | **Transición del Catálogo por Ítem al Modelo de Bolsas Sorpresa (`PackTemplate`)** | Reduce el tiempo de carga comercial a menos de 45 segundos, evita la canibalización e incorpora al comercio artesanal. |
-| **ADR-0005** | **Manejo de Errores de Doble Perspectiva y Correlación con `X-Request-ID`** | Contrato JSON uniforme y seguro para el cliente, logs limpios (`ShouldntReport`) y correlación instantánea de incidentes. |
+| Seguridad | Sesión autenticada, roles y estados, verificación de pertenencia y archivos privados. | Un usuario no puede operar sobre recursos ajenos ni acceder a documentación sensible. |
+| Consistencia | Transacciones locales, reserva atómica de stock e idempotencia en pagos. | No hay sobreventa ni pagos aplicados dos veces. |
+| Rendimiento | Índice geográfico, consultas paginadas y tareas asíncronas. | La búsqueda y el catálogo responden con baja latencia y la compra no espera por el correo. |
+| Disponibilidad operativa | Contenedores independientes, espera activa de la base y degradación controlada de Google Places. | El entorno se levanta de forma reproducible y el alta no se bloquea si falta una API externa. |
+| Mantenibilidad | Módulos por responsabilidad, casos de uso y estados explícitos. | Las reglas se localizan con facilidad y las pruebas pueden cubrir escenarios acotados. |
+| Observabilidad | Identificador de petición, contrato uniforme de errores y registro centralizado. | Una incidencia puede rastrearse desde el cliente hasta el servidor. |
+
+La seguridad se apoya en la autenticación por sesión y en la autorización en dos niveles: el rol indica qué tipo de operaciones puede intentar un usuario y la pertenencia del recurso indica si esa operación concreta es válida. La documentación de los comercios y las evidencias de los reclamos se almacenan en un espacio privado y se sirven a través de endpoints autenticados, no mediante enlaces públicos. El webhook de la pasarela, que no pasa por una sesión de usuario, se protege consultando el estado real del pago antes de modificar la venta.
+
+La consistencia se concentra en las operaciones que no admiten estados intermedios. La reserva de stock, la creación de la venta y el registro del detalle ocurren en una misma transacción; la confirmación de pago se aplica de forma idempotente; y la restitución de stock solo se ejecuta cuando corresponde. El sistema prefiere rechazar una operación y pedir al usuario que actualice su carrito antes que aceptar una compra con datos viejos.
+
+El rendimiento se resuelve en los puntos de mayor presión: la búsqueda geográfica se delega a un índice especializado; los listados se paginan; los correos y el recálculo de reputación se procesan fuera del ciclo de respuesta. La operación de compra, en cambio, se mantiene deliberadamente en el camino síncrono porque el comprador necesita saber de inmediato si obtuvo la bolsa.
+
+El diseño también tiene límites. El monolito y la base única simplifican la consistencia, pero concentran la carga y el riesgo operativo. La dependencia de Mercado Pago introduce una latencia externa que el sistema mitiga con estados pendientes y conciliación, no con una disponibilidad total. Y la búsqueda depende de un índice que debe mantenerse sincronizado con la base. Estas limitaciones son conocidas y asumidas para el alcance del proyecto, y marcan el punto de partida de una eventual evolución a mayor escala.
+
+---
+
+## 4.8. Trazabilidad entre Objetivos y Diseño
+
+La Tabla 4.5 relaciona cada objetivo específico del proyecto con la respuesta de diseño que lo materializa. El propósito es mostrar que la arquitectura no es un conjunto de decisiones aisladas, sino una respuesta coherente a los objetivos planteados.
+
+**Tabla 4.5. Trazabilidad entre objetivos específicos y decisiones de diseño.**
+
+| Objetivo específico | Respuesta de diseño |
+|---|---|
+| Agilizar la publicación diaria de excedentes | Plantillas reutilizables que separan la definición de la bolsa de su publicación diaria, con carga de cupos y horarios en una sola operación. |
+| Facilitar el descubrimiento por cercanía | Índice geográfico de ofertas, filtros por radio y ordenamiento por distancia, complementados con mapas en el cliente. |
+| Garantizar la integridad del inventario | Reserva atómica dentro de una transacción y validación de vigencia antes de confirmar la compra. |
+| Integrar pagos, comisiones y reembolsos | Checkout Pro, comisión calculada al crear la venta, conciliación por webhook y retorno, y reembolsos totales o parciales. |
+| Asegurar comercios verificados y confiables | Expediente documental privado, historial auditable de confianza y aprobación administrativa con control de concurrencia. |
+| Coordinar retiros y alertas en tiempo real | Código y QR de retiro, validación en mostrador y notificaciones privadas por WebSocket. |
+| Establecer políticas equitativas de cancelación y reclamos | Ventanas de cancelación diferenciadas, cuotas anti-abuso, evidencia privada y resolución administrativa con trazabilidad. |
+| Asegurar calidad y reproducibilidad | Pruebas automatizadas, análisis estático y despliegue reproducible con contenedores. |
+
+El diseño resultante privilegia la coherencia entre regla de negocio y mecanismo técnico. La confianza se apoya en un historial, la reputación en compras verificadas, la consistencia del stock en una transacción y la equidad de las cancelaciones en una política explícita. Esa correspondencia es la que permite que el sistema sea comprensible para el equipo, verificable mediante pruebas y defendible ante cambios futuros.
 
 ---
 
 # Capítulo 5: Implementación de Módulos Críticos e Infraestructura
 
-## 5.1. Control de Concurrencia y Prevención de Sobreventa (*Pessimistic Locking*)
+## 5.1. Control de Concurrencia y Prevención de Sobreventa
 
-Para erradicar las condiciones de carrera (*race conditions*) sobre lotes de 1 a 5 bolsas sorpresa, `makeSellAction` y `VerifyPurchaseDataFreshnessAction` implementan una **defensa en profundidad en tres niveles**:
+Para erradicar las condiciones de carrera sobre lotes de 1 a 5 bolsas sorpresa, la compra no se apoya en un `SELECT` previo seguido de un `UPDATE`, sino en una **reserva atómica condicional** ejecutada dentro de una única transacción. La defensa se organiza en tres barreras complementarias:
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor C1 as Comprador A
     actor C2 as Comprador B
-    participant API as makeSellAction (Laravel 12)
-    participant DB as PostgreSQL 16 (Row-Level Lock)
-    participant Reverb as Laravel Reverb (WebSocket)
+    participant API as createPreference (Laravel 12)
+    participant DB as PostgreSQL 16 (Fila de Oferta)
+    participant Reverb as Laravel Reverb
 
-    C1->>API: POST /api/customer/sells (Pack #12, qty: 1)
-    C2->>API: POST /api/customer/sells (Pack #12, qty: 1)
+    C1->>API: POST /api/customer/payment/create-preference (token A)
+    C2->>API: POST /api/customer/payment/create-preference (token B)
 
-    API->>DB: (Tx A) BEGIN; SELECT * FROM offers WHERE id=12 FOR UPDATE;
-    Note over DB: Fila #12 bloqueada exclusivamente por Tx A.<br/>Tx B queda en espera en el motor PostgreSQL.
-    API->>API: Verifica frescura, expiración y stock (1 >= 1)
-    API->>DB: (Tx A) UPDATE offers SET quantity = 0, state = 'purchased' WHERE id=12;
-    API->>DB: (Tx A) INSERT INTO sells (...) & INSERT INTO sell_details (...);
-    API->>DB: (Tx A) COMMIT;
-    API->>Reverb: NotifyCartStockDisruptionAction (alerta a carritos afectados)
-    API-->>C1: HTTP 201 Created (Reserva confirmada + pickup_code)
+    API->>DB: (Tx A) BEGIN
+    API->>DB: (Tx A) INSERT INTO sells (...)
+    API->>DB: (Tx A) UPDATE offers SET quantity = quantity - 1<br/>WHERE id = 12 AND state = 'active' AND quantity >= 1
+    Note over DB: PostgreSQL bloquea la fila #12 para Tx A.<br/>Tx B espera en el motor.
+    DB-->>API: (Tx A) 1 fila afectada
+    API->>DB: (Tx A) INSERT INTO sell_details (...)
+    API->>DB: (Tx A) UPDATE offers SET state = 'purchased' WHERE id = 12 AND quantity = 0
+    API->>DB: (Tx A) COMMIT
+    API->>Reverb: NotifyCartStockDisruptionAction
+    API-->>C1: HTTP 200 (preferencia + código de retiro)
 
-    Note over DB: PostgreSQL libera el lock y despierta a Tx B
-    DB-->>API: (Tx B) Retorna fila #12 actualizada (quantity = 0, state = 'purchased')
-    API->>DB: (Tx B) ROLLBACK;
-    API-->>C2: HTTP 422 / 409 (Stock insuficiente o pack agotado)
+    Note over DB: Se libera el bloqueo y Tx B reevalúa el WHERE<br/>sobre la versión actualizada de la fila.
+    API->>DB: (Tx B) UPDATE ... AND quantity >= 1 → 0 filas afectadas
+    API->>DB: (Tx B) ROLLBACK
+    API-->>C2: HTTP 422 (stock insuficiente)
 ```
 
-1. **Verificación de Frescura (`VerifyPurchaseDataFreshnessAction`)**: Contrasta el estado y precio actuales de la oferta frente a los datos del carrito antes de confirmar.
-2. **Transacción ACID con `lockForUpdate()`**: Ejecuta `SELECT ... FOR UPDATE` en PostgreSQL, bloqueando las filas de las ofertas involucradas hasta completar el decremento de stock, el cambio automático a `OfferState::PURCHASED` cuando `quantity == 0` y la inserción del *snapshot* en `sell_details`.
-3. **Constraint Declarativo `CHECK (quantity >= 0)`**: Salvaguarda a nivel del motor PostgreSQL contra cualquier intento de escritura negativa.
+1. **Verificación de vigencia (`VerifyPurchaseDataFreshnessAction`).** Antes de reservar, contrasta título, descripción, precio, alérgenos y pertenencia al comercio entre el DTO preparado y la oferta actual. Si algo cambió, obliga al comprador a actualizar el carrito.
+2. **Reserva atómica condicional.** `makeSellAction` ejecuta por cada oferta un `UPDATE` con dos guardas en la cláusula `WHERE`: `state = 'active'` y `quantity >= N`. PostgreSQL bloquea la fila durante la escritura; si otra transacción esperaba, al liberarse el bloqueo reevalúa el predicado sobre la versión actualizada. Cuando la cantidad ya no alcanza, el `UPDATE` afecta cero filas, la acción lanza una excepción y la transacción completa se revierte. No existe una ventana entre la lectura y la escritura porque no hay lectura previa: la condición y la escritura son una sola sentencia.
+3. **Atomicidad del pedido y restitución controlada.** La venta, sus detalles y el decremento de stock se confirman o se revierten juntos. Si el pago se rechaza o la compra se cancela, `RestoreOfferStockAction` incrementa el stock y reactiva la oferta solo si estaba en `purchased` y la franja sigue vigente. Además, el token de compra se protege con `Cache::lock`, lo que impide que el mismo formulario se procese dos veces.
+
+El esquema no incorpora una restricción `CHECK (quantity >= 0)`. La ausencia de la restricción no deja el stock sin protección: la garantía reside en la condición del `UPDATE` y en el rollback de la transacción, es decir, en el punto donde se conoce la cantidad solicitada.
 
 ---
 
-## 5.2. Motor de Búsqueda Geoespacial con Typesense y Patrón Adaptador
+## 5.2. Motor de Búsqueda Geoespacial con Typesense
 
-A través del contrato `SearchServiceInterface` y su implementación `TypesenseSearchAdapter`, cada oferta indexa el par de coordenadas `[latitude, longitude]` del comercio bajo el campo `geopoint` `_geoloc`. Ante una consulta con latitud, longitud y radio en kilómetros, Typesense ejecuta en memoria:
+A través del contrato `SearchServiceInterface` y su implementación `TypesenseSearchAdapter`, cada oferta indexa el par de coordenadas `[latitude, longitude]` del comercio bajo el campo geográfico `_geoloc`. Ante una consulta con latitud, longitud y radio en kilómetros, Typesense ejecuta en memoria:
 ```text
-filter_by: _geoloc:(-34.6037, -58.3816, 5 km) && state:=active
-sort_by: _geoloc(-34.6037, -58.3816):asc
+filter_by: state:=active && expiration_datetime:>=<now> && visible_from:<=<now> && _geoloc:(-24.7885, -65.4105, 5 km)
+sort_by: _geoloc(-24.7885, -65.4105):asc
 ```
-excluyendo ofertas fuera del radio o que contengan alérgenos restringidos por el usuario, y ordenando los resultados desde el comercio más cercano hasta el más lejano. Para pruebas automatizadas sin red externa, el contenedor de inversión de control enlaza `NullSearchAdapter`.
+El filtro descarta ofertas fuera del radio, ofertas vencidas y ofertas cuya visibilidad programada aún no comenzó; el orden resultante va del comercio más cercano al más lejano. Los alérgenos no se filtran en Typesense: viajan en el documento y se exponen en el recurso para que la interfaz los muestre. Para pruebas automatizadas sin red externa, el contenedor de inversión de control enlaza `NullSearchAdapter`.
 
 ---
 
-## 5.3. Pasarela de Pagos, Split de Comisiones y Reembolsos (Mercado Pago)
+## 5.3. Pasarela de Pagos, Reparto de Comisiones y Reembolsos (Mercado Pago)
 
 Mediante `PaymentServiceInterface` y `MercadoPagoPaymentAdapter`:
-1. **Cálculo de Comisiones**: Sobre el importe bruto (`gross_amount`), se retiene la comisión configurable de plataforma (**15%**, `platform_commission_amount`) y se registra el **85%** neto para el comercio (`seller_net_amount`).
-2. **Webhooks Idempotentes (`MercadoPagoWebhookController`)**: Al recibir una alerta de pago, el backend verifica el estado real consultando la API oficial de Mercado Pago (`getPaymentDetails`), bloquea pesimistamente la fila de `Sell` (`lockForUpdate()`) e ignora entregas repetidas si la orden ya se encuentra en `SellState::READY` y `PaymentStatus::APPROVED`.
-3. **Reembolsos Automatizados**: En cancelaciones dentro de las ventanas horarias (2 horas pre-franja, 15 min gracia pre-franja o 5 min gracia intra-franja) se reembolsa el 100% y se restituye el stock (`RestoreOfferStockAction`). En reclamos aprobados por Administración (`ResolvePurchaseClaimAction`), se reembolsa total o parcialmente sin restituir el stock físico y ajustando proporcionalmente las métricas netas del vendedor.
+1. **Cálculo de Comisiones**: Sobre el importe bruto (`gross_amount`), se retiene la comisión configurable de plataforma (**15%**, `commission_amount`) y se registra el **85%** neto para el comercio (`net_amount`).
+2. **Webhooks Idempotentes (`MercadoPagoWebhookController`)**: Al recibir una alerta de pago, el servidor verifica el estado real consultando la API oficial de Mercado Pago (`getPaymentDetails`), bloquea pesimistamente la fila de `Sell` (`lockForUpdate()`) e ignora entregas repetidas si la venta ya tiene `payment_status = approved` o un reembolso registrado.
+3. **Reembolsos Automatizados**: En cancelaciones dentro de las ventanas horarias (2 horas antes del inicio de franja, 15 minutos de gracia previos a la franja o 5 minutos de gracia dentro de la franja) se reembolsa el 100% y se restituyen las existencias (`RestoreOfferStockAction`). En reclamos aprobados por Administración (`ResolvePurchaseClaimAction`), se reembolsa total o parcialmente sin restituir las existencias físicas y ajustando proporcionalmente las métricas netas del vendedor.
 
 ---
 
-## 5.4. Seguridad Bromatológica: Verificación Documental y Ledger de *Trust Score*
+## 5.4. Seguridad Bromatológica: Verificación Documental y Puntaje de Confianza
 
-El modelo `EstablishmentTrustLog` implementa un libro mayor inmutable donde cada validación aprobada por un administrador suma puntos auditables según el enumerado `TrustScoreCriterion`:
+El modelo `EstablishmentTrustLog` implementa un registro histórico auditable donde cada validación aprobada por un administrador suma puntos según el enumerado `TrustScoreCriterion`. Los asientos no se eliminan: se desactivan mediante `is_active`, de modo que el puntaje puede recalcularse sin perder el rastro de lo otorgado:
 * **+30 puntos**: Constancia tributaria ARCA/AFIP (`tax_certificate`), Habilitación municipal/bromatológica (`municipal_permit`), Boleta de tasa municipal (`municipal_tax_receipt`) y Verificación telefónica (`phone_call_verification`).
 * **+20 puntos**: Certificado de control de plagas (`pest_control_certificate`) y Ficha validada en Google Places (`google_places_profile`).
 * **+10 puntos**: Fotografía de mostrador interno (`store_counter_photo`) y Fotografía de fachada exterior (`facade_photo`).
 
-$$\text{Trust Score} = \sum_{e \in \text{Logs Activos}} \text{points}(e)$$
+$$\text{Puntaje de Confianza} = \sum_{e \in \text{Registros Activos}} \text{puntos}(e)$$
 
 ---
 
-## 5.5. Sistema de Reputación de Doble Media y Gestión de Reclamos (`PurchaseClaim`)
+## 5.5. Sistema de Reputación de Doble Media y Gestión de Reclamos
 
-* **Doble Media Asíncrona (`RecalculateEstablishmentRatingsJob`)**: Solo las órdenes efectivamente retiradas (`SellState::PICKED_UP`) pueden calificarse dentro de los 14 días (`SellReviewPolicy`). El worker calcula tanto la **Media Histórica ($M_H$)** como la **Media Reciente de los últimos 30 días ($M_R$)**, evitando que comercios mejorados queden anclados a malas calificaciones antiguas o que locales en declive vivan de rentas pasadas.
+* **Doble Media Asíncrona (`RecalculateEstablishmentRatingsJob`)**: Solo las órdenes efectivamente retiradas (`SellState::PICKED_UP`) pueden calificarse dentro de los 14 días (`SellReviewPolicy`). El procesador en segundo plano calcula tanto la **Media Histórica ($M_H$)** como la **Media Reciente de los últimos 30 días ($M_R$)**, evitando que comercios mejorados queden anclados a malas calificaciones antiguas o que locales en declive vivan de rentas pasadas.
 * **Reclamos con Perfil de Riesgo (`BuildCustomerClaimRiskSummaryAction`)**: Permite reportar problemas bromatológicos o de retiro hasta 14 días después de la compra, adjuntando evidencia fotográfica privada y brindando al administrador indicadores objetivos de riesgo de abuso del comprador.
 
 ---
 
-## 5.6. Arquitectura en Tiempo Real con Laravel Reverb y Disrupción Quirúrgica de Carritos
+## 5.6. Arquitectura en Tiempo Real con Laravel Reverb y Alerta Selectiva de Carritos
 
-El contenedor `tatelestai-reverb` mantiene conexiones WebSocket autenticadas con Sanctum sobre canales privados (`private-App.Models.User.{id}`). Cuando una venta reduce el stock de una oferta, `NotifyCartStockDisruptionAction` inspecciona únicamente los carritos activos que contienen esa oferta:
-* Si el stock remanente es $0$, emite `cart_item_sold_out`.
-* Si el stock remanente es mayor a $0$ pero menor a la cantidad en el carrito del usuario ($0 < Q_{\text{rem}} < Q_{\text{cart}}$), emite `cart_item_stock_reduced`.
-* Si el stock remanente alcanza para cubrir el carrito ($Q_{\text{rem}} \ge Q_{\text{cart}}$), no interrumpe al comprador.
+El contenedor `tatelestai-reverb` mantiene conexiones WebSocket autenticadas con Sanctum sobre canales privados (`private-App.Models.User.{id}`). Cuando una venta reduce las existencias de una oferta, `NotifyCartStockDisruptionAction` inspecciona únicamente los carritos activos que contienen esa oferta:
+* Si las existencias remanentes llegan a $0$, emite `cart_item_sold_out`.
+* Si las existencias remanentes son mayores a $0$ pero menores a la cantidad en el carrito del usuario ($0 < Q_{\text{rem}} < Q_{\text{cart}}$), emite `cart_item_stock_reduced`.
+* Si las existencias alcanzan para cubrir el carrito ($Q_{\text{rem}} \ge Q_{\text{cart}}$), no interrumpe al comprador.
 
 ---
 
 ## 5.7. Arquitectura Frontend (Vue.js 3.5) y Sistema de Diseño
 
-La SPA en `Frontend/vue-project/` comprende **136 componentes y vistas** construidos con Vue 3.5 (`<script setup>`), **Pinia** (`auth`, `location`, `notifications`), **Composables** especializados (`useCustomerOffers`, `useCustomerHistory`, `usePickupRedemption`, `useQrScanner`), mapas interactivos con **Leaflet** y un sistema de diseño tokenizado (`DESIGN.md` / `tokens.css`).
+La aplicación cliente en `Frontend/vue-project/` comprende **136 componentes y vistas** construidos con Vue 3.5 (`<script setup>`), **Pinia** (`auth`, `cart`, `location`, `notifications`), **Composables** especializados (`useCustomerOffers`, `useCustomerHistory`, `usePickupRedemption`, `useQrScanner`), mapas interactivos con **Leaflet** y un sistema de diseño basado en variables visuales (`DESIGN.md` / `tokens.css`).
 
 ---
 
 ## 5.8. Infraestructura como Código y Orquestación Docker
 
-El archivo `docker-compose.yml` orquesta los 7 contenedores (`tatelestai-vue`, `tatelestai-nginx`, `tatelestai-php-fpm`, `tatelestai-queue`, `tatelestai-reverb`, `tatelestai-postgres` y `tatelestai-typesense`) con scripts *entrypoint* capaces de inicializar variables de entorno, instalar dependencias de Composer/NPM, generar claves y esperar activamente la disponibilidad de la base de datos sin intervención manual.
+El archivo `docker-compose.yml` orquesta los 7 contenedores (`tatelestai-vue`, `tatelestai-nginx`, `tatelestai-php-fpm`, `tatelestai-queue`, `tatelestai-reverb`, `tatelestai-postgres` y `tatelestai-typesense`) con scripts de arranque capaces de inicializar variables de entorno, instalar dependencias de Composer/NPM, generar claves y esperar activamente la disponibilidad de la base de datos sin intervención manual.
 
 ---
 
 # Capítulo 6: Pruebas, Aseguramiento de Calidad y Validación
 
-## 6.1. Estrategia y Pirámide de Testing
+## 6.1. Estrategia y Pirámide de Pruebas
 
-La validación del sistema se apoya en **52 suites de pruebas automatizadas en Backend con Pest PHP** (`44 Feature Tests` y `8 Unit Tests`) y **2 suites en Frontend con Vitest**, complementadas con verificación de estilo **PSR-12** mediante **Laravel Pint**.
+La validación del sistema se apoya en **52 suites de pruebas automatizadas en el servidor con Pest PHP** (`44 pruebas de integración/funcionales` y `8 pruebas unitarias`) y **2 archivos de prueba en la aplicación cliente con el runner nativo de Node (`node:test`)**, complementadas con verificación de estilo **PSR-12** mediante **Laravel Pint**.
 
 ## 6.2. Cobertura Funcional de las Suites de Pruebas
 
 | Dominio Evaluado | Suites de Prueba Clave |
 |---|---|
 | **Concurrencia y Carrito** | `PurchaseConcurrencyTest`, `CustomerCartAndPurchaseFlowTest`, `CustomerCartTest`, `GetCustomerCartActionTest` |
-| **Packs y Plantillas** | `PackTemplateControllerTest`, `PackSellerControllerTest`, `PackCustomerControllerTest`, `PublishPackActionTest` |
-| **Geobúsqueda Espacial** | `TypesenseSearchAdapterTest`, `NullSearchAdapterTest`, `OfferVisibilityTest` |
+| **Bolsas y Plantillas** | `PackTemplateControllerTest`, `PackSellerControllerTest`, `PackCustomerControllerTest`, `PublishPackActionTest` |
+| **Búsqueda Geográfica** | `TypesenseSearchAdapterTest`, `NullSearchAdapterTest`, `OfferVisibilityTest` |
 | **Pagos, Comisiones y Reembolsos** | `MercadoPagoPaymentAndCommissionTest`, `PurchaseRefundFlowTest`, `CustomerCancelPurchaseTest`, `PurchaseCancellationPolicyTest`, `CancelPurchaseActionTest`, `RestoreOfferStockActionTest` |
-| **Verificación y Trust Score** | `EstablishmentTrustLedgerTest`, `AdminDocumentReviewTest`, `AdminGooglePlacesAndPhoneReviewTest`, `RegisterEstablishmentTest`, `GooglePlacesSearchTest` |
+| **Verificación y Puntaje de Confianza** | `EstablishmentTrustLedgerTest`, `AdminDocumentReviewTest`, `AdminGooglePlacesAndPhoneReviewTest`, `RegisterEstablishmentTest`, `GooglePlacesSearchTest` |
 | **Reputación y Reclamos** | `EstablishmentReviewTest`, `PurchaseClaimCreationTest`, `PurchaseClaimResolutionTest`, `PurchaseClaimMetricsImpactTest` |
 | **Tiempo Real, Mostrador y QR** | `RealtimeNotificationsTest`, `SellerDashboardTest`, `SellerSellControllerTest`, `SellStateTest`, `PickupQrRequestNormalizationTest` |
-| **Errores, Seguridad y Admin** | `ApiErrorHandlingTest`, `QaAuditFixesTest`, `AdmUserControllerTest`, `AdmOfferControllerTest`, `AdmReportControllerTest` |
+| **Errores, Seguridad y Administración** | `ApiErrorHandlingTest`, `QaAuditFixesTest`, `AdmUserControllerTest`, `AdmOfferControllerTest`, `AdmReportControllerTest` |
 
 ## 6.3. Casos de Prueba Críticos Validados
 
-1. **Contención Concurrente (`PurchaseConcurrencyTest`)**: Demuestra que ante dos compradores disputando el último pack (`quantity = 1`), solo el primero concreta la orden (`HTTP 201`), la oferta pasa a `PURCHASED` con `quantity = 0` y el segundo comprador recibe un rechazo controlado sin producirse jamás stock negativo.
+1. **Contención Concurrente (`PurchaseConcurrencyTest`)**: Demuestra que ante dos compradores disputando la última bolsa (`quantity = 1`), solo el primero concreta la orden (`HTTP 200`), la oferta pasa a `PURCHASED` con `quantity = 0` y el segundo comprador recibe un rechazo controlado sin producirse jamás existencias negativas.
 2. **Idempotencia de Webhooks y Comisiones (`MercadoPagoPaymentAndCommissionTest`)**: Verifica el cálculo exacto del 15% de comisión y 85% neto, y comprueba que entregas repetidas del mismo webhook de Mercado Pago no alteran ni duplican efectos secundarios.
-3. **Impacto Contable de Reclamos (`PurchaseClaimMetricsImpactTest`)**: Verifica que los reembolsos totales o parciales por reclamos aprobados descuenten el importe devuelto de las estadísticas financieras del vendedor sin restituir unidades al stock físico.
-4. **Inmutabilidad del Ledger (`EstablishmentTrustLedgerTest`)**: Comprueba la suma y resta auditable de puntos de confianza ante aprobaciones y revocaciones documentales.
+3. **Impacto Contable de Reclamos (`PurchaseClaimMetricsImpactTest`)**: Verifica que los reembolsos totales o parciales por reclamos aprobados descuenten el importe devuelto de las estadísticas financieras del vendedor sin restituir unidades al inventario físico.
+4. **Inmutabilidad del Registro de Confianza (`EstablishmentTrustLedgerTest`)**: Comprueba la suma y resta auditable de puntos de confianza ante aprobaciones y revocaciones documentales.
 
 ## 6.4. Estandarización del Manejo de Errores y Observabilidad (`X-Request-ID`)
 
 El middleware `AssignRequestId` y el renderizador centralizado `ApiErrorRenderer` garantizan que toda respuesta de la API incluya el identificador `req_<12-hex>`, separando los datos seguros para el cliente (`publicContext`) del registro técnico detallado en Monolog (`context`) y blindando cualquier error `500` bajo el código `INTERNAL_ERROR`.
+
+## 6.5. Calidad Estática y Flujo de Integración Continua
+
+Todo el código PHP se valida contra las reglas **PSR-12** mediante **Laravel Pint** y se integra mediante flujos automatizados en GitHub Actions que ejecutan migraciones limpias y la suite completa de Pest PHP.
 
 ---
 
@@ -691,14 +743,14 @@ El middleware `AssignRequestId` y el renderizador centralizado `ApiErrorRenderer
 
 ## 7.1. Verificación de Cumplimiento de Objetivos
 
-La totalidad de los ocho objetivos específicos planteados en el Capítulo 1 fueron alcanzados y verificados empíricamente mediante código en producción y suites de pruebas automatizadas (100% de los requerimientos *Must Have*, *Should Have* y *Could Have* de la matriz MoSCoW completados).
+La totalidad de los ocho objetivos específicos planteados en el Capítulo 1 fueron alcanzados y verificados empíricamente mediante código en producción y suites de pruebas automatizadas (100% de los requerimientos *Imprescindibles*, *Importantes* y *Deseables* de la matriz MoSCoW completados).
 
 ## 7.2. Conclusiones Técnicas y de Producto
 
-1. **Sinergia entre el modelo de Bolsas Sorpresa (`PackTemplate`) y la viabilidad operativa**: Reducir el tiempo de publicación diaria del comerciante a menos de 45 segundos y comprimir el *Time-to-Value* del comprador resolvió la falla de liquidez propia de los catálogos granulares de excedentes, evitando al mismo tiempo la canibalización de ventas regulares.
-2. **Idoneidad del Monolito Modular con Bloqueo Pesimista**: Mantener los módulos transaccionales sobre una única base de datos PostgreSQL 16 permitió garantizar consistencia ACID estricta (`SELECT ... FOR UPDATE`) sobre inventarios escasos sin incurrir en la complejidad ni en la latencia de transacciones distribuidas.
-3. **Seguridad alimentaria y justicia reputacional**: El libro mayor inmutable de confianza (`EstablishmentTrustLog`), la doble media de calificaciones (histórica y móvil de 30 días) y los reclamos respaldados por *snapshots* inmutables (`SellDetail`) dotan al marketplace de mecanismos robustos contra el fraude bromatológico y el abuso oportunista.
-4. **Notificaciones quirúrgicas en tiempo real**: La difusión selectiva por canales privados en **Laravel Reverb** (`NotifyCartStockDisruptionAction`) probó ser significativamente más eficiente y limpia para la experiencia de usuario que el *polling* HTTP o los *broadcasts* masivos.
+1. **Sinergia entre el modelo de Bolsas Sorpresa y la viabilidad operativa**: Reducir el tiempo de publicación diaria del comerciante a menos de 45 segundos y comprimir el tiempo de decisión del comprador resolvió la falla de liquidez propia de los catálogos granulares de excedentes, evitando al mismo tiempo la canibalización de ventas regulares.
+2. **Idoneidad del Monolito Modular con Reserva Atómica de Stock**: Mantener los módulos transaccionales sobre una única base de datos PostgreSQL 16 permitió garantizar consistencia ACID estricta mediante transacciones locales y actualizaciones condicionales (`UPDATE ... WHERE quantity >= N`) sobre inventarios escasos, sin incurrir en la complejidad ni en la latencia de transacciones distribuidas.
+3. **Seguridad alimentaria y justicia reputacional**: El registro histórico auditable de confianza (`EstablishmentTrustLog`), la doble media de calificaciones (histórica y móvil de 30 días) y los reclamos respaldados por copias inmutables (`SellDetail`) dotan a la plataforma de mecanismos robustos contra el fraude bromatológico y el abuso oportunista.
+4. **Notificaciones selectivas en tiempo real**: La difusión selectiva por canales privados en **Laravel Reverb** (`NotifyCartStockDisruptionAction`) probó ser significativamente más eficiente y limpia para la experiencia de usuario que el sondeo HTTP periódico o las difusiones masivas.
 
 ## 7.3. Impacto Económico, Social y Ambiental
 
@@ -706,40 +758,9 @@ La totalidad de los ocho objetivos específicos planteados en el Capítulo 1 fue
 
 ## 7.4. Líneas de Trabajo Futuro
 
-1. **Aplicaciones Móviles Nativas / PWA con Notificaciones *Push* Georreferenciadas**: Empaquetamiento del cliente web como PWA o aplicación móvil con alertas *push* ante la publicación de bolsas sorpresa en comercios cercanos favoritos.
-2. **Liquidación Financiera Automatizada (*Marketplace Split* en Pasarela) y Facturación Electrónica**: Dispersión automática de fondos entre la cuenta del comercio y la plataforma mediante OAuth de Mercado Pago e integración con Web Services de facturación electrónica (ARCA/AFIP).
+1. **Aplicaciones Móviles Nativas o Web Progresivas (PWA) con Alertas Georreferenciadas**: Empaquetamiento del cliente web como PWA o aplicación móvil con notificaciones instantáneas ante la publicación de bolsas sorpresa en comercios cercanos favoritos.
+2. **Liquidación Financiera Automatizada en Pasarela y Facturación Electrónica**: Dispersión automática de fondos entre la cuenta del comercio y la plataforma mediante autorización OAuth de Mercado Pago e integración con servicios de facturación electrónica (ARCA/AFIP).
 3. **Analítica Predictiva de Merma para Comercios**: Modelos de series temporales sobre el historial de ventas y horarios de agotamiento para asistir a los establecimientos gastronómicos en la planificación de su producción diaria.
-
----
-
-# Referencias Bibliográficas (Norma APA 7.ª Edición)
-
-* Aschemann-Witzel, J., Giménez, A., & Ares, G. (2018). Convenience or price orientation? Consumer characteristics influencing food waste behaviour in the context of an emerging country and possibilities for action. *Food Policy*, 79, 1–10.
-* Aschemann-Witzel, J., Otterbring, T., de Hooge, I. E., Normann, A., Rohm, H., Almli, V. L., & Oostindjer, M. (2018). Exploring the role of price discounting for sub-optimal food: Consumer perceptions and food waste reduction. *Appetite*, 125, 407–416.
-* Aschemann-Witzel, J., De Hooge, I. E., & Almli, V. L. (2020). Consumer-related food waste: Causes and potential for intervention. *Waste Management*, 108, 149–158.
-* Baymard Institute. (2024). *Mobile E-Commerce Usability and Search Abandonment Benchmarks*. Baymard Research.
-* Brown, S. (2018). *The C4 model for visualising software architecture*. Leanpub.
-* Davis, F. D. (1989). Perceived usefulness, perceived ease of use, and user acceptance of information technology. *MIS Quarterly*, 13(3), 319–340.
-* Ellen MacArthur Foundation. (2019). *Cities and Circular Economy for Food*. Ellen MacArthur Foundation Publishing.
-* Evans, E. (2003). *Domain-Driven Design: Tackling Complexity in the Heart of Software*. Addison-Wesley Professional.
-* Eyal, N. (2014). *Hooked: How to Build Habit-Forming Products*. Portfolio / Penguin.
-* FAO. (2019). *The State of Food and Agriculture 2019. Moving forward on food loss and waste reduction*. Food and Agriculture Organization of the United Nations.
-* Fowler, M. (2002). *Patterns of Enterprise Application Architecture*. Addison-Wesley Professional.
-* Fowler, M. (2015). *MonolithFirst*. MartinFowler.com.
-* Gray, J., & Reuter, A. (1992). *Transaction Processing: Concepts and Techniques*. Morgan Kaufmann.
-* Kahneman, D., & Tversky, A. (1979). Prospect theory: An analysis of decision under risk. *Econometrica*, 47(2), 263–291.
-* Kleppmann, M. (2017). *Designing Data-Intensive Applications: The Big Ideas Behind Reliable, Scalable, and Maintainable Systems*. O'Reilly Media.
-* Norman, D. A. (1988). *The Design of Everyday Things*. Basic Books.
-* Parker, G. G., Van Alstyne, M. W., & Choudary, S. P. (2016). *Platform Revolution: How Networked Markets Are Transforming the Economy and How to Make Them Work for You*. W. W. Norton & Company.
-* Procida, D. (2017). *Diátaxis: A systematic framework for technical documentation authoring*. https://diataxis.fr/
-* Richards, M., & Ford, N. (2020). *Fundamentals of Software Architecture: An Engineering Approach*. O'Reilly Media.
-* Rochet, J. C., & Tirole, J. (2003). Platform competition in two-sided markets. *Journal of the European Economic Association*, 1(4), 990–1029.
-* Skinner, B. F. (1953). *Science and Human Behavior*. Macmillan.
-* UNEP (PNUMA). (2024). *Food Waste Index Report 2024*. United Nations Environment Programme.
-* Venkatesh, V., & Bala, H. (2008). Technology acceptance model 3 and a research agenda on interventions. *Decision Sciences*, 39(2), 273–315.
-* Vernon, V. (2013). *Implementing Domain-Driven Design*. Addison-Wesley Professional.
-* Vo-Thanh, T., Zaman, M., Hasan, R., Rather, R. A., Lombardi, R., & Secundo, G. (2021). How to drive consumer adoption of mobile food-rescue applications: An empirical investigation of Too Good To Go. *International Journal of Hospitality Management*, 96, 102980.
-* Yang, L., Taylor, T. A., & Yu, W. (2024). Surprise Clearance: Managing Food Waste in Food Rescuing Platforms. *Management Science*, Articles in Advance.
 
 ---
 
@@ -749,25 +770,29 @@ La totalidad de los ocho objetivos específicos planteados en el Capítulo 1 fue
 
 | Contenedor | Tecnología / Imagen | Puerto Expuesto | Rol en la Arquitectura |
 |---|---|---|---|
-| `tatelestai-vue` | `node:22-alpine` (Vite) | `3000` | Servidor SPA Vue 3.5 con Hot Module Replacement (HMR). |
-| `tatelestai-nginx` | `nginx:alpine` | `8000` | Proxy inverso HTTP hacia el backend FastCGI. |
-| `tatelestai-php-fpm` | `php:8.3-fpm-alpine` | `9000` (interno) | Núcleo de aplicación Laravel 12 API REST y Actions de dominio. |
+| `tatelestai-vue` | `node:22-alpine` (Vite) | `3000` | Servidor de la aplicación web Vue 3.5 con recarga en caliente. |
+| `tatelestai-nginx` | `nginx:alpine` | `8000` | Proxy inverso HTTP hacia el servidor de aplicación FastCGI. |
+| `tatelestai-php-fpm` | `php:8.3-fpm-alpine` | `9000` (interno) | Núcleo de aplicación Laravel 12 API REST y acciones de dominio. |
 | `tatelestai-reverb` | `php:8.3-fpm-alpine` | `8080` | Servidor WebSocket nativo para canales privados en tiempo real. |
 | `tatelestai-queue` | `php:8.3-fpm-alpine` | N/A | Procesador en segundo plano de correos y recálculo de doble media. |
 | `tatelestai-postgres` | `postgres:16-alpine` | `5432` | Motor relacional ACID con soporte de bloqueos pesimistas. |
-| `tatelestai-typesense` | `typesense/typesense:30.1` | `8108` | Motor de indexación y búsqueda geoespacial en memoria (`_geoloc`). |
+| `tatelestai-typesense` | `typesense/typesense:30.1` | `8108` | Motor de indexación y búsqueda geográfica en memoria (`_geoloc`). |
 
 ## Anexo B: Principales Contratos de Endpoints REST de la Plataforma
 
-| Módulo | Método y Ruta Principal | Controlador Responsable | Descripción |
+| Módulo | Método y Ruta | Controlador Responsable | Descripción |
 |---|---|---|---|
-| **Geobúsqueda y Packs (Customer)** | `GET /api/customer/packs` | `PackCustomerController` | Búsqueda geolocalizada por radio (`lat`, `lng`, `radius`), categoría y exclusión de alérgenos. |
-| **Carrito de Compras** | `POST /api/customer/cart` | `CustomerCartController` | Agrega bolsas sorpresa validando unicidad de establecimiento y stock disponible. |
-| **Checkout Atómico** | `POST /api/customer/sells` | `CustomerSellController` | Ejecuta compra con `lockForUpdate()`, congela `sell_details` y genera `pickup_code`. |
-| **Pagos y Webhooks** | `POST /api/customer/payment/create-preference`<br/>`POST /api/webhooks/mercadopago` | `CustomerPaymentController`<br/>`MercadoPagoWebhookController` | Crea preferencia en Mercado Pago Checkout Pro y procesa confirmación idempotente con comisión del 15%. |
-| **Cancelación Voluntaria** | `POST /api/customer/purchases/{sell}/cancel` | `CustomerSellController` | Valida ventanas horarias (2h / 15m / 5m), reembolsa el 100% en MP y restituye stock. |
-| **Calificaciones Post-Retiro** | `POST /api/customer/pack-reservations/{sell}/review` | `EstablishmentReviewController` | Registra reseña verificada (`PICKED_UP`, $\le 14\text{d}$) y encola cálculo de doble media. |
-| **Reclamos Post-Compra** | `POST /api/customer/purchases/{sell}/claims`<br/>`PATCH /api/adm/purchase-claims/{claim}/resolve` | `CustomerPurchaseClaimController`<br/>`AdmPurchaseClaimController` | Creación de reclamo con evidencia privada y resolución administrativa con reembolso total/parcial. |
-| **Plantillas y Packs (Seller)** | `POST /api/seller/pack-templates`<br/>`POST /api/seller/packs` | `PackTemplateController`<br/>`PackSellerController` | Gestión de plantillas reutilizables y publicación de cupos diarios en 1 clic. |
-| **Mostrador y Dashboard (Seller)** | `GET /api/seller/dashboard`<br/>`POST /api/check-customer-code`<br/>`POST /api/complete-sell/{sellNumber}` | `SellerDashboardController`<br/>`SellerSellController` | Métricas operativas en tiempo real y validación criptográfica/QR de entrega en local. |
-| **Auditoría y *Trust Score* (Admin)** | `POST /api/adm/establishments/{id}/files/{file}/review`<br/>`POST /api/adm/establishments/{id}/verify-phone-call`<br/>`POST /api/adm/establishments/{id}/verify-google-places` | `EstablishmentVerificationController` | Auditoría documental, telefónica y de Google Places con asiento en `EstablishmentTrustLog`. |
+| **Catálogo y búsqueda (Comprador)** | `GET /api/packs`<br/>`GET /api/packs/{id}` | `PackCustomerController` | Listado con búsqueda por texto, radio (`lat`, `lng`, `radius`), orden por distancia, precio o vencimiento, y filtro de visibilidad y vigencia. |
+| **Carrito (Comprador)** | `GET /api/customer-cart`<br/>`POST /api/add-to-cart`<br/>`PUT /api/customer-cart/{offerId}`<br/>`DELETE /api/customer-cart/{offerId}` | `CustomerCartController` | Carritos activos agrupados por comercio, con validación de stock y cantidades. |
+| **Preparación de compra** | `POST /api/customer/pack-reservations/prepare` | `CustomerSellController` | Valida las ofertas y emite un token de compra de cinco minutos; no reserva stock. |
+| **Pago y conciliación** | `POST /api/customer/payment/create-preference`<br/>`POST /api/customer/payment/verify` | `CustomerPaymentController` | Reserva stock, crea la preferencia de Checkout Pro y concilia el retorno del navegador. |
+| **Webhook de pagos** | `POST /api/webhooks/mercadopago` | `MercadoPagoWebhookController` | Procesa la notificación asíncrona de Mercado Pago de forma idempotente. |
+| **Cancelación voluntaria** | `POST /api/customer/pack-reservations/{sellNumber}/cancel` | `CustomerSellController` | Aplica la política de ventanas (2 h / 15 min / 5 min), reembolsa y restituye stock. |
+| **Calificaciones** | `POST /api/customer/pack-reservations/{sell}/review` | `EstablishmentReviewController` | Registra una reseña de una compra retirada dentro de los 14 días y encola el recálculo de medias. |
+| **Reclamos** | `POST /api/customer/pack-reservations/{sell}/claims`<br/>`PATCH /api/adm/claims/{claim}/resolve` | `CustomerPurchaseClaimController`<br/>`AdmPurchaseClaimController` | Crea el reclamo con evidencia privada y lo resuelve con reembolso total o parcial. |
+| **Plantillas (Vendedor)** | `GET /api/pack-templates`<br/>`POST /api/pack-templates`<br/>`PATCH /api/pack-templates/{id}`<br/>`DELETE /api/pack-templates/{id}` | `PackTemplateController` | Administra las plantillas reutilizables de bolsas sorpresa. |
+| **Publicación de packs (Vendedor)** | `POST /api/packs`<br/>`GET /api/my-packs`<br/>`PATCH /api/packs/{id}`<br/>`DELETE /api/packs/{id}` | `PackSellerController` | Publica cupos diarios, consulta y edita las ofertas propias, y las da de baja. |
+| **Mostrador y tablero (Vendedor)** | `GET /api/seller/dashboard`<br/>`POST /api/check-customer-code`<br/>`POST /api/complete-sell/{sellNumber}`<br/>`POST /api/seller/sells/{sellNumber}/cancel` | `SellerDashboardController`<br/>`SellerSellController` | Métricas operativas, validación de código o QR y cancelación por parte del comercio. |
+| **Verificación (Administrador)** | `POST /api/adm/establishments/{id}/files/{fileId}/review`<br/>`POST /api/adm/establishments/{id}/review-documents`<br/>`POST /api/adm/establishments/{id}/verify-phone-call`<br/>`POST /api/adm/establishments/{id}/verify-google-places`<br/>`PATCH /api/adm/establishments/{id}/verify`<br/>`PATCH /api/adm/establishments/{id}/reject` | `AdmUserController` | Auditoría documental, telefónica y de Google Places, y aprobación o rechazo del comercio. |
+| **Moderación (Administrador)** | `GET /api/adm-offers`<br/>`PATCH /api/adm-offers/{id}/status`<br/>`GET /api/adm/reports`<br/>`PATCH /api/adm/reports/{id}/status`<br/>`POST /api/adm/reports/{id}/take-action` | `AdmOfferController`<br/>`AdmReportController` | Cambio de estado de ofertas y gestión de reportes con acciones sobre el objeto reportado. |
+| **Métricas y exportación (Administrador)** | `GET /api/adm/export-dashboard` | `DashboardExportController` | Exportación de métricas gerenciales a planilla. |
